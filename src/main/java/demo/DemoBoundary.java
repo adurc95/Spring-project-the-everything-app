@@ -6,7 +6,9 @@ public class DemoBoundary {
 	private String id;
 	private String message;
 	private Date messageTimestamp;
+	private Integer counter;
 
+	
 	public DemoBoundary() {
 	}
 
@@ -38,13 +40,20 @@ public class DemoBoundary {
 		this.messageTimestamp = messageTimestamp;
 	}
 
-	@Override
-	public String toString() {
-		return "DemoBoundary ["
-			+ "id=" + id 
-			+ ", message=" + message 
-			+ ", messageTimestamp=" + messageTimestamp 
-			+ "]";
+	
+	public Integer getCounter() {
+		return counter;
 	}
 
+	public void setCounter(Integer counter) {
+		this.counter = counter;
+	}
+
+	@Override
+	public String toString() {
+		return "DemoBoundary [id=" + id + ", message=" + message + ", messageTimestamp=" + messageTimestamp
+				+ ", counter=" + counter + "]";
+	}
+
+	
 }

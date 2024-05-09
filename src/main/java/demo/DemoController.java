@@ -43,6 +43,7 @@ public class DemoController {
 			demoBoundary = new DemoBoundary();
 			demoBoundary.setId("" + i);
 			demoBoundary.setMessage("random value: " + UUID.randomUUID().toString());
+			demoBoundary.setCounter(i*100);
 			demoBoundary.setMessageTimestamp(new Date());
 			messages.add(demoBoundary);
 			System.err.println(demoBoundary); 
