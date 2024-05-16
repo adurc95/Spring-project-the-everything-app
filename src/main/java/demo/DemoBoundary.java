@@ -1,13 +1,14 @@
 package demo;
 
 import java.util.Date;
+import java.util.Map;
 
 public class DemoBoundary {
 	private String id;
 	private String message;
 	private Date messageTimestamp;
 	private Integer counter;
-
+	private Map<String, Object> details;
 	
 	public DemoBoundary() {
 	}
@@ -48,12 +49,19 @@ public class DemoBoundary {
 	public void setCounter(Integer counter) {
 		this.counter = counter;
 	}
+	public void setDetails(Map<String, Object> details) {
+		this.details = details;
+	}
+	public Map<String, Object> getDetails() {
+		return details;
+	}
 
 	@Override
 	public String toString() {
 		return "DemoBoundary [id=" + id + ", message=" + message + ", messageTimestamp=" + messageTimestamp
-				+ ", counter=" + counter + "]";
+				+ ", counter=" + counter + ", details=" + details + "]";
 	}
+
 
 	
 }
