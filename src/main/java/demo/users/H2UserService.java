@@ -1,4 +1,4 @@
-package users;
+package demo.users;
 
 import java.util.ArrayList;
 import java.util.Date;

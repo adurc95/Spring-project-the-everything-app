@@ -1,4 +1,4 @@
-package users;
+package demo.users;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

@@ -1,4 +1,4 @@
-package superApp;
+package demo.superapps;
 
 import java.sql.Date;
 import java.util.Map;

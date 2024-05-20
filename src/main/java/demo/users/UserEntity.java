@@ -1,17 +1,21 @@
-package users;
+package demo.users;
 
-public class UserBoundary {
-	private String userId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "USER_TBL")
+public class UserEntity {
+	@Id private String userId;
 	private String role;
 	private String userName;
 	private String avatar;
 	
-	public UserBoundary() {
-
+	public UserEntity() {
+		
 	}
-	
-	
-	
+
 	public String getUserId() {
 		return userId;
 	}
@@ -27,22 +31,23 @@ public class UserBoundary {
 	public String getRole() {
 		return role;
 	}
-	
+
 	public void setRole(String role) {
 		this.role = role;
 	}
-	
+
 	public String getUserName() {
 		return userName;
 	}
-	
+
 	public void setUserName(String userName) {
 		this.userName = userName;
 	}
-	
+
 	public String getAvatar() {
 		return avatar;
 	}
+
 	public void setAvatar(String avatar) {
 		this.avatar = avatar;
 	}
@@ -51,15 +56,12 @@ public class UserBoundary {
 
 	@Override
 	public String toString() {
-		return "UserBoundary [userId=" + userId + ", role=" + role + ", userName=" + userName + ", avatar=" + avatar
+		return "UserEntity [userId=" + userId + ", role=" + role + ", userName=" + userName + ", avatar=" + avatar
 				+ "]";
 	}
-	
-	
-	
-	
-	
-
 
 	
+
+	
+
 }

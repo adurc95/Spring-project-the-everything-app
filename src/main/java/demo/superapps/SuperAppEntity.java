@@ -1,4 +1,4 @@
-package superApp;
+package demo.superapps;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
