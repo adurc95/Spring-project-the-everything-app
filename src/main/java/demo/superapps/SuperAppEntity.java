@@ -1,5 +1,7 @@
 package demo.superapps;
 
+import java.util.Map;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -9,7 +11,7 @@ import jakarta.persistence.Table;
 public class SuperAppEntity {
 @Id	private String id;
 	private String name;
-	private Boolean active;
+	private Map<String,Object> details;
 	private String alias;
 	
 public SuperAppEntity() {}
@@ -30,12 +32,14 @@ public void setName(String name) {
 	this.name = name;
 }
 
-public Boolean getActive() {
-	return active;
+
+
+public Map<String, Object> getDetails() {
+	return details;
 }
 
-public void setActive(Boolean active) {
-	this.active = active;
+public void setDetails(Map<String, Object> details) {
+	this.details = details;
 }
 
 public String getAlias() {
@@ -48,7 +52,9 @@ public void setAlias(String alias) {
 
 @Override
 public String toString() {
-	return "SuperAppEntity [id=" + id + ", name=" + name + ", active=" + active + ", alias=" + alias + "]";
+	return "SuperAppEntity [id=" + id + ", name=" + name + ", details=" + details + ", alias=" + alias + "]";
 }
+
+
 
 }

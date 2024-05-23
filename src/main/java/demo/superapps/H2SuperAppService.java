@@ -62,7 +62,9 @@ public class  H2SuperAppService implements SuperAppService {
 		SuperAppBoundary boundary = new SuperAppBoundary();
 		
 		boundary.setId(entity.getId());
-		
+		boundary.setName(entity.getName());
+		boundary.setAlias(entity.getAlias());
+		boundary.setDetails(entity.getDetails());
 		return boundary;
 	}
 
@@ -70,7 +72,9 @@ public class  H2SuperAppService implements SuperAppService {
 		SuperAppEntity entity = new SuperAppEntity();
 		
 		entity.setId(boundary.getId());
-		
+		entity.setName(boundary.getName());
+		entity.setAlias(boundary.getAlias());
+		entity.setDetails(boundary.getDetails());
 		return entity;
 	}
 	
