@@ -54,7 +54,7 @@ public class  H2SuperAppService implements SuperAppService {
 	@Transactional(readOnly = false)
 	public void updateSuperApp(String id, SuperAppBoundary update) {
 		// TODO implement this operation later
-		System.err.println("*** not implemented yet");
+		System.err.println("*** not implemented yet***");
 		throw new RuntimeException("not implemented yet");
 	}
 
