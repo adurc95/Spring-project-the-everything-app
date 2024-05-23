@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class H2UserService implements UserService {
 	private UserDao userDao;
+	private int forCommite;
 
 	public H2UserService(UserDao userDao) {
 		this.userDao = userDao;
