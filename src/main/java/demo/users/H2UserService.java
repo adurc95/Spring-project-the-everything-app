@@ -72,7 +72,9 @@ public class H2UserService implements UserService {
 	private UserBoundary toBoundary(UserEntity entity) {
 		UserBoundary boundary = new UserBoundary();
 		
-		boundary.setUserId(entity.getUserId());
+		boundary.setEmail(entity.getEmail());
+		boundary.setSuperApp(entity.getSuperApp());
+		
 		boundary.setUserName(entity.getUserName());
 		boundary.setAvatar(entity.getAvatar());
 		boundary.setRole(entity.getRole());
@@ -83,7 +85,8 @@ public class H2UserService implements UserService {
 	private UserEntity toEntity(UserBoundary boundary) {
 		UserEntity entity = new UserEntity();
 		
-		entity.setUserId(boundary.getUserId());
+		entity.setEmail(boundary.getEmail());
+		entity.setSuperApp(boundary.getSuperApp());
 		entity.setUserName(boundary.getUserName());
 		entity.setAvatar(boundary.getAvatar());
 		entity.setRole(boundary.getRole());

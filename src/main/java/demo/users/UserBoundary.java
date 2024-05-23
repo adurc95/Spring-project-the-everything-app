@@ -1,7 +1,9 @@
 package demo.users;
 
 public class UserBoundary {
-	private String userId;
+	private String superApp;
+	private String email;
+	private String userId = superApp+"@@"+email;
 	private String role;
 	private String userName;
 	private String avatar;
@@ -12,6 +14,30 @@ public class UserBoundary {
 	
 	
 	
+	public String getSuperApp() {
+		return superApp;
+	}
+
+
+
+	public void setSuperApp(String superApp) {
+		this.superApp = superApp;
+	}
+
+
+
+	public String getEmail() {
+		return email;
+	}
+
+
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+
+
 	public String getUserId() {
 		return userId;
 	}

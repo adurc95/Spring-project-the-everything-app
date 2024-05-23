@@ -7,13 +7,31 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "USER_TBL")
 public class UserEntity {
-	@Id private String userId;
+	private String superApp;
+	private String email;
+	@Id private String userId=superApp+"@@"+email;
 	private String role;
 	private String userName;
 	private String avatar;
 	
 	public UserEntity() {
 		
+	}
+	
+	public String getSuperApp() {
+		return superApp;
+	}
+
+	public void setSuperApp(String superApp) {
+		this.superApp = superApp;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
 	}
 
 	public String getUserId() {
