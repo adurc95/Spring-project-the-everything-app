@@ -1,35 +1,30 @@
 package demo.superapps;
 
-import java.sql.Date;
+
+import java.util.Date;
 import java.util.Map;
 
+import demo.users.UserBoundary;
+
 public class SuperAppBoundary {
-	private String id;
-	private String name;
+	private ObjectID objectId;
 	private String alias;
 	private String type;
 	private String loc;
 	private Boolean active;
 	private Date createdAt;
-	private String createdBy;
+	private UserBoundary createdBy;
 	private Map<String,Object> details;
 	
 	public SuperAppBoundary() {}
+	
 
-	public String getId() {
-		return id;
+	public ObjectID getObjectId() {
+		return objectId;
 	}
 
-	public void setId(String id) {
-		this.id = id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
+	public void setObjectId(ObjectID objectId) {
+		this.objectId = objectId;
 	}
 
 	public String getAlias() {
@@ -72,11 +67,12 @@ public class SuperAppBoundary {
 		this.createdAt = createdAt;
 	}
 
-	public String getCreatedBy() {
+
+	public UserBoundary getCreatedBy() {
 		return createdBy;
 	}
 
-	public void setCreatedBy(String createdBy) {
+	public void setCreatedBy(UserBoundary createdBy) {
 		this.createdBy = createdBy;
 	}
 
@@ -88,12 +84,15 @@ public class SuperAppBoundary {
 		this.details = details;
 	}
 
+
 	@Override
 	public String toString() {
-		return "SuperAppBoundary [id=" + id + ", name=" + name + ", alias=" + alias + ", type=" + type + ", loc=" + loc
+		return "SuperAppBoundary [objectId=" + objectId + ", alias=" + alias + ", type=" + type + ", loc=" + loc
 				+ ", active=" + active + ", createdAt=" + createdAt + ", createdBy=" + createdBy + ", details="
 				+ details + "]";
 	}
+
+
 
 	
 
