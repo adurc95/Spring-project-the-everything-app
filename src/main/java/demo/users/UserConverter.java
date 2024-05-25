@@ -5,8 +5,20 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class UserConverter {
+	
+	public String convertToEntityId(String sa,String e) {
+		return sa+"@@"+e;
+	}
+	
+	public String[] convertFromEntityId(String entityId) {
+		String[] str1 = entityId.split("@@");
+		return str1;
+	}
+	
 	public UserBoundary newUserToUser(NewUserBoundary newUser , String superApp) {
 		UserBoundary user = new UserBoundary();
+		if(newUser.getUserEmail() == null)
+			throw new RuntimeException("un able to create new user ,no email was filled");
 		user.setAvatar(newUser.getAvatar());
 		user.setRole(newUser.getRole());
 		user.setUserName(newUser.getUserName());
@@ -16,8 +28,8 @@ public class UserConverter {
 	
 	public UserBoundary toBoundary(UserEntity entity) {
 		UserBoundary boundary = new UserBoundary();
-		
-		boundary.setUserId(new UserIdBoundary(entity.getSuperApp(),entity.getEmail()));
+		String[] id = convertFromEntityId(entity.getUserId());
+		boundary.setUserId(new UserIdBoundary(id[0],id[1]));
 		boundary.setRole(entity.getRole());
 		boundary.setUserName(entity.getUserName());
 		boundary.setAvatar(entity.getAvatar());
@@ -27,9 +39,7 @@ public class UserConverter {
 	
 	public UserEntity toEntity(UserBoundary boundary) {
 		UserEntity entity = new UserEntity();
-		
-		entity.setSuperApp(boundary.getUserId().getSuperApp());
-		entity.setEmail(boundary.getUserId().getEmail());
+		entity.setUserId(convertToEntityId(boundary.getUserId().getSuperApp(), boundary.getUserId().getEmail()));
 		entity.setUserName(boundary.getUserName());
 		entity.setAvatar(boundary.getAvatar());
 		entity.setRole(boundary.getRole());

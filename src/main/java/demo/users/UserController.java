@@ -38,7 +38,7 @@ public class UserController {
 	@GetMapping(
 		path = { "/login/{superapp}/{email}" }, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public UserBoundary getSpecificUser(@PathVariable("supperapp") String superApp,@PathVariable("email") String email) {
+	public UserBoundary getSpecificUser(@PathVariable("superapp") String superApp,@PathVariable("email") String email) {
 		Optional<UserBoundary> userOp = this.userService
 			.getSpecificUser(superApp,email);
 		
@@ -48,14 +48,14 @@ public class UserController {
 			throw new RuntimeException("could not find message by id: " + email);
 		}
 	}
-	/*
+	
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 	public UserBoundary[] getAllUsers() {
 		return this.userService
 			.getAllUsers()
 			.toArray(new UserBoundary[0]);
 	}
-	
+	/*
 	@DeleteMapping
 	public void deleteAllUsers() {
 		this.userService.deleteAllUsers();

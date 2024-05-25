@@ -25,20 +25,24 @@ public class H2UserService implements UserService {
 	}
 	
 	@Value("${spring.application.name:2024b.Gal.Israeli}")
-	public void setDefaultFirstName(String superApp) {
-		System.err.println("**** reading from configuration default first name: " + superApp);
-		this.superApp = superApp;
+	public void setDefaultSuperAppName(String name) {
+		System.err.println("**** reading from configuration default first name: " + name);
+		this.superApp = name;
 	}
 	
-	private String convertToId(String sa,String e) {
-		return sa+"@@"+e;
-	}
+	
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<UserBoundary> getSpecificUser(String superApp,String email) {
-		String id = convertToId(superApp,email);
+		String id = this.userConverter.convertToEntityId(superApp,email);
 		Optional<UserEntity> entityOp = this.userDao.findById(id);
 		Optional<UserBoundary> boundaryOp = entityOp.map(this.userConverter::toBoundary);
+		
+		if (boundaryOp.isEmpty()) {
+			System.err.println("* no user to return");
+		}else {
+			System.err.println("* " + boundaryOp.get());
+		}
 		
 		return boundaryOp;
 	}
@@ -74,13 +78,14 @@ public class H2UserService implements UserService {
 	@Override
 	@Transactional(readOnly = false)
 	public void updateUser(String superApp,String email, UserBoundary update) {
-		String id = convertToId(superApp,email);
+		String id = this.userConverter.convertToEntityId(superApp,email);
 		
 		UserEntity entity = this.userDao
 				.findById(id)
 				.orElseThrow(()->new RuntimeException(
-						"Could not find demo for update by id: " + id));
+						"************Could not find demo for update by id: " + id));
 		
+		//ignore id
 		//ignore superApp
 		
 		if(update.getAvatar() != null) {
@@ -92,9 +97,7 @@ public class H2UserService implements UserService {
 		if(update.getUserName() != null) {
 			entity.setUserName(update.getUserName());
 		}
-		if(update.getUserId().getEmail() != null) {
-			entity.setEmail(update.getUserId().getEmail());;
-		}
+		entity = this.userDao.save(entity);
 	}
 	
 }
