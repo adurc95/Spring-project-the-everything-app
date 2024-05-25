@@ -16,19 +16,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(path = { "/demo" })
+@RequestMapping(path = { "/superApp" })
 public class SuperAppController {
-	private SuperAppService SuperAppService;
+	private SuperAppService superAppService;
 	
-	public SuperAppController(H2SuperAppService SuperAppService) {
-		this.SuperAppService = SuperAppService;
+	public SuperAppController(SuperAppService superAppService) {
+		this.superAppService = superAppService;
 	}
 
 	@PostMapping(
 		consumes = MediaType.APPLICATION_JSON_VALUE, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
 	public SuperAppBoundary store(@RequestBody SuperAppBoundary message) {
-		return this.SuperAppService
+		return this.superAppService
 			.createSuperApp(message);
 	}
 
@@ -36,7 +36,7 @@ public class SuperAppController {
 		path = { "/{id}" }, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
 	public SuperAppBoundary getSpecificMessage(@PathVariable("id") String id) {
-		Optional<SuperAppBoundary> demoOp = this.SuperAppService
+		Optional<SuperAppBoundary> demoOp = this.superAppService
 			.getSpecificSuperApp(id);
 		
 		if (demoOp.isPresent()) {
@@ -48,14 +48,14 @@ public class SuperAppController {
 	
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 	public SuperAppBoundary[] getAllMessages() {
-		return this.SuperAppService
+		return this.superAppService
 			.getAllSuperApps()
 			.toArray(new SuperAppBoundary[0]);
 	}
 	
 	@DeleteMapping
 	public void deleteAll() {
-		this.SuperAppService.deleteAllSuperApp();
+		this.superAppService.deleteAllSuperApp();
 	}
 }
 

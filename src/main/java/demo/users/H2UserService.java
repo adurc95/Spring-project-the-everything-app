@@ -8,23 +8,37 @@ import java.util.UUID;
 
 import javax.swing.Spring;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class H2UserService implements UserService {
 	private UserDao userDao;
+	private UserConverter userConverter;
+	private String superApp;
 	
 
-	public H2UserService(UserDao userDao) {
+	public H2UserService(UserDao userDao,UserConverter userConverter) {
 		this.userDao = userDao;
+		this.userConverter=userConverter;
 	}
-
+	
+	@Value("${spring.application.name:2024b.Gal.Israeli}")
+	public void setDefaultFirstName(String superApp) {
+		System.err.println("**** reading from configuration default first name: " + superApp);
+		this.superApp = superApp;
+	}
+	
+	private String convertToId(String sa,String e) {
+		return sa+"@@"+e;
+	}
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<UserBoundary> getSpecificUser(String id) {
+	public Optional<UserBoundary> getSpecificUser(String superApp,String email) {
+		String id = convertToId(superApp,email);
 		Optional<UserEntity> entityOp = this.userDao.findById(id);
-		Optional<UserBoundary> boundaryOp = entityOp.map(this::toBoundary);
+		Optional<UserBoundary> boundaryOp = entityOp.map(this.userConverter::toBoundary);
 		
 		return boundaryOp;
 	}
@@ -35,24 +49,20 @@ public class H2UserService implements UserService {
 		List<UserEntity> entities = this.userDao.findAll();
 		List<UserBoundary> boundaries = new ArrayList<>();
 		for (UserEntity entity : entities) {
-			boundaries.add(this.toBoundary(entity));
+			boundaries.add(this.userConverter.toBoundary(entity));
 		}
 		return boundaries;
 	}
 
 	@Override
 	@Transactional(readOnly = false)
-	public UserBoundary createUser(UserBoundary userBoundary) {
-		userBoundary.setUserId(userBoundary.getUserId());
-		
-		
-		//TODO check how to edit user id
-		
-		
-		UserEntity entity = this.toEntity(userBoundary);
+	public UserBoundary createUser(NewUserBoundary newUserBoundary) {
+
+		UserBoundary userBoundary = this.userConverter.newUserToUser(newUserBoundary,this.superApp);
+		UserEntity entity = this.userConverter.toEntity(userBoundary);
 		entity = this.userDao.save(entity);
 		
-		return this.toBoundary(entity);
+		return this.userConverter.toBoundary(entity);
 	}
 
 	@Override
@@ -63,36 +73,28 @@ public class H2UserService implements UserService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public void updateUser(String id, UserBoundary update) {
-		// TODO implement this operation later
-				System.err.println("*** not implemented yet");
-				throw new RuntimeException("not implemented yet");
+	public void updateUser(String superApp,String email, UserBoundary update) {
+		String id = convertToId(superApp,email);
 		
-	}
-
-	private UserBoundary toBoundary(UserEntity entity) {
-		UserBoundary boundary = new UserBoundary();
+		UserEntity entity = this.userDao
+				.findById(id)
+				.orElseThrow(()->new RuntimeException(
+						"Could not find demo for update by id: " + id));
 		
-		boundary.setEmail(entity.getEmail());
-		boundary.setSuperApp(entity.getSuperApp());
+		//ignore superApp
 		
-		boundary.setUserName(entity.getUserName());
-		boundary.setAvatar(entity.getAvatar());
-		boundary.setRole(entity.getRole());
-		
-		return boundary;
-	}
-
-	private UserEntity toEntity(UserBoundary boundary) {
-		UserEntity entity = new UserEntity();
-		
-		entity.setEmail(boundary.getEmail());
-		entity.setSuperApp(boundary.getSuperApp());
-		entity.setUserName(boundary.getUserName());
-		entity.setAvatar(boundary.getAvatar());
-		entity.setRole(boundary.getRole());
-		
-		return entity;
+		if(update.getAvatar() != null) {
+			entity.setAvatar(update.getAvatar());
+		}
+		if(update.getRole() != null) {
+			entity.setRole(update.getRole());
+		}
+		if(update.getUserName() != null) {
+			entity.setUserName(update.getUserName());
+		}
+		if(update.getUserId().getEmail() != null) {
+			entity.setEmail(update.getUserId().getEmail());;
+		}
 	}
 	
 }

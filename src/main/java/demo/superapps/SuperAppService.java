@@ -2,6 +2,7 @@ package demo.superapps;
 
 import java.util.List;
 import java.util.Optional;
+
 public interface SuperAppService {
 	public Optional<SuperAppBoundary> getSpecificSuperApp(String id);
 	public List<SuperAppBoundary> getAllSuperApps();
