@@ -1,0 +1,74 @@
+package demo.command;
+
+import java.util.Date;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+
+
+@Entity
+@Table(name = "COMMAND_TBL")
+public class CommandEntity {
+    private String commandId;
+    private String command;
+    private String targetObject;
+    
+    @Temporal(TemporalType.TIMESTAMP)
+	private Date invocationTimeStamp;
+
+    private String invokedBy;
+
+	public CommandEntity() {
+		super();
+	}
+
+	public String getCommandId() {
+		return commandId;
+	}
+
+	public void setCommandId(String commandId) {
+		this.commandId = commandId;
+	}
+
+	public String getCommand() {
+		return command;
+	}
+
+	public void setCommand(String command) {
+		this.command = command;
+	}
+
+	public String getTargetObject() {
+		return targetObject;
+	}
+
+	public void setTargetObject(String targetObject) {
+		this.targetObject = targetObject;
+	}
+
+	public Date getInvocationTimeStamp() {
+		return invocationTimeStamp;
+	}
+
+	public void setInvocationTimeStamp(Date invocationTimeStamp) {
+		this.invocationTimeStamp = invocationTimeStamp;
+	}
+
+	public String getInvokedBy() {
+		return invokedBy;
+	}
+
+	public void setInvokedBy(String invokedBy) {
+		this.invokedBy = invokedBy;
+	}
+
+	@Override
+	public String toString() {
+		return "CommandEntity [commandId=" + commandId + ", command=" + command + ", targetObject=" + targetObject
+				+ ", invocationTimeStamp=" + invocationTimeStamp + ", invokedBy=" + invokedBy + "]";
+	}
+    
+    
+}

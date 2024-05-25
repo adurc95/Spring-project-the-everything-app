@@ -18,16 +18,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(path = { "/demo" })
 public class DemoController {
-	private DemoService demoService;
+	private CommandService demoService;
 	
-	public DemoController(DemoService demoService) {
+	public DemoController(CommandService demoService) {
 		this.demoService = demoService;
 	}
 
 	@PostMapping(
 		consumes = MediaType.APPLICATION_JSON_VALUE, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public DemoBoundary store(@RequestBody DemoBoundary message) {
+	public CommandBoundary store(@RequestBody CommandBoundary message) {
 		return this.demoService
 			.createDemo(message);
 	}
@@ -35,8 +35,8 @@ public class DemoController {
 	@GetMapping(
 		path = { "/{id}" }, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public DemoBoundary getSpecificMessage(@PathVariable("id") String id) {
-		Optional<DemoBoundary> demoOp = this.demoService
+	public CommandBoundary getSpecificMessage(@PathVariable("id") String id) {
+		Optional<CommandBoundary> demoOp = this.demoService
 			.getSpecificDemo(id);
 		
 		if (demoOp.isPresent()) {
@@ -47,10 +47,10 @@ public class DemoController {
 	}
 	
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	public DemoBoundary[] getAllMessages() {
+	public CommandBoundary[] getAllMessages() {
 		return this.demoService
 			.getAllDemoes()
-			.toArray(new DemoBoundary[0]);
+			.toArray(new CommandBoundary[0]);
 	}
 	
 	@DeleteMapping

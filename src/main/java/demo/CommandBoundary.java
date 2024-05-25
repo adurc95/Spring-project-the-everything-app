@@ -3,17 +3,17 @@ package demo;
 import java.util.Date;
 import java.util.Map;
 
-public class DemoBoundary {
+public class CommandBoundary {
 	private String id;
 	private String message;
 	private Date messageTimestamp;
 	private Integer counter;
 	private Map<String, Object> details;
 	
-	public DemoBoundary() {
+	public CommandBoundary() {
 	}
 
-	public DemoBoundary(String message) {
+	public CommandBoundary(String message) {
 		this.message = message;
 	}
 
