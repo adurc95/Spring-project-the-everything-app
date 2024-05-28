@@ -9,16 +9,16 @@ public class ObjectId {
 	}
 
 	public ObjectId(String superapp, String id) {
-		this.setSuperapp(superapp);
+		this.setSuperApp(superapp);
 		this.setId(id);
 
 	}
 
-	public String getSuperapp() {
+	public String getSuperApp() {
 		return superapp;
 	}
 
-	public void setSuperapp(String superapp) {
+	public void setSuperApp(String superapp) {
 		this.superapp = superapp;
 	}
 

@@ -5,20 +5,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class CommandConverter {
 
-	public CommandEntity toEntity (CommandBoundary boundary) {
+	public CommandEntity toEntity (MiniAppCommandBoundary boundary) {
 		CommandEntity entity = new CommandEntity();
 		
 		entity.setCommandId(boundary.getCommandId().getSuperApp()+"@@"+boundary.getCommandId().getMiniApp()+"@@"+boundary.getCommandId().getId());
 		entity.setCommand(boundary.getCommand());
-		entity.setTargetObject(boundary.getTargetObject().getObjectId().getSuperapp()+"@@"+boundary.getTargetObject().getObjectId().getId());
+		entity.setTargetObject(boundary.getTargetObject().getObjectId().getSuperApp()+"@@"+boundary.getTargetObject().getObjectId().getId());
 		entity.setInvocationTimeStamp(boundary.getInvocationTimeStamp());
 		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperApp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());
 		
 		return entity;
 	}
 	
-	public CommandBoundary toBoundary(CommandEntity entity) {
-		CommandBoundary boundary = new CommandBoundary();
+	public MiniAppCommandBoundary toBoundary(CommandEntity entity) {
+		MiniAppCommandBoundary boundary = new MiniAppCommandBoundary();
 		String[] commandId = convertFromEntityId(entity.getCommandId());
 		String[] targetObject = convertFromEntityId(entity.getTargetObject());
 		String[] invokedBy = convertFromEntityId(entity.getInvokedBy());

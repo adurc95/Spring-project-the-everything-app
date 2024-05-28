@@ -21,10 +21,10 @@ public class CommandController {
 		path = {"/{miniAppName}"},
 		consumes = MediaType.APPLICATION_JSON_VALUE, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public CommandBoundary store(@RequestBody CommandBoundary message, @PathVariable("miniAppName") String miniAppName) {
+	public MiniAppCommandBoundary store(@RequestBody MiniAppCommandBoundary command, @PathVariable("miniAppName") String miniAppName) {
 		System.err.println("**** Reached command controller, mini app name:" + miniAppName);
 		return this.commandService
-			.createCommand(message,miniAppName);
+			.createCommand(command,miniAppName);
 	}
 	
 	

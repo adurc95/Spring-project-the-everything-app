@@ -26,7 +26,7 @@ public class H2CommandService implements CommandService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public CommandBoundary createCommand(CommandBoundary commandBoundary, String miniapp) {
+	public MiniAppCommandBoundary createCommand(MiniAppCommandBoundary commandBoundary, String miniapp) {
 		commandBoundary.getCommandId().setId(UUID.randomUUID().toString());
 		commandBoundary.getCommandId().setMiniApp(miniapp);
 		commandBoundary.getCommandId().setSuperApp(this.superAppName);
@@ -39,7 +39,7 @@ public class H2CommandService implements CommandService {
 		CommandEntity entity = this.commandConverter.toEntity(commandBoundary);
 		entity = this.commandDao.save(entity);
 
-		CommandBoundary rv = this.commandConverter.toBoundary(entity);
+		MiniAppCommandBoundary rv = this.commandConverter.toBoundary(entity);
 
 		System.err.println("* server stored: " + rv);
 

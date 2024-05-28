@@ -3,7 +3,7 @@ package demo.command;
 import java.util.Date;
 
 
-public class CommandBoundary {
+public class MiniAppCommandBoundary {
 	private CommandIdBoundary commandId;
 	private String command;
 	private TargetObjectBoundary targetObject;
@@ -11,7 +11,7 @@ public class CommandBoundary {
 	private InvokedByBoundary invokedBy;
 	// TODO add commandAttributes
 
-	public CommandBoundary() {
+	public MiniAppCommandBoundary() {
 	}
 
 	public CommandIdBoundary getCommandId() {

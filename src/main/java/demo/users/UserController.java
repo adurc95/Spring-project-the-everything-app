@@ -1,13 +1,10 @@
 package demo.users;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+
 import java.util.Optional;
-import java.util.UUID;
+
 
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
