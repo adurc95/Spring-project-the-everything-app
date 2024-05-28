@@ -29,7 +29,7 @@ public class ObjectController {
 		produces = MediaType.APPLICATION_JSON_VALUE)
 	public ObjectBoundary store(@RequestBody ObjectBoundary newSuperApp) {
 		return this.superAppService
-			.CreateAnObject(newSuperApp);
+			.createAnObject(newSuperApp);
 	}
 
 	@GetMapping(
@@ -37,7 +37,7 @@ public class ObjectController {
 		produces = MediaType.APPLICATION_JSON_VALUE)
 	public ObjectBoundary getSpecificMessage(@PathVariable("id") String id) {
 		Optional<ObjectBoundary> demoOp = this.superAppService
-			.RetrieveObject(id);
+			.retrieveObject(id);
 		
 		if (demoOp.isPresent()) {
 			return demoOp.get();
@@ -53,20 +53,20 @@ public class ObjectController {
 				@PathVariable("superappid") String id,
 				@RequestBody ObjectBoundary update) {
 			this.superAppService
-				.UpdateAnObject(superApp, id, update);
+				.updateAnObject(superApp, id, update);
 		}
 	
 	
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 	public ObjectBoundary[] getAllMessages() {
 		return this.superAppService
-			.RetrieveAllObject()
+			.retrieveAllObject()
 			.toArray(new ObjectBoundary[0]);
 	}
 	
 	@DeleteMapping
 	public void deleteAll() {
-		this.superAppService.DeleteAllObjects();
+		this.superAppService.deleteAllObjects();
 	}
 }
 

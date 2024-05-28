@@ -21,7 +21,7 @@ public class  H2ObjectService implements ObjectService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<ObjectBoundary> RetrieveObject(String id) {
+	public Optional<ObjectBoundary> retrieveObject(String id) {
 		Optional<ObjectEntity> entityOp = this.superAppDao.findById(id);
 		Optional<ObjectBoundary> boundaryOp = entityOp.map(this::toBoundary);
 		if(boundaryOp.isEmpty())
@@ -37,7 +37,7 @@ public class  H2ObjectService implements ObjectService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> RetrieveAllObject() {
+	public List<ObjectBoundary> retrieveAllObject() {
 		List<ObjectEntity> entities = this.superAppDao.findAll();
 		List<ObjectBoundary> boundaries = new ArrayList<>();
 		for (ObjectEntity entity : entities) {
@@ -48,7 +48,7 @@ public class  H2ObjectService implements ObjectService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public ObjectBoundary CreateAnObject(ObjectBoundary demoBoundary) {
+	public ObjectBoundary createAnObject(ObjectBoundary demoBoundary) {
 		demoBoundary.getObjectId().setId(UUID.randomUUID().toString());
 		demoBoundary.setCreatedAt(new Date());
 		if(demoBoundary.getObjectId().getSuperApp() == null)
@@ -63,13 +63,13 @@ public class  H2ObjectService implements ObjectService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public void DeleteAllObjects() {
+	public void deleteAllObjects() {
 		this.superAppDao.deleteAll();
 	}
 
 	@Override
 	@Transactional(readOnly = false)
-	public void UpdateAnObject(String superApp,String id, ObjectBoundary update) {
+	public void updateAnObject(String superApp,String id, ObjectBoundary update) {
 		String objectID = convertToEntityString(superApp,id);
 		//TODO fixed the getById its not the same as in eyal code
 		//SuperAppEntity entity1 = this.superAppDao.getById(objectID);
