@@ -11,19 +11,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
-public class  H2SuperAppService implements SuperAppService {
+public class  H2ObjectService implements ObjectService {
 
-	private SuperAppDao superAppDao;
+	private ObjectDao superAppDao;
 	private String defaultSuperApp;
-	public H2SuperAppService(SuperAppDao superAppDao) {
+	public H2ObjectService(ObjectDao superAppDao) {
 		this.superAppDao = superAppDao;
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<SuperAppBoundary> getSpecificSuperApp(String id) {
-		Optional<SuperAppEntity> entityOp = this.superAppDao.findById(id);
-		Optional<SuperAppBoundary> boundaryOp = entityOp.map(this::toBoundary);
+	public Optional<ObjectBoundary> RetrieveObject(String id) {
+		Optional<ObjectEntity> entityOp = this.superAppDao.findById(id);
+		Optional<ObjectBoundary> boundaryOp = entityOp.map(this::toBoundary);
 		if(boundaryOp.isEmpty())
 			System.err.println("no superApp found");
 		
@@ -37,10 +37,10 @@ public class  H2SuperAppService implements SuperAppService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<SuperAppBoundary> getAllSuperApps() {
-		List<SuperAppEntity> entities = this.superAppDao.findAll();
-		List<SuperAppBoundary> boundaries = new ArrayList<>();
-		for (SuperAppEntity entity : entities) {
+	public List<ObjectBoundary> RetrieveAllObject() {
+		List<ObjectEntity> entities = this.superAppDao.findAll();
+		List<ObjectBoundary> boundaries = new ArrayList<>();
+		for (ObjectEntity entity : entities) {
 			boundaries.add(this.toBoundary(entity));
 		}
 		return boundaries;
@@ -48,7 +48,7 @@ public class  H2SuperAppService implements SuperAppService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public SuperAppBoundary createSuperApp(SuperAppBoundary demoBoundary) {
+	public ObjectBoundary CreateAnObject(ObjectBoundary demoBoundary) {
 		demoBoundary.getObjectId().setId(UUID.randomUUID().toString());
 		demoBoundary.setCreatedAt(new Date());
 		if(demoBoundary.getObjectId().getSuperApp() == null)
@@ -56,24 +56,24 @@ public class  H2SuperAppService implements SuperAppService {
 		if(demoBoundary.getAlias() == null)
 			demoBoundary.setAlias(demoBoundary.getObjectId().getSuperApp());
 		
-		SuperAppEntity entity = this.toEntity(demoBoundary);
+		ObjectEntity entity = this.toEntity(demoBoundary);
 		entity = this.superAppDao.save(entity);
 		return this.toBoundary(entity);
 	}
 
 	@Override
 	@Transactional(readOnly = false)
-	public void deleteAllSuperApp() {
+	public void DeleteAllObjects() {
 		this.superAppDao.deleteAll();
 	}
 
 	@Override
 	@Transactional(readOnly = false)
-	public void updateSuperApp(String superApp,String id, SuperAppBoundary update) {
+	public void UpdateAnObject(String superApp,String id, ObjectBoundary update) {
 		String objectID = convertToEntityString(superApp,id);
 		//TODO fixed the getById its not the same as in eyal code
 		//SuperAppEntity entity1 = this.superAppDao.getById(objectID);
-		SuperAppEntity entity = this.superAppDao.findById(objectID)
+		ObjectEntity entity = this.superAppDao.findById(objectID)
 				.orElseThrow(()->new RuntimeException(
 				"************Could not find super app object for update by id: " + objectID));
 		
@@ -91,8 +91,8 @@ public class  H2SuperAppService implements SuperAppService {
 		entity = this.superAppDao.save(entity);
 	}
 
-	private SuperAppBoundary toBoundary(SuperAppEntity entity) {
-		SuperAppBoundary boundary = new SuperAppBoundary();
+	private ObjectBoundary toBoundary(ObjectEntity entity) {
+		ObjectBoundary boundary = new ObjectBoundary();
 		boundary.setObjectId(new ObjectId(entity.getName(),entity.getId()));
 		if(entity.getAlias() != null)
 			boundary.setAlias(entity.getAlias());
@@ -101,8 +101,8 @@ public class  H2SuperAppService implements SuperAppService {
 		return boundary;
 	}
 
-	private SuperAppEntity toEntity (SuperAppBoundary boundary) {
-		SuperAppEntity entity = new SuperAppEntity();
+	private ObjectEntity toEntity (ObjectBoundary boundary) {
+		ObjectEntity entity = new ObjectEntity();
 		entity.setId(boundary.getObjectId().getId());
 		entity.setName(boundary.getObjectId().getSuperApp());
 		if(boundary.getAlias() != null)

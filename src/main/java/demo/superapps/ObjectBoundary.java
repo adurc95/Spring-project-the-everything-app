@@ -6,7 +6,7 @@ import java.util.Map;
 
 import demo.users.UserBoundary;
 
-public class SuperAppBoundary {
+public class ObjectBoundary {
 	private ObjectId objectId;
 	private String alias;
 	private String type;
@@ -16,7 +16,7 @@ public class SuperAppBoundary {
 	private UserBoundary createdBy;
 	private Map<String,Object> details;
 	
-	public SuperAppBoundary() {}
+	public ObjectBoundary() {}
 	
 
 	public ObjectId getObjectId() {

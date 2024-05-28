@@ -18,26 +18,26 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(path = { "/superapp" })
-public class SuperAppController {
-	private SuperAppService superAppService;
+public class ObjectController {
+	private ObjectService superAppService;
 	
-	public SuperAppController(SuperAppService superAppService) {
+	public ObjectController(ObjectService superAppService) {
 		this.superAppService = superAppService;
 	}
 	@PostMapping(
 		consumes = MediaType.APPLICATION_JSON_VALUE, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public SuperAppBoundary store(@RequestBody SuperAppBoundary newSuperApp) {
+	public ObjectBoundary store(@RequestBody ObjectBoundary newSuperApp) {
 		return this.superAppService
-			.createSuperApp(newSuperApp);
+			.CreateAnObject(newSuperApp);
 	}
 
 	@GetMapping(
 		path = { "/{id}" }, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public SuperAppBoundary getSpecificMessage(@PathVariable("id") String id) {
-		Optional<SuperAppBoundary> demoOp = this.superAppService
-			.getSpecificSuperApp(id);
+	public ObjectBoundary getSpecificMessage(@PathVariable("id") String id) {
+		Optional<ObjectBoundary> demoOp = this.superAppService
+			.RetrieveObject(id);
 		
 		if (demoOp.isPresent()) {
 			return demoOp.get();
@@ -51,22 +51,22 @@ public class SuperAppController {
 		public void update (
 				@PathVariable("superapp") String superApp,
 				@PathVariable("superappid") String id,
-				@RequestBody SuperAppBoundary update) {
+				@RequestBody ObjectBoundary update) {
 			this.superAppService
-				.updateSuperApp(superApp,id, update);
+				.UpdateAnObject(superApp, id, update);
 		}
 	
 	
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	public SuperAppBoundary[] getAllMessages() {
+	public ObjectBoundary[] getAllMessages() {
 		return this.superAppService
-			.getAllSuperApps()
-			.toArray(new SuperAppBoundary[0]);
+			.RetrieveAllObject()
+			.toArray(new ObjectBoundary[0]);
 	}
 	
 	@DeleteMapping
 	public void deleteAll() {
-		this.superAppService.deleteAllSuperApp();
+		this.superAppService.DeleteAllObjects();
 	}
 }
 

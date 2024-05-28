@@ -10,7 +10,7 @@ import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "SuperAppTable")
-public class SuperAppEntity {
+public class ObjectEntity {
 	@Id	private String id;
 	private String name;
 	@Transient
@@ -18,7 +18,7 @@ public class SuperAppEntity {
 	private String alias;
 	private Date date;
 
-	public SuperAppEntity() {
+	public ObjectEntity() {
 	}
 
 	public String getId() {
