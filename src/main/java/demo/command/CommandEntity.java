@@ -4,14 +4,16 @@ import java.util.Date;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.Id;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+
 
 
 @Entity
 @Table(name = "COMMAND_TBL")
 public class CommandEntity {
-    private String commandId;
+    @Id private String commandId;
     private String command;
     private String targetObject;
     

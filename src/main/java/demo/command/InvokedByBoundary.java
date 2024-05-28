@@ -1,22 +1,24 @@
 package demo.command;
 
+import demo.users.UserIdBoundary;
+
 public class InvokedByBoundary {
-	private UserIDBoundary userId;
+	private UserIdBoundary userId;
 
 	public InvokedByBoundary() {
 		super();
 	}
+
 	public InvokedByBoundary(String superApp, String email) {
-		this.userId = new UserId(superApp,email);
+		this.userId = new UserIdBoundary(superApp, email);
 	}
 
-	public UserIDBoundary getUserId() {
+	public UserIdBoundary getUserId() {
 		return userId;
 	}
 
-	public void setUserId(UserIDBoundary userId) {
-		this.userId.setSuperApp(userId.getSuperApp());
-		this.userId.setEmail(userId.getEmail());
+	public void setUserId(UserIdBoundary userId) {
+		this.userId = userId;
 	}
-	
+
 }

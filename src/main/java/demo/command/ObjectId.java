@@ -3,15 +3,17 @@ package demo.command;
 public class ObjectId {
 	private String superapp;
 	private String id;
-	
+
 	public ObjectId() {
-		
+
 	}
+
 	public ObjectId(String superapp, String id) {
-		this.superapp = superapp;
-		this.id = id;
-		
+		this.setSuperapp(superapp);
+		this.setId(id);
+
 	}
+
 	public String getSuperapp() {
 		return superapp;
 	}
@@ -27,10 +29,10 @@ public class ObjectId {
 	public void setId(String id) {
 		this.id = id;
 	}
+
 	@Override
 	public String toString() {
 		return "ObjectId [superapp=" + superapp + ", id=" + id + "]";
 	}
-	
-	
+
 }

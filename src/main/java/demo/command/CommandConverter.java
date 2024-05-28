@@ -1,8 +1,8 @@
 package demo.command;
 
+import org.springframework.stereotype.Component;
 
-
-
+@Component
 public class CommandConverter {
 
 	public CommandEntity toEntity (CommandBoundary boundary) {
@@ -13,7 +13,6 @@ public class CommandConverter {
 		entity.setTargetObject(boundary.getTargetObject().getObjectId().getSuperapp()+"@@"+boundary.getTargetObject().getObjectId().getId());
 		entity.setInvocationTimeStamp(boundary.getInvocationTimeStamp());
 		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperApp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());
-		
 		
 		return entity;
 	}
