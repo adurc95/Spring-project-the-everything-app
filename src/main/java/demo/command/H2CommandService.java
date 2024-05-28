@@ -20,7 +20,6 @@ public class H2CommandService implements CommandService {
 
 	@Value("${spring.application.name}")
 	public void setDefaultSuperAppName(String name) {
-		System.err.println("**** reading from configuration default first name IN cOMMNA: " + name);
 		this.superAppName = name;
 	}
 

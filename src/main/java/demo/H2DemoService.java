@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class H2DemoService implements CommandService {
+public class H2DemoService implements DemoService {
 	private DemoDao demoDao;
 
 	public H2DemoService(DemoDao demoDao) {
@@ -19,18 +19,18 @@ public class H2DemoService implements CommandService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<CommandBoundary> getSpecificDemo(String id) {
+	public Optional<DemoBoundary> getSpecificDemo(String id) {
 		Optional<DemoEntity> entityOp = this.demoDao.findById(id);
-		Optional<CommandBoundary> boundaryOp = entityOp.map(this::toBoundary);
+		Optional<DemoBoundary> boundaryOp = entityOp.map(this::toBoundary);
 		
 		return boundaryOp;
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<CommandBoundary> getAllDemoes() {
+	public List<DemoBoundary> getAllDemoes() {
 		List<DemoEntity> entities = this.demoDao.findAll();
-		List<CommandBoundary> boundaries = new ArrayList<>();
+		List<DemoBoundary> boundaries = new ArrayList<>();
 		for (DemoEntity entity : entities) {
 			boundaries.add(this.toBoundary(entity));
 		}
@@ -39,7 +39,7 @@ public class H2DemoService implements CommandService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public CommandBoundary createDemo(CommandBoundary demoBoundary) {
+	public DemoBoundary createDemo(DemoBoundary demoBoundary) {
 		demoBoundary.setId(UUID.randomUUID().toString());
 		demoBoundary.setMessageTimestamp(new Date());
 		
@@ -57,14 +57,14 @@ public class H2DemoService implements CommandService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public void updateDemo(String id, CommandBoundary update) {
+	public void updateDemo(String id, DemoBoundary update) {
 		// TODO implement this operation later
 		System.err.println("*** not implemented yet");
 		throw new RuntimeException("not implemented yet");
 	}
 
-	private CommandBoundary toBoundary(DemoEntity entity) {
-		CommandBoundary boundary = new CommandBoundary();
+	private DemoBoundary toBoundary(DemoEntity entity) {
+		DemoBoundary boundary = new DemoBoundary();
 		
 		boundary.setId(entity.getId());
 		boundary.setMessage(entity.getMessage());
@@ -72,7 +72,7 @@ public class H2DemoService implements CommandService {
 		return boundary;
 	}
 
-	private DemoEntity toEntity (CommandBoundary boundary) {
+	private DemoEntity toEntity (DemoBoundary boundary) {
 		DemoEntity entity = new DemoEntity();
 		
 		entity.setId(boundary.getId());
