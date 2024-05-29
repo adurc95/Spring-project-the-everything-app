@@ -31,26 +31,26 @@ public class ObjectController {
 		return this.superAppService
 			.createAnObject(newSuperApp);
 	}
-
+	
 	@GetMapping(
-		path = { "/{id}" }, 
+		path = { "Object/{superapp}/{superappID}" }, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public ObjectBoundary getSpecificMessage(@PathVariable("id") String id) {
+	public ObjectBoundary getSpecificObject(@PathVariable("superapp") String superApp,@PathVariable("id") String id) {
 		Optional<ObjectBoundary> demoOp = this.superAppService
-			.retrieveObject(id);
+			.retrieveObject(superApp,id);
 		
 		if (demoOp.isPresent()) {
 			return demoOp.get();
 		}else {
-			throw new RuntimeException("could not find message by id: " + id);
+			throw new RuntimeException("could not find object by id: " + id);
 		}
 	}
 	@PutMapping(
-			path = {"/{superapp}/{userEmail}"},
+			path = {"/{superapp}/{superappID}"},
 			consumes = {MediaType.APPLICATION_JSON_VALUE})
 		public void update (
 				@PathVariable("superapp") String superApp,
-				@PathVariable("superappid") String id,
+				@PathVariable("superappID") String id,
 				@RequestBody ObjectBoundary update) {
 			this.superAppService
 				.updateAnObject(superApp, id, update);

@@ -15,15 +15,18 @@ public class  H2ObjectService implements ObjectService {
 
 	private ObjectDao superAppDao;
 	private String defaultSuperApp;
-	public H2ObjectService(ObjectDao superAppDao) {
+	private ObjectConverter objectconvert;
+	public H2ObjectService(ObjectDao superAppDao,ObjectConverter objectconvert) {
 		this.superAppDao = superAppDao;
+		this.objectconvert = objectconvert;
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<ObjectBoundary> retrieveObject(String id) {
-		Optional<ObjectEntity> entityOp = this.superAppDao.findById(id);
-		Optional<ObjectBoundary> boundaryOp = entityOp.map(this::toBoundary);
+	public Optional<ObjectBoundary> retrieveObject(String superApp,String id) {
+		String idStr = this.objectconvert.convertToEntityString(superApp,id);
+		Optional<ObjectEntity> entityOp = this.superAppDao.findById(idStr);
+		Optional<ObjectBoundary> boundaryOp = entityOp.map(this.objectconvert::toBoundary);
 		if(boundaryOp.isEmpty())
 			System.err.println("no superApp found");
 		
@@ -41,7 +44,7 @@ public class  H2ObjectService implements ObjectService {
 		List<ObjectEntity> entities = this.superAppDao.findAll();
 		List<ObjectBoundary> boundaries = new ArrayList<>();
 		for (ObjectEntity entity : entities) {
-			boundaries.add(this.toBoundary(entity));
+			boundaries.add(this.objectconvert.toBoundary(entity));
 		}
 		return boundaries;
 	}
@@ -56,9 +59,9 @@ public class  H2ObjectService implements ObjectService {
 		if(demoBoundary.getAlias() == null)
 			demoBoundary.setAlias(demoBoundary.getObjectId().getSuperApp());
 		
-		ObjectEntity entity = this.toEntity(demoBoundary);
+		ObjectEntity entity = this.objectconvert.toEntity(demoBoundary);
 		entity = this.superAppDao.save(entity);
-		return this.toBoundary(entity);
+		return this.objectconvert.toBoundary(entity);
 	}
 
 	@Override
@@ -70,9 +73,7 @@ public class  H2ObjectService implements ObjectService {
 	@Override
 	@Transactional(readOnly = false)
 	public void updateAnObject(String superApp,String id, ObjectBoundary update) {
-		String objectID = convertToEntityString(superApp,id);
-		//TODO fixed the getById its not the same as in eyal code
-		//SuperAppEntity entity1 = this.superAppDao.getById(objectID);
+		String objectID = this.objectconvert.convertToEntityString(superApp,id);
 		ObjectEntity entity = this.superAppDao.findById(objectID)
 				.orElseThrow(()->new RuntimeException(
 				"************Could not find super app object for update by id: " + objectID));
@@ -81,48 +82,11 @@ public class  H2ObjectService implements ObjectService {
 			entity.setAlias(update.getAlias());
 		if(update.getDetails() != null)
 			entity.setDetails(update.getDetails());
-		if(update.getCreatedBy().getUserId() != null)
-		{
-			if(update.getCreatedBy().getUserId().getSuperApp() != null)
-				entity.setName(update.getCreatedBy().getUserId().getSuperApp());
-			if(update.getCreatedBy().getUserId().getEmail() != null)
-				entity.setId(update.getCreatedBy().getUserId().getEmail());
-		}
+		
 		entity = this.superAppDao.save(entity);
 	}
 
-	private ObjectBoundary toBoundary(ObjectEntity entity) {
-		ObjectBoundary boundary = new ObjectBoundary();
-		boundary.setObjectId(new ObjectId(entity.getName(),entity.getId()));
-		if(entity.getAlias() != null)
-			boundary.setAlias(entity.getAlias());
-		if(entity.getDetails() != null)
-			boundary.setDetails(entity.getDetails());
-		return boundary;
-	}
 
-	private ObjectEntity toEntity (ObjectBoundary boundary) {
-		ObjectEntity entity = new ObjectEntity();
-		entity.setId(boundary.getObjectId().getId());
-		entity.setName(boundary.getObjectId().getSuperApp());
-		if(boundary.getAlias() != null)
-		{
-			entity.setAlias(boundary.getAlias());
-		}else {
-			entity.setAlias("default alias: " + boundary.getObjectId().getSuperApp());
-		}
-		if(boundary.getDetails() != null)
-		{
-			entity.setDetails(boundary.getDetails());
-		}
-		return entity;
-	}
-	
-	
-	private String convertToEntityString(String start,String end)
-	{
-		return start +"@@"+end;
-	}
 	
 	
 	

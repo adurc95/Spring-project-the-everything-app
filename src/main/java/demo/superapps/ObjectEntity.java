@@ -12,7 +12,6 @@ import jakarta.persistence.Transient;
 @Table(name = "SuperAppTable")
 public class ObjectEntity {
 	@Id	private String id;
-	private String name;
 	@Transient
 	private Map<String, Object> details;
 	private String alias;
@@ -29,13 +28,6 @@ public class ObjectEntity {
 		this.id = id;
 	}
 
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
 
 	public Map<String, Object> getDetails() {
 		return details;
@@ -63,9 +55,11 @@ public class ObjectEntity {
 
 	@Override
 	public String toString() {
-		return "SuperAppEntity [id=" + id + ", name=" + name + ", details=" + details + ", alias=" + alias + ", date="
-				+ date + "]";
+		return "ObjectEntity [id=" + id + ", details=" + details + ", alias=" + alias + ", date=" + date + "]";
 	}
+
+	
+	
 	
 	
 
