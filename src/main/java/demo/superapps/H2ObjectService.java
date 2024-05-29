@@ -32,7 +32,7 @@ public class  H2ObjectService implements ObjectService {
 		
 		return boundaryOp;
 	}
-	@Value("${Default.SuperApp:SuperApp.Demo}")//@Value("${spring.application.name:2024b.Gal.Israeli}")
+	@Value("${spring.application.name:2024b.Gal.Israeli}")
 	public void setDefaultSuperApp(String defaultSuperApp) {
 		System.err.println("**** reading from configuration default first name: " + defaultSuperApp);
 		this.defaultSuperApp = defaultSuperApp;
