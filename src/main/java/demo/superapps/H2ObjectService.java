@@ -48,7 +48,7 @@ public class  H2ObjectService implements ObjectService {
 		}
 		return boundaries;
 	}
-
+	//TODO add the rest of entity attributes
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary createAnObject(ObjectBoundary demoBoundary) {

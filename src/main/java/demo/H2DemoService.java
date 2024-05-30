@@ -58,7 +58,6 @@ public class H2DemoService implements DemoService {
 	@Override
 	@Transactional(readOnly = false)
 	public void updateDemo(String id, DemoBoundary update) {
-		// TODO implement this operation later
 		System.err.println("*** not implemented yet");
 		throw new RuntimeException("not implemented yet");
 	}
