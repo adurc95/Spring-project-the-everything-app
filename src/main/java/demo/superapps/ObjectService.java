@@ -9,4 +9,5 @@ public interface ObjectService {
 	public ObjectBoundary createAnObject (ObjectBoundary SuperAppBoundary);
 	public void deleteAllObjects ();
 	public void updateAnObject (String superApp,String id, ObjectBoundary update);
+	public List<ObjectBoundary> searchByType(String message);
 }

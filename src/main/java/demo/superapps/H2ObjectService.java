@@ -86,6 +86,15 @@ public class  H2ObjectService implements ObjectService {
 		entity = this.superAppDao.save(entity);
 	}
 
+	@Override
+	public List<ObjectBoundary> searchByType(String message) {
+		return this.superAppDao
+				.findAllByType(message)
+				.stream()
+				.map(entity->this.objectconvert.toBoundary(entity))
+				.toList();
+	}
+
 
 	
 	
