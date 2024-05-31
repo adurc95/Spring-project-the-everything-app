@@ -57,6 +57,10 @@ public class H2UserService implements UserService {
 	@Transactional(readOnly = false)
 	public UserBoundary createUser(NewUserBoundary newUserBoundary) {
 		System.err.println("* client requested to store newUser: " + newUserBoundary);
+		
+		String id = this.userConverter.convertToEntityId(superApp, newUserBoundary.getUserEmail());
+		if(this.userDao.findById(id).isPresent())
+			throw new RuntimeException(" This email is already beeing used ");
 
 		if (newUserBoundary.getUserEmail() == null)
 			throw new InputException(" Unable to create new user ,no email was filled ");
@@ -70,6 +74,7 @@ public class H2UserService implements UserService {
 		userBoundary.setUserName(newUserBoundary.getUserName());
 		userBoundary.setUserId(new UserIdBoundary(superApp, newUserBoundary.getUserEmail()));
 		UserEntity entity = this.userConverter.toEntity(userBoundary);
+		
 		entity = this.userDao.save(entity);
 
 		return this.userConverter.toBoundary(entity);
