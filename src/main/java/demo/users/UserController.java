@@ -46,18 +46,6 @@ public class UserController {
 		}
 	}
 	
-	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	public UserBoundary[] getAllUsers() {
-		return this.userService
-			.getAllUsers()
-			.toArray(new UserBoundary[0]);
-	}
-	/*
-	@DeleteMapping
-	public void deleteAllUsers() {
-		this.userService.deleteAllUsers();
-	}
-	*/
 	@PutMapping(
 			path = {"/{superapp}/{userEmail}"},
 			consumes = {MediaType.APPLICATION_JSON_VALUE})
