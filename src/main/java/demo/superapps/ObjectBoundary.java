@@ -4,19 +4,19 @@ package demo.superapps;
 import java.util.Date;
 import java.util.Map;
 
-import demo.users.UserBoundary;
 
-public class SuperAppBoundary {
+
+public class ObjectBoundary {
 	private ObjectId objectId;
 	private String alias;
 	private String type;
-	private String loc;
+	private Map<String,Double> location;
 	private Boolean active;
 	private Date createdAt;
-	private UserBoundary createdBy;
+	private CreatedBy createdBy;
 	private Map<String,Object> details;
 	
-	public SuperAppBoundary() {}
+	public ObjectBoundary() {}
 	
 
 	public ObjectId getObjectId() {
@@ -42,14 +42,26 @@ public class SuperAppBoundary {
 	public void setType(String type) {
 		this.type = type;
 	}
-
-	public String getLoc() {
-		return loc;
+	
+	public Map<String, Double> getLocation() {
+		return location;
 	}
 
-	public void setLoc(String loc) {
-		this.loc = loc;
+
+	public void setLocation(Map<String, Double> location) {
+		this.location = location;
 	}
+
+
+	public CreatedBy getCreatedBy() {
+		return createdBy;
+	}
+
+
+	public void setCreatedBy(CreatedBy createdBy) {
+		this.createdBy = createdBy;
+	}
+
 
 	public Boolean getActive() {
 		return active;
@@ -68,13 +80,7 @@ public class SuperAppBoundary {
 	}
 
 
-	public UserBoundary getCreatedBy() {
-		return createdBy;
-	}
 
-	public void setCreatedBy(UserBoundary createdBy) {
-		this.createdBy = createdBy;
-	}
 
 	public Map<String, Object> getDetails() {
 		return details;
@@ -87,15 +93,20 @@ public class SuperAppBoundary {
 
 	@Override
 	public String toString() {
-		return "SuperAppBoundary [objectId=" + objectId + ", alias=" + alias + ", type=" + type + ", loc=" + loc
+		return "ObjectBoundary [objectId=" + objectId + ", alias=" + alias + ", type=" + type + ", location=" + location
 				+ ", active=" + active + ", createdAt=" + createdAt + ", createdBy=" + createdBy + ", details="
 				+ details + "]";
 	}
 
-
-
-	
-
-
-	
 }
+
+
+
+
+
+
+	
+
+
+	
+

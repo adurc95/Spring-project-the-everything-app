@@ -1,0 +1,25 @@
+package demo.superapps;
+
+import demo.users.UserIdBoundary;
+
+public class CreatedBy {
+	private UserIdBoundary userid;
+	
+	public CreatedBy(UserIdBoundary userid) {
+		this.userid = userid;
+	}
+
+	public UserIdBoundary getUserid() {
+		return userid;
+	}
+
+	public void setUserid(UserIdBoundary userid) {
+		this.userid = userid;
+	}
+
+	@Override
+	public String toString() {
+		return "CreatedBy [userid=" + userid + "]";
+	}
+	
+}

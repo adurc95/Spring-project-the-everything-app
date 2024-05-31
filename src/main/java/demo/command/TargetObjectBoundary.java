@@ -1,5 +1,7 @@
 package demo.command;
 
+import demo.superapps.ObjectId;
+
 public class TargetObjectBoundary {
 	private ObjectId objectId;
 

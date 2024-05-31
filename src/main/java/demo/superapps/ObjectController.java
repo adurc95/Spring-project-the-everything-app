@@ -18,55 +18,55 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(path = { "/superapp" })
-public class SuperAppController {
-	private SuperAppService superAppService;
+public class ObjectController {
+	private ObjectService superAppService;
 	
-	public SuperAppController(SuperAppService superAppService) {
+	public ObjectController(ObjectService superAppService) {
 		this.superAppService = superAppService;
 	}
 	@PostMapping(
 		consumes = MediaType.APPLICATION_JSON_VALUE, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public SuperAppBoundary store(@RequestBody SuperAppBoundary newSuperApp) {
+	public ObjectBoundary store(@RequestBody ObjectBoundary newSuperApp) {
 		return this.superAppService
-			.createSuperApp(newSuperApp);
+			.createAnObject(newSuperApp);
 	}
-
+	
 	@GetMapping(
-		path = { "/{id}" }, 
+		path = { "Object/{superapp}/{superappID}" }, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public SuperAppBoundary getSpecificMessage(@PathVariable("id") String id) {
-		Optional<SuperAppBoundary> demoOp = this.superAppService
-			.getSpecificSuperApp(id);
+	public ObjectBoundary getSpecificObject(@PathVariable("superapp") String superApp,@PathVariable("id") String id) {
+		Optional<ObjectBoundary> demoOp = this.superAppService
+			.retrieveObject(superApp,id);
 		
 		if (demoOp.isPresent()) {
 			return demoOp.get();
 		}else {
-			throw new RuntimeException("could not find message by id: " + id);
+			throw new RuntimeException("could not find object by id: " + id);
 		}
 	}
 	@PutMapping(
-			path = {"/{superapp}/{userEmail}"},
+			path = {"/{superapp}/{superappID}"},
 			consumes = {MediaType.APPLICATION_JSON_VALUE})
 		public void update (
 				@PathVariable("superapp") String superApp,
-				@PathVariable("superappid") String id,
-				@RequestBody SuperAppBoundary update) {
+				@PathVariable("superappID") String id,
+				@RequestBody ObjectBoundary update) {
 			this.superAppService
-				.updateSuperApp(superApp,id, update);
+				.updateAnObject(superApp, id, update);
 		}
 	
 	
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	public SuperAppBoundary[] getAllMessages() {
+	public ObjectBoundary[] getAllMessages() {
 		return this.superAppService
-			.getAllSuperApps()
-			.toArray(new SuperAppBoundary[0]);
+			.retrieveAllObject()
+			.toArray(new ObjectBoundary[0]);
 	}
 	
 	@DeleteMapping
 	public void deleteAll() {
-		this.superAppService.deleteAllSuperApp();
+		this.superAppService.deleteAllObjects();
 	}
 }
 
