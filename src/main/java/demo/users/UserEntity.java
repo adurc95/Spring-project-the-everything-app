@@ -1,19 +1,23 @@
 package demo.users;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "USER_TBL")
 public class UserEntity {
-	@Id private String userId;
-	private String role;
+	@Id
+	private String userId;
+	@Enumerated(EnumType.STRING)
+	private UserRoleEnumInDB role;
 	private String userName;
 	private String avatar;
-	
+
 	public UserEntity() {
-		
+
 	}
 
 	public String getUserId() {
@@ -24,12 +28,12 @@ public class UserEntity {
 		this.userId = userId;
 	}
 
-	public String getRole() {
+	public UserRoleEnumInDB getRole() {
 		return role;
 	}
 
-	public void setRole(String role) {
-		this.role = role;
+	public void setRole(UserRoleEnumInDB userRoleEnum) {
+		this.role = userRoleEnum;
 	}
 
 	public String getUserName() {

@@ -4,43 +4,42 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import exception.NotFoundException;
 
 @Service
 public class H2UserService implements UserService {
 	private UserDao userDao;
 	private UserConverter userConverter;
 	private String superApp;
-	
 
-	public H2UserService(UserDao userDao,UserConverter userConverter) {
+	public H2UserService(UserDao userDao, UserConverter userConverter) {
 		this.userDao = userDao;
-		this.userConverter=userConverter;
+		this.userConverter = userConverter;
 	}
-	
+
 	@Value("${spring.application.name:JILL}")
 	public void setDefaultSuperAppName(String name) {
-		System.err.println("**** reading from configuration default first name IN userrrrrrrrr: " + name);
+		System.err.println("**** reading from configuration default first name IN user: " + name);
 		this.superApp = name;
 	}
-	
-	
+
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<UserBoundary> getSpecificUser(String superApp,String email) {
-		String id = this.userConverter.convertToEntityId(superApp,email);
+	public Optional<UserBoundary> getSpecificUser(String superApp, String email) {
+		String id = this.userConverter.convertToEntityId(superApp, email);
 		Optional<UserEntity> entityOp = this.userDao.findById(id);
 		Optional<UserBoundary> boundaryOp = entityOp.map(this.userConverter::toBoundary);
-		
+
 		if (boundaryOp.isEmpty()) {
-			System.err.println("* no user to return");
-		}else {
+			System.err.println("* user not found ");
+		} else {
 			System.err.println("* " + boundaryOp.get());
 		}
-		
+
 		return boundaryOp;
 	}
 
@@ -58,11 +57,10 @@ public class H2UserService implements UserService {
 	@Override
 	@Transactional(readOnly = false)
 	public UserBoundary createUser(NewUserBoundary newUserBoundary) {
-
-		UserBoundary userBoundary = this.userConverter.newUserToUser(newUserBoundary,this.superApp);
+		UserBoundary userBoundary = this.userConverter.newUserToUser(newUserBoundary, this.superApp);
 		UserEntity entity = this.userConverter.toEntity(userBoundary);
 		entity = this.userDao.save(entity);
-		
+
 		return this.userConverter.toBoundary(entity);
 	}
 
@@ -74,27 +72,25 @@ public class H2UserService implements UserService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public void updateUser(String superApp,String email, UserBoundary update) {
-		String id = this.userConverter.convertToEntityId(superApp,email);
-		
-		UserEntity entity = this.userDao
-				.findById(id)
-				.orElseThrow(()->new RuntimeException(
-						"************Could not find demo for update by id: " + id));
-		
-		//ignore id
-		//ignore superApp
-		
-		if(update.getAvatar() != null) {
+	public void updateUser(String superApp, String email, UserBoundary update) {
+		String id = this.userConverter.convertToEntityId(superApp, email);
+
+		UserEntity entity = this.userDao.findById(id)
+				.orElseThrow(() -> new NotFoundException("************Could not find user for update by id: " + id));
+
+		// ignore id
+		// ignore superApp
+
+		if (update.getAvatar() != null) {
 			entity.setAvatar(update.getAvatar());
 		}
-		if(update.getRole() != null) {
-			entity.setRole(update.getRole());
+		if (update.getRole() != null) {
+			entity.setRole(userConverter.toEntity(update.getRole()));
 		}
-		if(update.getUserName() != null) {
+		if (update.getUserName() != null) {
 			entity.setUserName(update.getUserName());
 		}
 		entity = this.userDao.save(entity);
 	}
-	
+
 }

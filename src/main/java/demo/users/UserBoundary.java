@@ -2,7 +2,7 @@ package demo.users;
 
 public class UserBoundary {
 	private UserIdBoundary userId;
-	private String role;
+	private UserRoleEnum role;
 	private String userName;
 	private String avatar;
 	
@@ -18,11 +18,11 @@ public class UserBoundary {
 		this.userId = userId;
 	}
 
-	public String getRole() {
+	public UserRoleEnum getRole() {
 		return role;
 	}
 
-	public void setRole(String role) {
+	public void setRole(UserRoleEnum role) {
 		this.role = role;
 	}
 
