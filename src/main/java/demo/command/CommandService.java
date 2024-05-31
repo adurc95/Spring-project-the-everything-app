@@ -2,6 +2,6 @@ package demo.command;
 
 public interface CommandService {
 
-	public MiniAppCommandBoundary createCommand(MiniAppCommandBoundary commandBoundary, String miniapp);
+	public Object[] invokeCommand(MiniAppCommandBoundary commandBoundary, String miniapp);
 
 }

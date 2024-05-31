@@ -16,7 +16,7 @@ public class CommandEntity {
     @Id private String commandId;
     private String command;
     private String targetObject;
-    
+    //String miniAppname
     @Temporal(TemporalType.TIMESTAMP)
 	private Date invocationTimeStamp;
 
