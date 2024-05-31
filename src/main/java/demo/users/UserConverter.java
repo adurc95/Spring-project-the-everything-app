@@ -14,17 +14,6 @@ public class UserConverter {
 		return str1;
 	}
 
-	public UserBoundary newUserToUser(NewUserBoundary newUser, String superApp) {
-		UserBoundary user = new UserBoundary();
-		if (newUser.getUserEmail() == null)
-			throw new RuntimeException("un able to create new user ,no email was filled");
-		user.setAvatar(newUser.getAvatar());
-		user.setRole(newUser.getRole());
-		user.setUserName(newUser.getUserName());
-		user.setUserId(new UserIdBoundary(superApp, newUser.getUserEmail()));
-		return user;
-	}
-
 	public UserBoundary toBoundary(UserEntity entity) {
 		UserBoundary boundary = new UserBoundary();
 		String[] id = convertFromEntityId(entity.getUserId());

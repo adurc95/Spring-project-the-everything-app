@@ -3,11 +3,10 @@ package demo.users;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import exception.InputException;
 import exception.NotFoundException;
 
 @Service
@@ -23,7 +22,7 @@ public class H2UserService implements UserService {
 
 	@Value("${spring.application.name:JILL}")
 	public void setDefaultSuperAppName(String name) {
-		System.err.println("**** reading from configuration default first name IN user: " + name);
+		System.err.println("* reading from configuration default first name IN user: " + name);
 		this.superApp = name;
 	}
 
@@ -57,7 +56,19 @@ public class H2UserService implements UserService {
 	@Override
 	@Transactional(readOnly = false)
 	public UserBoundary createUser(NewUserBoundary newUserBoundary) {
-		UserBoundary userBoundary = this.userConverter.newUserToUser(newUserBoundary, this.superApp);
+		System.err.println("* client requested to store newUser: " + newUserBoundary);
+
+		if (newUserBoundary.getUserEmail() == null)
+			throw new InputException(" Unable to create new user ,no email was filled ");
+
+		if (newUserBoundary.getRole() == null)
+			throw new InputException(" No role was sent ");
+
+		UserBoundary userBoundary = new UserBoundary();
+		userBoundary.setAvatar(newUserBoundary.getAvatar());
+		userBoundary.setRole(newUserBoundary.getRole());
+		userBoundary.setUserName(newUserBoundary.getUserName());
+		userBoundary.setUserId(new UserIdBoundary(superApp, newUserBoundary.getUserEmail()));
 		UserEntity entity = this.userConverter.toEntity(userBoundary);
 		entity = this.userDao.save(entity);
 
@@ -76,7 +87,7 @@ public class H2UserService implements UserService {
 		String id = this.userConverter.convertToEntityId(superApp, email);
 
 		UserEntity entity = this.userDao.findById(id)
-				.orElseThrow(() -> new NotFoundException("************Could not find user for update by id: " + id));
+				.orElseThrow(() -> new NotFoundException("*Could not find user for update by id: " + id));
 
 		// ignore id
 		// ignore superApp
