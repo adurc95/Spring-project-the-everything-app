@@ -1,11 +1,16 @@
 package demo.command;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import exception.InputException;
+import exception.NotFoundException;
 
 @Service
 public class H2CommandService implements CommandService {
@@ -30,12 +35,22 @@ public class H2CommandService implements CommandService {
 		commandBoundary.getCommandId().setId(UUID.randomUUID().toString());
 		commandBoundary.getCommandId().setMiniApp(miniapp);
 		commandBoundary.getCommandId().setSuperApp(this.superAppName);
-		if (commandBoundary.getCommand() == null)
-			commandBoundary.setCommand("No command attached");
 		commandBoundary.setInvocationTimeStamp(new Date());
 
-		// why make another boundary to print if one already
-		// exist????????????????-----------------------------------------------------------------
+		if (commandBoundary.getCommand() == null)
+			throw new InputException("Wrong input in command");
+
+		if (commandBoundary.getTargetObject().getObjectId().getSuperApp() == null
+				|| commandBoundary.getTargetObject().getObjectId().getId() == null)
+			throw new InputException("Command must contain a TargetObject");
+
+		if (commandBoundary.getInvokedBy().getUserId().getSuperApp() == null
+				|| commandBoundary.getInvokedBy().getUserId().getEmail() == null)
+			throw new InputException("Command must contain an InvokedBy");
+
+		if (commandBoundary.getMiniAppName() == null)
+			throw new InputException("command must contain minAppName");
+
 		CommandEntity entity = this.commandConverter.toEntity(commandBoundary);
 		entity = this.commandDao.save(entity);
 
@@ -44,6 +59,39 @@ public class H2CommandService implements CommandService {
 		System.err.println("* server stored: " + rv);
 
 		return array;
+	}
+
+	@Override
+
+	@Transactional(readOnly = true)
+	public List<MiniAppCommandBoundary> getAllMiniAppCommands() {
+		List<CommandEntity> entities = this.commandDao.findAll();
+		List<MiniAppCommandBoundary> boundaries = new ArrayList<>();
+		for (CommandEntity entity : entities) {
+			boundaries.add(this.commandConverter.toBoundary(entity));
+		}
+		System.err.println("* data from database: " + boundaries);
+		return boundaries;
+	}
+
+	@Override
+
+	@Transactional(readOnly = true)
+	public List<MiniAppCommandBoundary> getAllMiniAppCommandsByMiniAppName(String miniAppName) {
+		List<MiniAppCommandBoundary> boundaries = this.commandDao.findAllByMiniAppName(miniAppName).stream()
+				.map(entity -> this.commandConverter.toBoundary(entity)).toList();
+		if (boundaries.isEmpty())
+			throw new NotFoundException("Could not find commands coming from miniapp: " + miniAppName);
+		return boundaries;
+	}
+
+	@Override
+
+	@Transactional(readOnly = false)
+	public void deleteAllMiniAppCommands() {
+		System.err.println("* deleting table for commands");
+		this.commandDao.deleteAll();
+
 	}
 
 }

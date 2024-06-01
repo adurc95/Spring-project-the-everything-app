@@ -1,7 +1,7 @@
 package demo.command;
 
 import java.util.Date;
-
+import java.util.Map;
 
 public class MiniAppCommandBoundary {
 	private CommandIdBoundary commandId;
@@ -9,7 +9,8 @@ public class MiniAppCommandBoundary {
 	private TargetObjectBoundary targetObject;
 	private Date invocationTimeStamp;
 	private InvokedByBoundary invokedBy;
-	// TODO add commandAttributes
+	private Map<String, Map<String, Object>> commandAttributes;
+	private String miniAppName;
 
 	public MiniAppCommandBoundary() {
 	}
@@ -54,10 +55,27 @@ public class MiniAppCommandBoundary {
 		this.invokedBy = invokedBy;
 	}
 
+	public Map<String, Map<String, Object>> getCommandAttributes() {
+		return commandAttributes;
+	}
+
+	public void setCommandAttributes(Map<String, Map<String, Object>> commandAttributes) {
+		this.commandAttributes = commandAttributes;
+	}
+
+	public String getMiniAppName() {
+		return miniAppName;
+	}
+
+	public void setMiniAppName(String miniAppName) {
+		this.miniAppName = miniAppName;
+	}
+
 	@Override
 	public String toString() {
-		return "CommandBoundary [commandId=" + commandId + ", command=" + command + ", targetObject=" + targetObject
-				+ ", invocationTimeStamp=" + invocationTimeStamp + "]";
+		return "MiniAppCommandBoundary [commandId=" + commandId + ", command=" + command + ", targetObject="
+				+ targetObject + ", invocationTimeStamp=" + invocationTimeStamp + ", invokedBy=" + invokedBy
+				+ ", commandAttributes=" + commandAttributes + "]";
 	}
 
 }

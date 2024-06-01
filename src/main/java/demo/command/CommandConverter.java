@@ -1,5 +1,7 @@
 package demo.command;
 
+
+
 import org.springframework.stereotype.Component;
 
 @Component
@@ -12,8 +14,9 @@ public class CommandConverter {
 		entity.setCommand(boundary.getCommand());
 		entity.setTargetObject(boundary.getTargetObject().getObjectId().getSuperApp()+"@@"+boundary.getTargetObject().getObjectId().getId());
 		entity.setInvocationTimeStamp(boundary.getInvocationTimeStamp());
-		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperApp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());
-		
+		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperApp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());	
+		entity.setCommandAttributes(boundary.getCommandAttributes());
+		entity.setMiniAppName(boundary.getMiniAppName());
 		return entity;
 	}
 	
@@ -27,6 +30,8 @@ public class CommandConverter {
         boundary.setTargetObject(new TargetObjectBoundary(targetObject[0],targetObject[1]));
         boundary.setInvocationTimeStamp(entity.getInvocationTimeStamp());
         boundary.setInvokedBy(new InvokedByBoundary(invokedBy[0],invokedBy[1]));
+        boundary.setCommandAttributes(entity.getCommandAttributes());
+        boundary.setMiniAppName(entity.getMiniAppName());
         return boundary;
 	}
 	
