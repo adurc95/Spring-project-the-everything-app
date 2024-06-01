@@ -22,7 +22,7 @@ public class H2UserService implements UserService {
 
 	@Value("${spring.application.name:JILL}")
 	public void setDefaultSuperAppName(String name) {
-		System.err.println("* reading from configuration default first name IN user: " + name);
+		System.err.println("* reading from configuration default SUPERAPP name IN user service: " + name);
 		this.superApp = name;
 	}
 
@@ -35,6 +35,7 @@ public class H2UserService implements UserService {
 
 		if (boundaryOp.isEmpty()) {
 			System.err.println("* user not found ");
+			throw new NotFoundException("could not find User by id: " + email);
 		} else {
 			System.err.println("* " + boundaryOp.get());
 		}
@@ -58,25 +59,25 @@ public class H2UserService implements UserService {
 	public UserBoundary createUser(NewUserBoundary newUserBoundary) {
 		System.err.println("* client requested to store newUser: " + newUserBoundary);
 		
+		if (newUserBoundary.getUserEmail() == null)
+			throw new InputException(" Unable to create new user ,no email was filled ");
+		if (newUserBoundary.getUserName() == null)
+			throw new InputException(" Unable to create new user ,no userName was filled ");
+		if (newUserBoundary.getRole() == null)
+			throw new InputException(" No role was filled ");
 		String id = this.userConverter.convertToEntityId(superApp, newUserBoundary.getUserEmail());
 		if(this.userDao.findById(id).isPresent())
 			throw new RuntimeException(" This email is already beeing used ");
-
-		if (newUserBoundary.getUserEmail() == null)
-			throw new InputException(" Unable to create new user ,no email was filled ");
-
-		if (newUserBoundary.getRole() == null)
-			throw new InputException(" No role was sent ");
-
 		UserBoundary userBoundary = new UserBoundary();
-		userBoundary.setAvatar(newUserBoundary.getAvatar());
+		if(newUserBoundary.getAvatar()==null)
+			userBoundary.setAvatar("NO_AVATAR");
+		else
+			userBoundary.setAvatar(newUserBoundary.getAvatar());
 		userBoundary.setRole(newUserBoundary.getRole());
 		userBoundary.setUserName(newUserBoundary.getUserName());
 		userBoundary.setUserId(new UserIdBoundary(superApp, newUserBoundary.getUserEmail()));
 		UserEntity entity = this.userConverter.toEntity(userBoundary);
-		
 		entity = this.userDao.save(entity);
-
 		return this.userConverter.toBoundary(entity);
 	}
 
@@ -90,7 +91,7 @@ public class H2UserService implements UserService {
 	@Transactional(readOnly = false)
 	public void updateUser(String superApp, String email, UserBoundary update) {
 		String id = this.userConverter.convertToEntityId(superApp, email);
-
+		System.out.println(id);
 		UserEntity entity = this.userDao.findById(id)
 				.orElseThrow(() -> new NotFoundException("*Could not find user for update by id: " + id));
 
