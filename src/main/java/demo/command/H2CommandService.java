@@ -32,19 +32,23 @@ public class H2CommandService implements CommandService {
 	@Transactional(readOnly = false)
 	public Object[] invokeCommand(MiniAppCommandBoundary commandBoundary, String miniapp) {
 		Object array[] = null;
+		if (commandBoundary.getCommandId() == null)
+			commandBoundary.setCommandId(new CommandIdBoundary());
 		commandBoundary.getCommandId().setId(UUID.randomUUID().toString());
 		commandBoundary.getCommandId().setMiniApp(miniapp);
 		commandBoundary.getCommandId().setSuperApp(this.superAppName);
 		commandBoundary.setInvocationTimeStamp(new Date());
+		commandBoundary.setMiniAppName(miniapp);
 
 		if (commandBoundary.getCommand() == null)
 			throw new InputException("Wrong input in command");
 
-		if (commandBoundary.getTargetObject().getObjectId().getSuperApp() == null
+		if (commandBoundary.getTargetObject() == null || commandBoundary.getTargetObject().getObjectId() == null
+				|| commandBoundary.getTargetObject().getObjectId().getSuperApp() == null
 				|| commandBoundary.getTargetObject().getObjectId().getId() == null)
 			throw new InputException("Command must contain a TargetObject");
 
-		if (commandBoundary.getInvokedBy().getUserId().getSuperApp() == null
+		if (commandBoundary.getInvokedBy() == null || commandBoundary.getInvokedBy().getUserId().getSuperApp() == null
 				|| commandBoundary.getInvokedBy().getUserId().getEmail() == null)
 			throw new InputException("Command must contain an InvokedBy");
 

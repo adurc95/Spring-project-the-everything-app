@@ -3,9 +3,11 @@ package demo.admin;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import demo.command.CommandService;
+import demo.command.MiniAppCommandBoundary;
 import demo.superapps.ObjectService;
 import demo.users.UserBoundary;
 import demo.users.UserService;
@@ -46,12 +48,12 @@ public class AdminController {
 	public void deleteAllObjects() {
 		this.objectService.deleteAllObjects();
 	}
-/*	
+
 	@DeleteMapping(
 			path = {"/miniapp"}
 			)
 	public void deleteAllCommands() {
-		this.commandService.deleteAllCommands();
+		this.commandService.deleteAllMiniAppCommands();
 	}
 	
 	@GetMapping(
@@ -59,7 +61,7 @@ public class AdminController {
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	public MiniAppCommandBoundary[] getAllUsersCommands() {
 		return this.commandService
-			.getAllCommands()
+			.getAllMiniAppCommands()
 			.toArray(new MiniAppCommandBoundary[0]);
 	}
 	
@@ -69,10 +71,10 @@ public class AdminController {
 		public MiniAppCommandBoundary[] searchCommandsByMiniApp(
 				@PathVariable("miniAppName") String miniAppName) {
 			return this.commandService
-				.searchCommandsByMiniApp(miniAppName)
+				.getAllMiniAppCommandsByMiniAppName(miniAppName)
 				.toArray(new MiniAppCommandBoundary[0]);
 		}
-*/
+
 	
 }
 
