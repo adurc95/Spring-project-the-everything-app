@@ -2,17 +2,26 @@ package demo.superapps;
 
 import org.springframework.stereotype.Component;
 
+import demo.users.UserConverter;
 import demo.users.UserIdBoundary;
 
 @Component
 public class ObjectConverter {
+	private UserConverter userConverter;
+	
+
+	public ObjectConverter(UserConverter userConverter) {
+		this.userConverter = userConverter;
+	}
 
 	public ObjectBoundary toBoundary(ObjectEntity entity) {
 		ObjectBoundary boundary = new ObjectBoundary();
 		String objectId[] = entity.getId().split("@@");
 		boundary.setObjectId(new ObjectId(objectId[0], objectId[1]));
 		boundary.setAlias(entity.getAlias());
-		// boundary.setDetails(entity.getDetails());
+		boundary.setType(entity.getType());
+		boundary.setDetails(entity.getDetails());
+		boundary.setLocation(entity.getLocation());
 		boundary.setActive(entity.getActive());
 		boundary.setCreatedAt(entity.getCreatedAt());
 		String created[] = entity.getCreatedBy().split("@@");
@@ -23,14 +32,13 @@ public class ObjectConverter {
 
 	public ObjectEntity toEntity(ObjectBoundary boundary) {
 		ObjectEntity entity = new ObjectEntity();
-		entity.setId(convertToEntityString(boundary.getObjectId().getSuperApp(), boundary.getObjectId().getId()));
+		//entity.setId(convertToEntityString(boundary.getObjectId().getSuperApp(), boundary.getObjectId().getId()));
+		entity.setId(this.userConverter.convertToEntityId(boundary.getObjectId().getSuperApp(), boundary.getObjectId().getId()));
 		if (boundary.getAlias() != null) {
 			entity.setAlias(boundary.getAlias());
 		} else {
-			entity.setAlias("default alias: " + boundary.getObjectId().getSuperApp());
-		}
-		//TODO add the details and location maps
-		
+			entity.setAlias("defaultAlias:" + boundary.getObjectId().getSuperApp());
+		}		
 		entity.setCreatedAt(boundary.getCreatedAt());
 		if(boundary.getActive() != null)
 			entity.setActive(boundary.getActive());
@@ -41,17 +49,14 @@ public class ObjectConverter {
 		else
 			entity.setType("dummy");
 		if(boundary.getCreatedBy() != null)
-			entity.setCreatedBy(convertToEntityString(boundary.getCreatedBy().getUserid().getSuperApp(), boundary.getCreatedBy().getUserid().getEmail()));
-		
+			entity.setCreatedBy(this.userConverter.convertToEntityId(boundary.getCreatedBy().getUserid().getSuperApp(), boundary.getCreatedBy().getUserid().getEmail()));
+		entity.setLocation(boundary.getLocation());
+		entity.setDetails(boundary.getDetails());
+		entity.setType(boundary.getType());	
 		return entity;
 	}
 
-	public String[] convertFromEntityString(String entityId) {
-		String[] str = entityId.split("@@");
-		return str;
-	}
-
-	public String convertToEntityString(String start, String end) {
+	/*public String convertToEntityString(String start, String end) {
 		return start + "@@" + end;
-	}
+	}*/
 }

@@ -3,39 +3,43 @@ package demo.superapps;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import demo.users.UserConverter;
+import exception.InputException;
+import exception.NotFoundException;
+
 
 @Service
 public class  H2ObjectService implements ObjectService {
 
 	private ObjectDao superAppDao;
-	private String defaultSuperApp;
-	private ObjectConverter objectconvert;
-	public H2ObjectService(ObjectDao superAppDao,ObjectConverter objectconvert) {
-		this.superAppDao = superAppDao;
-		this.objectconvert = objectconvert;
-	}
+	private ObjectConverter objectconverter;
+	private UserConverter userconverter;
+	
 
+	public H2ObjectService(ObjectDao superAppDao, ObjectConverter objectconverter,
+			UserConverter userconverter) {
+		this.superAppDao = superAppDao;
+		this.objectconverter = objectconverter;
+		this.userconverter = userconverter;
+	}
+	
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<ObjectBoundary> retrieveObject(String superApp,String id) {
-		String idStr = this.objectconvert.convertToEntityString(superApp,id);
+		String idStr = this.userconverter.convertToEntityId(superApp,id);
 		Optional<ObjectEntity> entityOp = this.superAppDao.findById(idStr);
-		Optional<ObjectBoundary> boundaryOp = entityOp.map(this.objectconvert::toBoundary);
+		Optional<ObjectBoundary> boundaryOp = entityOp.map(this.objectconverter::toBoundary);
 		if(boundaryOp.isEmpty())
-			System.err.println("no superApp found");
+			new NotFoundException("no superApps found");
 		
 		return boundaryOp;
-	}
-	@Value("${spring.application.name:2024b.Gal.Israeli}")
-	public void setDefaultSuperApp(String defaultSuperApp) {
-		System.err.println("**** reading from configuration default first name: " + defaultSuperApp);
-		this.defaultSuperApp = defaultSuperApp;
 	}
 
 	@Override
@@ -44,24 +48,40 @@ public class  H2ObjectService implements ObjectService {
 		List<ObjectEntity> entities = this.superAppDao.findAll();
 		List<ObjectBoundary> boundaries = new ArrayList<>();
 		for (ObjectEntity entity : entities) {
-			boundaries.add(this.objectconvert.toBoundary(entity));
+			boundaries.add(this.objectconverter.toBoundary(entity));
 		}
 		return boundaries;
 	}
-	//TODO add the rest of entity attributes
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary createAnObject(ObjectBoundary demoBoundary) {
 		demoBoundary.getObjectId().setId(UUID.randomUUID().toString());
-		demoBoundary.setCreatedAt(new Date());
 		if(demoBoundary.getObjectId().getSuperApp() == null)
-			demoBoundary.getObjectId().setSuperApp(defaultSuperApp);
-		if(demoBoundary.getAlias() == null)
+			throw new InputException("object must be created with a name");
+		demoBoundary.setCreatedAt(new Date());
+		if(demoBoundary.getAlias() == null || demoBoundary.getAlias().isEmpty())
 			demoBoundary.setAlias(demoBoundary.getObjectId().getSuperApp());
-		
-		ObjectEntity entity = this.objectconvert.toEntity(demoBoundary);
+		if(!LocationIsCorect(demoBoundary.getLocation()))
+			demoBoundary.setLocation(Map.of("Latitude",0.0,"Longitude",0.0));
+		if(demoBoundary.getCreatedBy() == null ||
+				demoBoundary.getCreatedBy().getUserid().getEmail() == null ||
+				demoBoundary.getCreatedBy().getUserid().getSuperApp() == null||
+				demoBoundary.getCreatedBy().getUserid() == null)
+			throw new InputException("object must have a user with a superApp name and email");
+			
+		ObjectEntity entity = this.objectconverter.toEntity(demoBoundary);
 		entity = this.superAppDao.save(entity);
-		return this.objectconvert.toBoundary(entity);
+		return this.objectconverter.toBoundary(entity);
+	}
+
+	public boolean LocationIsCorect(Map<String, Double> location) {
+		if(location.size() != 2)
+			return false;
+		if(location.get("Longitude") == null || location.get("Latitude") == null)
+			return false;
+		if(location.get("Latitude").doubleValue() < 0 || location.get("Longitude").doubleValue() < 0)
+			return false;
+		return true;
 	}
 
 	@Override
@@ -73,16 +93,30 @@ public class  H2ObjectService implements ObjectService {
 	@Override
 	@Transactional(readOnly = false)
 	public void updateAnObject(String superApp,String id, ObjectBoundary update) {
-		String objectID = this.objectconvert.convertToEntityString(superApp,id);
+		String objectID = this.userconverter.convertToEntityId(superApp,id);
 		ObjectEntity entity = this.superAppDao.findById(objectID)
-				.orElseThrow(()->new RuntimeException(
+				.orElseThrow(()->new NotFoundException(
 				"************Could not find super app object for update by id: " + objectID));
-		
+		/*if(update.getObjectId() != null)
+		{
+			if(update.getObjectId().getSuperApp().compareTo(superApp) != 0)
+			{
+				entity.setId(this.userconverter.convertToEntityId(update.getObjectId().getSuperApp(),id));
+			}
+		}*/
 		if(update.getAlias() != null)
 			entity.setAlias(update.getAlias());
 		if(update.getDetails() != null)
 			entity.setDetails(update.getDetails());
-		
+		if(update.getType() != null)
+			entity.setType(update.getType());
+		if(update.getLocation() != null && LocationIsCorect(update.getLocation()))
+			entity.setLocation(update.getLocation());
+		if(update.getActive() != null)
+			entity.setActive(update.getActive());
+		if(update.getCreatedBy() != null)
+			entity.setCreatedBy(this.userconverter.convertToEntityId(update.getCreatedBy().getUserid().getSuperApp()
+					,update.getCreatedBy().getUserid().getEmail()));
 		entity = this.superAppDao.save(entity);
 	}
 
@@ -91,7 +125,7 @@ public class  H2ObjectService implements ObjectService {
 		return this.superAppDao
 				.findAllByType(message)
 				.stream()
-				.map(entity->this.objectconvert.toBoundary(entity))
+				.map(entity->this.objectconverter.toBoundary(entity))
 				.toList();
 	}
 

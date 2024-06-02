@@ -10,7 +10,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
-//TODO add the rest of attributes from boundary
 
 @Entity
 @Table(name = "SuperAppTable")

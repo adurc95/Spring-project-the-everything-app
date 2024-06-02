@@ -4,7 +4,7 @@ import demo.users.UserIdBoundary;
 
 public class CreatedBy {
 	private UserIdBoundary userid;
-	
+	public CreatedBy() {};
 	public CreatedBy(UserIdBoundary userid) {
 		this.userid = userid;
 	}
