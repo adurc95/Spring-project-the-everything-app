@@ -21,7 +21,7 @@ public class  H2ObjectService implements ObjectService {
 	private ObjectDao superAppDao;
 	private ObjectConverter objectconverter;
 	private UserConverter userconverter;
-	
+	private String defaultName;
 
 	public H2ObjectService(ObjectDao superAppDao, ObjectConverter objectconverter,
 			UserConverter userconverter) {
@@ -56,8 +56,7 @@ public class  H2ObjectService implements ObjectService {
 	@Transactional(readOnly = false)
 	public ObjectBoundary createAnObject(ObjectBoundary demoBoundary) {
 		demoBoundary.getObjectId().setId(UUID.randomUUID().toString());
-		if(demoBoundary.getObjectId().getSuperApp() == null)
-			throw new InputException("object must be created with a name");
+		demoBoundary.getObjectId().setSuperApp(defaultName);
 		demoBoundary.setCreatedAt(new Date());
 		if(demoBoundary.getAlias() == null || demoBoundary.getAlias().isEmpty())
 			demoBoundary.setAlias(demoBoundary.getObjectId().getSuperApp());
@@ -127,6 +126,10 @@ public class  H2ObjectService implements ObjectService {
 				.stream()
 				.map(entity->this.objectconverter.toBoundary(entity))
 				.toList();
+	}
+	@Value("${spring.application.name}")
+	public void setDefaultSuperAppName(String name) {
+		this.defaultName = name;
 	}
 
 
