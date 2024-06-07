@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import exception.NotFoundException;
@@ -20,9 +21,9 @@ import exception.NotFoundException;
 @RestController
 @RequestMapping(path = { "/superapp" })
 public class ObjectController {
-	private ObjectService superAppService;
+	private ExpandedObjectService superAppService;
 	
-	public ObjectController(ObjectService superAppService) {
+	public ObjectController(ExpandedObjectService superAppService) {
 		this.superAppService = superAppService;
 	}
 	@PostMapping(
@@ -59,9 +60,11 @@ public class ObjectController {
 	
 	
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	public ObjectBoundary[] getAllMessages() {
+	public ObjectBoundary[] getAllMessages(
+			@RequestParam(name = "size", required = false, defaultValue = "10") int size,
+			@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 		return this.superAppService
-			.retrieveAllObject()
+			.getAllObjects(size,page)
 			.toArray(new ObjectBoundary[0]);
 	}
 	

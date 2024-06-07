@@ -7,16 +7,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+
+import exception.DeprecationException;
 import exception.InputException;
 import exception.NotFoundException;
 import superapp.users.UserConverter;
 
-
+//TODO need to change the name of this class to general name
 @Service
-public class  H2ObjectService implements ObjectService {
+public class  H2ObjectService implements ExpandedObjectService {
 
 	private ObjectDao superAppDao;
 	private ObjectConverter objectconverter;
@@ -43,14 +47,9 @@ public class  H2ObjectService implements ObjectService {
 	}
 
 	@Override
-	@Transactional(readOnly = true)
+	@Deprecated
 	public List<ObjectBoundary> retrieveAllObject() {
-		List<ObjectEntity> entities = this.superAppDao.findAll();
-		List<ObjectBoundary> boundaries = new ArrayList<>();
-		for (ObjectEntity entity : entities) {
-			boundaries.add(this.objectconverter.toBoundary(entity));
-		}
-		return boundaries;
+		throw new DeprecationException("You should not invoke this method, use the pagaination supporting method instead");
 	}
 	@Override
 	@Transactional(readOnly = false)
@@ -120,16 +119,36 @@ public class  H2ObjectService implements ObjectService {
 	}
 
 	@Override
+	@Deprecated
 	public List<ObjectBoundary> searchByType(String message) {
-		return this.superAppDao
-				.findAllByType(message)
-				.stream()
-				.map(entity->this.objectconverter.toBoundary(entity))
-				.toList();
+		throw new DeprecationException("You should not invoke this method, use the pagaination supporting method instead");
 	}
 	@Value("${spring.application.name}")
 	public void setDefaultSuperAppName(String name) {
 		this.defaultName = name;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ObjectBoundary> getAllObjects(int size, int page) {
+		return this.superAppDao
+				.findAll(PageRequest.of(page, size, Direction.DESC, "type","alias", "id"))
+				.stream()
+				.map(this.objectconverter::toBoundary)
+				.peek(System.err::println)
+				.toList();
+	}
+
+	@Override
+	public List<ObjectBoundary> searchByType(String type, int size, int page) {
+		return this.superAppDao
+				.findAllByType(type,
+					PageRequest.of(page, size, Direction.ASC, 
+						"lastName", "firstName",
+						"id"))
+				.stream()
+				.map(entity->this.objectconverter.toBoundary(entity))
+				.toList();
 	}
 
 
