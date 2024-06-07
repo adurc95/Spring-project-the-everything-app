@@ -20,14 +20,14 @@ import superapp.users.UserConverter;
 
 //TODO need to change the name of this class to general name
 @Service
-public class  H2ObjectService implements ExpandedObjectService {
+public class  DBObjectService implements ExpandedObjectService {
 
 	private ObjectDao superAppDao;
 	private ObjectConverter objectconverter;
 	private UserConverter userconverter;
 	private String defaultName;
 
-	public H2ObjectService(ObjectDao superAppDao, ObjectConverter objectconverter,
+	public DBObjectService(ObjectDao superAppDao, ObjectConverter objectconverter,
 			UserConverter userconverter) {
 		this.superAppDao = superAppDao;
 		this.objectconverter = objectconverter;

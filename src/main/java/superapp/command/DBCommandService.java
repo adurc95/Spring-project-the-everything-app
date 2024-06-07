@@ -13,12 +13,12 @@ import exception.InputException;
 import exception.NotFoundException;
 
 @Service
-public class H2CommandService implements CommandService {
+public class DBCommandService implements CommandService {
 	private CommandDao commandDao;
 	private CommandConverter commandConverter;
 	private String superAppName;
 
-	public H2CommandService(CommandDao commandDao, CommandConverter commandConverter) {
+	public DBCommandService(CommandDao commandDao, CommandConverter commandConverter) {
 		this.commandDao = commandDao;
 		this.commandConverter = commandConverter;
 	}

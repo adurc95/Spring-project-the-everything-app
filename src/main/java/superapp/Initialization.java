@@ -25,10 +25,17 @@ public class Initialization implements CommandLineRunner {
 
 	@Override
 	public void run(String... args) throws Exception {
+		AddObjects();
+		//TODO add startup inputs
+		//AddUsers();
+		//AddCommaneds();
+		
+	}
+
+	private void AddObjects() {
 		IntStream.range(0, 10)
 		.mapToObj(i->{
 			ObjectBoundary boundary = new ObjectBoundary();
-			//boundary.getObjectId().setSuperApp("SuperApp #"+ i++);
 			boundary.setObjectId(new ObjectId("SuperApp #"+ i++, "1"));
 			boundary.setAlias("object #"+i);
 			boundary.setType("app");
@@ -38,7 +45,6 @@ public class Initialization implements CommandLineRunner {
 			boundary.setDetails(Collections.singletonMap("app", "#" +i));
 			return this.objectService.createAnObject(boundary);
 		}).forEach(boundary->System.err.println("* " + boundary));
-		
 		
 	}
 

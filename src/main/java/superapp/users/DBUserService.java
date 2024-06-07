@@ -10,12 +10,12 @@ import exception.InputException;
 import exception.NotFoundException;
 
 @Service
-public class H2UserService implements UserService {
+public class DBUserService implements UserService {
 	private UserDao userDao;
 	private UserConverter userConverter;
 	private String superApp;
 
-	public H2UserService(UserDao userDao, UserConverter userConverter) {
+	public DBUserService(UserDao userDao, UserConverter userConverter) {
 		this.userDao = userDao;
 		this.userConverter = userConverter;
 	}
