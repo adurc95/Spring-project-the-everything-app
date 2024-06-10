@@ -3,19 +3,25 @@ package superapp.users;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import exception.DeprecationException;
 import exception.InputException;
 import exception.NotFoundException;
 
 @Service
-public class H2UserService implements UserService {
+public class RDBUserService implements EnhancedUsersService {
 	private UserDao userDao;
 	private UserConverter userConverter;
 	private String superApp;
 
-	public H2UserService(UserDao userDao, UserConverter userConverter) {
+	public RDBUserService(UserDao userDao, UserConverter userConverter) {
 		this.userDao = userDao;
 		this.userConverter = userConverter;
 	}
@@ -43,35 +49,44 @@ public class H2UserService implements UserService {
 	}
 
 	@Override
-	@Transactional(readOnly = true)
+	@Deprecated
 	public List<UserBoundary> getAllUsers() {
-		List<UserEntity> entities = this.userDao.findAll();
-		List<UserBoundary> boundaries = new ArrayList<>();
-		for (UserEntity entity : entities) {
-			boundaries.add(this.userConverter.toBoundary(entity));
-		}
-		return boundaries;
+		throw new DeprecationException("You should not invoke this method");
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<UserBoundary> getAllUsers(int size, int page) {
+		return this.userDao.findAll(PageRequest.of(page, size, Direction.DESC, "userId")).stream()
+				.map(this.userConverter::toBoundary).peek(System.err::println).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = false)
 	public UserBoundary createUser(NewUserBoundary newUserBoundary) {
 		System.err.println("* client requested to store newUser: " + newUserBoundary);
-		
+
 		if (newUserBoundary.getUserEmail() == null)
 			throw new InputException(" Unable to create new user ,no email was filled ");
+		if (!newUserBoundary.getUserEmail().equals("admin")) {
+			if (EmailValidation.isValidEmail(newUserBoundary.getUserEmail()) == false) {
+				throw new InputException("Incorrect email syntax");
+			}
+		}
+
 		if (newUserBoundary.getUserName() == null)
 			throw new InputException(" Unable to create new user ,no userName was filled ");
 		if (newUserBoundary.getRole() == null)
 			throw new InputException(" No role was filled ");
+		if (newUserBoundary.getAvatar() == null)
+			throw new InputException(" No avatar was filled ");
+
 		String id = this.userConverter.convertToEntityId(superApp, newUserBoundary.getUserEmail());
-		if(this.userDao.findById(id).isPresent())
+		if (this.userDao.findById(id).isPresent())
 			throw new RuntimeException(" This email is already beeing used ");
 		UserBoundary userBoundary = new UserBoundary();
-		if(newUserBoundary.getAvatar()==null)
-			userBoundary.setAvatar("NO_AVATAR");
-		else
-			userBoundary.setAvatar(newUserBoundary.getAvatar());
+
+		userBoundary.setAvatar(newUserBoundary.getAvatar());
 		userBoundary.setRole(newUserBoundary.getRole());
 		userBoundary.setUserName(newUserBoundary.getUserName());
 		userBoundary.setUserId(new UserIdBoundary(superApp, newUserBoundary.getUserEmail()));
