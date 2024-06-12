@@ -9,25 +9,24 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import exception.NoPremissionException;
-import superapp.command.CommandService;
+import superapp.command.EnhancedCommandService;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.ObjectService;
 import superapp.users.EnhancedUsersService;
 import superapp.users.UserBoundary;
 import superapp.users.UserController;
 import superapp.users.UserRoleEnum;
-import superapp.users.UserService;
 
 @RestController
 @RequestMapping(path = { "/superapp/admin" })
 public class AdminController {
 	private EnhancedUsersService userService;
 	private ObjectService objectService;
-	private CommandService commandService;
+	private EnhancedCommandService commandService;
 	private UserController userController;
 
-	public AdminController(EnhancedUsersService userService, ObjectService objectService, CommandService commandService,
-			UserController userController) {
+	public AdminController(EnhancedUsersService userService, ObjectService objectService,
+			EnhancedCommandService commandService, UserController userController) {
 		this.userService = userService;
 		this.objectService = objectService;
 		this.commandService = commandService;
@@ -81,17 +80,19 @@ public class AdminController {
 		if (checkPremission(userSuperApp, email) != UserRoleEnum.ADMIN) {
 			throw new NoPremissionException("No premissions, only admins have access to this command");
 		}
-		return this.commandService.getAllMiniAppCommands().toArray(new MiniAppCommandBoundary[0]);
+		return this.commandService.getAllMiniAppCommands(size, page).toArray(new MiniAppCommandBoundary[0]);
 	}
 
 	@GetMapping(path = { "/miniapp/{miniAppName}" }, produces = { MediaType.APPLICATION_JSON_VALUE })
 	public MiniAppCommandBoundary[] searchCommandsByMiniApp(@PathVariable("miniAppName") String miniAppName,
 			@RequestParam(name = "userSuperApp", required = true) String userSuperApp,
-			@RequestParam(name = "Email", required = true) String email) {
+			@RequestParam(name = "Email", required = true) String email,
+			@RequestParam(name = "size", required = false, defaultValue = "10") int size,
+			@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 		if (checkPremission(userSuperApp, email) != UserRoleEnum.ADMIN) {
 			throw new NoPremissionException("No premissions, only admins have access to this command");
 		}
-		return this.commandService.getAllMiniAppCommandsByMiniAppName(miniAppName)
+		return this.commandService.getAllMiniAppCommandsByMiniAppName(miniAppName, size, page)
 				.toArray(new MiniAppCommandBoundary[0]);
 	}
 

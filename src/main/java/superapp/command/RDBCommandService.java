@@ -6,19 +6,22 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import exception.InputException;
 import exception.NotFoundException;
 
 @Service
-public class H2CommandService implements CommandService {
+public class RDBCommandService implements EnhancedCommandService {
 	private CommandDao commandDao;
 	private CommandConverter commandConverter;
 	private String superAppName;
 
-	public H2CommandService(CommandDao commandDao, CommandConverter commandConverter) {
+	public RDBCommandService(CommandDao commandDao, CommandConverter commandConverter) {
 		this.commandDao = commandDao;
 		this.commandConverter = commandConverter;
 	}
@@ -66,10 +69,14 @@ public class H2CommandService implements CommandService {
 	}
 
 	@Override
-
-	@Transactional(readOnly = true)
+    @Deprecated
 	public List<MiniAppCommandBoundary> getAllMiniAppCommands() {
-		List<CommandEntity> entities = this.commandDao.findAll();
+		throw new CommandDeprecationException("You should not invoke this method, use the pagaination supporting method instead");
+	}
+	@Override
+	@Transactional(readOnly = true)
+	public List<MiniAppCommandBoundary> getAllMiniAppCommands(int size, int page) {
+		List<CommandEntity> entities = this.commandDao.findAll(PageRequest.of(page, size, Direction.DESC, "invocationTimeStamp","commandId")).toList();
 		List<MiniAppCommandBoundary> boundaries = new ArrayList<>();
 		for (CommandEntity entity : entities) {
 			boundaries.add(this.commandConverter.toBoundary(entity));
@@ -79,10 +86,14 @@ public class H2CommandService implements CommandService {
 	}
 
 	@Override
-
-	@Transactional(readOnly = true)
+	@Deprecated
 	public List<MiniAppCommandBoundary> getAllMiniAppCommandsByMiniAppName(String miniAppName) {
-		List<MiniAppCommandBoundary> boundaries = this.commandDao.findAllByMiniAppName(miniAppName).stream()
+		throw new CommandDeprecationException("You should not invoke this method, use the pagaination supporting method instead");
+	}
+	@Override
+	@Transactional(readOnly = true)
+	public List<MiniAppCommandBoundary> getAllMiniAppCommandsByMiniAppName(String miniAppName,int size, int page) {
+		List<MiniAppCommandBoundary> boundaries = this.commandDao.findAllByMiniAppName(miniAppName,PageRequest.of(page, size, Direction.ASC,"miniAppName")).stream()
 				.map(entity -> this.commandConverter.toBoundary(entity)).toList();
 		if (boundaries.isEmpty())
 			throw new NotFoundException("Could not find commands coming from miniapp: " + miniAppName);
@@ -90,7 +101,6 @@ public class H2CommandService implements CommandService {
 	}
 
 	@Override
-
 	@Transactional(readOnly = false)
 	public void deleteAllMiniAppCommands() {
 		System.err.println("* deleting table for commands");
