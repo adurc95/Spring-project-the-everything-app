@@ -13,7 +13,7 @@ public class UserEntity {
 	private String userId;
 	@Enumerated(EnumType.STRING)
 	private UserRoleEnumInDB role;
-	private String userName;
+	private String username;
 	private String avatar;
 
 	public UserEntity() {
@@ -37,11 +37,11 @@ public class UserEntity {
 	}
 
 	public String getUserName() {
-		return userName;
+		return username;
 	}
 
 	public void setUserName(String userName) {
-		this.userName = userName;
+		this.username = userName;
 	}
 
 	public String getAvatar() {
@@ -54,7 +54,7 @@ public class UserEntity {
 
 	@Override
 	public String toString() {
-		return "UserEntity [userId=" + userId + ", role=" + role + ", userName=" + userName + ", avatar=" + avatar
+		return "UserEntity [userId=" + userId + ", role=" + role + ", userName=" + username + ", avatar=" + avatar
 				+ "]";
 	}
 }

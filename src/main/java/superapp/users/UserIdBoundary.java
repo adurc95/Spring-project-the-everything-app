@@ -1,23 +1,23 @@
 package superapp.users;
 
 public class UserIdBoundary {
-	private String superApp;
+	private String superapp;
 	private String email;
 	
 	public UserIdBoundary() {
 	}
 	
 	public UserIdBoundary(String superApp, String email) {
-		this.superApp = superApp;
+		this.superapp = superApp;
 		this.email = email;
 	}
 
 	public String getSuperApp() {
-		return superApp;
+		return superapp;
 	}
 	
 	public void setSuperApp(String superApp) {
-		this.superApp = superApp;
+		this.superapp = superApp;
 	}
 	
 	public String getEmail() {
@@ -30,7 +30,7 @@ public class UserIdBoundary {
 	
 	@Override
 	public String toString() {
-		return "UserIdBoundary [superApp=" + superApp + ", email=" + email + "]";
+		return "UserIdBoundary [superApp=" + superapp + ", email=" + email + "]";
 	}
 	
 }

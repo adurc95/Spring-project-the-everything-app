@@ -3,7 +3,7 @@ package superapp.users;
 public class NewUserBoundary {
 	private String email;
 	private UserRoleEnum role;
-	private String userName;
+	private String username;
 	private String avatar;
 
 	public NewUserBoundary() {
@@ -27,11 +27,11 @@ public class NewUserBoundary {
 	}
 
 	public String getUserName() {
-		return userName;
+		return username;
 	}
 
 	public void setUserName(String userName) {
-		this.userName = userName;
+		this.username = userName;
 	}
 
 	public String getAvatar() {
@@ -44,7 +44,7 @@ public class NewUserBoundary {
 
 	@Override
 	public String toString() {
-		return "UserBoundary [userEmail=" + email + ", role=" + role + ", userName=" + userName + ", avatar=" + avatar
+		return "UserBoundary [userEmail=" + email + ", role=" + role + ", userName=" + username + ", avatar=" + avatar
 				+ "]";
 	}
 }
