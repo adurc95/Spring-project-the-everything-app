@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 
 
 @Entity
-@Table(name = "SuperAppTable")
+@Table(name = "ObjectTable")
 public class ObjectEntity {
 	@Id	private String id;
 	@Lob
@@ -20,9 +20,11 @@ public class ObjectEntity {
 	private Map<String, Object> details;
 	private String alias;
 	private Date createdAt;
-	@Lob
+	/*@Lob
 	@Convert(converter = ConverterMaplocationAndString.class)
-	private Map<String,Double> location;
+	private Double[] location;*/
+	private double latitude;
+	private double longitude;
 	private boolean active;
 	private String createdBy;
 	private String type;
@@ -54,12 +56,21 @@ public class ObjectEntity {
 		this.alias = alias;
 	}
 
-	public Map<String, Double> getLocation() {
-		return location;
+
+	public double getLatitude() {
+		return latitude;
 	}
 
-	public void setLocation(Map<String, Double> location) {
-		this.location = location;
+	public void setLatitude(double latitude) {
+		this.latitude = latitude;
+	}
+
+	public double getLongitude() {
+		return longitude;
+	}
+
+	public void setLongitude(double longitude) {
+		this.longitude = longitude;
 	}
 
 	public String getCreatedBy() {
@@ -97,8 +108,11 @@ public class ObjectEntity {
 	@Override
 	public String toString() {
 		return "ObjectEntity [id=" + id + ", details=" + details + ", alias=" + alias + ", createdAt=" + createdAt
-				+ ", location=" + location + ", active=" + active + ", createdBy=" + createdBy + ", type=" + type + "]";
+				+ ", latitude=" + latitude + ", longitude=" + longitude + ", active=" + active + ", createdBy="
+				+ createdBy + ", type=" + type + "]";
 	}
+
+
 
 
 

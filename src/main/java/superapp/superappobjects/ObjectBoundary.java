@@ -10,7 +10,7 @@ public class ObjectBoundary {
 	private ObjectId objectId;
 	private String alias;
 	private String type;
-	private Map<String,Double> location;
+	private Location location;
 	private Boolean active;
 	private Date createdAt;
 	private CreatedBy createdBy;
@@ -43,12 +43,12 @@ public class ObjectBoundary {
 		this.type = type;
 	}
 	
-	public Map<String, Double> getLocation() {
+	public Location getLocation() {
 		return location;
 	}
 
 
-	public void setLocation(Map<String, Double> location) {
+	public void setLocation(Location location) {
 		this.location = location;
 	}
 
@@ -79,9 +79,6 @@ public class ObjectBoundary {
 		this.createdAt = createdAt;
 	}
 
-
-
-
 	public Map<String, Object> getDetails() {
 		return details;
 	}
@@ -97,6 +94,9 @@ public class ObjectBoundary {
 				+ ", active=" + active + ", createdAt=" + createdAt + ", createdBy=" + createdBy + ", details="
 				+ details + "]";
 	}
+
+
+
 
 }
 

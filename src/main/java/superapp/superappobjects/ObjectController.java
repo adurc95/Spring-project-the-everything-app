@@ -19,7 +19,7 @@ import exception.NotFoundException;
 
 
 @RestController
-@RequestMapping(path = { "/superapp" })
+@RequestMapping(path = { "/superapp/objects" })
 public class ObjectController {
 	private ExpandedObjectService superAppService;
 	
@@ -33,13 +33,25 @@ public class ObjectController {
 		return this.superAppService
 			.createAnObject(newSuperApp);
 	}
-	
+	/*@Deprecated
 	@GetMapping(
-		path = { "Object/{superApp}/{ID}" }, 
+			path = { "/{superApp}/{id}"}, 
+			produces = MediaType.APPLICATION_JSON_VALUE)
+		public ObjectBoundary getSpecificObject(
+				@PathVariable("superApp") String superApp,
+				@PathVariable("id") String id) {
+			return getSpecificObject(superApp, id);
+		}*/
+	@GetMapping(
+		path = { "/{superApp}/{id}"}, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	public ObjectBoundary getSpecificObject(@PathVariable("superApp") String superApp, @PathVariable("ID") String id) {
+	public ObjectBoundary getSpecificObject(
+			@PathVariable("superApp") String superApp,
+			@PathVariable("id") String id,
+			@RequestParam(name = "userSuperapp") String userSuperapp,
+			@RequestParam(name = "email") String email) {
 		Optional<ObjectBoundary> demoOp = this.superAppService
-			.retrieveObject(superApp,id);
+			.retrieveObject(superApp,id,userSuperapp,email);
 		
 		if (demoOp.isPresent()) {
 			return demoOp.get();
@@ -48,30 +60,41 @@ public class ObjectController {
 		}
 	}
 	@PutMapping(
-			path = {"/{superapp}/{ID}"},
+			path = {"/{superapp}/{id}"},
 			consumes = {MediaType.APPLICATION_JSON_VALUE})
 		public void update (
 				@PathVariable("superapp") String superApp,
-				@PathVariable("ID") String id,
+				@PathVariable("id") String id,
+				@RequestBody ObjectBoundary update,
+				@RequestParam(name = "userSuperapp") String userSuperapp,
+				@RequestParam(name = "email") String email) {
+			this.superAppService
+				.updateAnObject(superApp, id, userSuperapp, email, update);
+	
+	}
+	/*@Deprecated
+	@PutMapping(
+			path = {"/{superapp}/{id}"},
+			consumes = {MediaType.APPLICATION_JSON_VALUE})
+		public void update (
+				@PathVariable("superapp") String superApp,
+				@PathVariable("id") String id,
 				@RequestBody ObjectBoundary update) {
 			this.superAppService
 				.updateAnObject(superApp, id, update);
-		}
-	
-	
-	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	public ObjectBoundary[] getAllMessages(
+		}*/
+	@GetMapping(
+			produces = MediaType.APPLICATION_JSON_VALUE)
+	public ObjectBoundary[] getAllObjects(
+			@RequestParam(name = "userSuperapp") String userSuperapp,
+			@RequestParam(name = "email") String email,
 			@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 			@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 		return this.superAppService
-			.getAllObjects(size,page)
+			.getAllObjects(userSuperapp,email,size,page)
 			.toArray(new ObjectBoundary[0]);
 	}
 	
-	/*@DeleteMapping
-	public void deleteAll() {
-		this.superAppService.deleteAllObjects();
-	}*/
 }
 
 

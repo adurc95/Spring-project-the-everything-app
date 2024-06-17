@@ -1,12 +1,10 @@
 package superapp.superappobjects;
 
-import java.util.Map;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.persistence.AttributeConverter;
 
-public class ConverterMaplocationAndString implements AttributeConverter<Map<String, Double>, String> {
+public class ConverterMaplocationAndString implements AttributeConverter<Double[], String> {
 	private ObjectMapper jackson;
 
 	public ConverterMaplocationAndString(ObjectMapper jackson) {
@@ -14,7 +12,7 @@ public class ConverterMaplocationAndString implements AttributeConverter<Map<Str
 	}
 
 	@Override
-	public String convertToDatabaseColumn(Map<String, Double> attribute) {
+	public String convertToDatabaseColumn(Double[] attribute) {
 		try {
 			return this.jackson.writeValueAsString(attribute);
 		} catch (Exception e) {
@@ -23,10 +21,10 @@ public class ConverterMaplocationAndString implements AttributeConverter<Map<Str
 	}
 
 	@Override
-	public Map<String, Double> convertToEntityAttribute(String dbData) {
+	public Double[] convertToEntityAttribute(String dbData) {
 		try {
 			return this.jackson
-				.readValue(dbData, Map.class);
+				.readValue(dbData, Double[].class);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}

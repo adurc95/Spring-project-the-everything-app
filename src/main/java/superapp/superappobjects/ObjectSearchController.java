@@ -7,28 +7,73 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.ser.std.StdKeySerializers.Default;
 
+@RestController
+@RequestMapping(path = { "/superapp/objects/search" })
 public class ObjectSearchController {
-	@RestController
-	@RequestMapping(path = { "/superapp/search" })
-	public class SearchController {
 		private ExpandedObjectService objectService;
 		
-		public SearchController (ExpandedObjectService objectService) {
+		public ObjectSearchController (ExpandedObjectService objectService) {
 			this.objectService = objectService;
+			
 		}
 		
 		@GetMapping(
-			path = {"/byMessage/{message}"},
+			path = {"/byType/{type}"},
 			produces = {MediaType.APPLICATION_JSON_VALUE})
 		public ObjectBoundary[] searchByType(
 				@PathVariable("type") String type,
+				@RequestParam(name = "superapp") String superapp,
+				@RequestParam(name = "email") String email,
 				@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 				@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 			return this.objectService
-				.searchByType(type,size,page)
+				.searchByType(type,size,superapp,email,page)
 				.toArray(new ObjectBoundary[0]);
 		}
+		@GetMapping(
+				path = {"/byAlias/{alias}"},
+				produces = {MediaType.APPLICATION_JSON_VALUE})
+			public ObjectBoundary[] searchByAlias(
+					@PathVariable("alias") String alias,
+					@RequestParam(name = "superapp") String superapp,
+					@RequestParam(name = "email") String email,
+					@RequestParam(name = "size", required = false, defaultValue = "10") int size,
+					@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
+				return this.objectService
+					.searchByAlias(alias,superapp,email,size,page)
+					.toArray(new ObjectBoundary[0]);
+			}
+		@GetMapping(
+				path = {"/byAliasPattern/{Pattern}"},
+				produces = {MediaType.APPLICATION_JSON_VALUE})
+			public ObjectBoundary[] searchByAliaPattern(
+					@PathVariable("Pattern") String Pattern,
+					@RequestParam(name = "superapp") String superapp,
+					@RequestParam(name = "email") String email,
+					@RequestParam(name = "size", required = false, defaultValue = "10") int size,
+					@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
+				return this.objectService
+					.searchByAliasPattern(Pattern,superapp,email,size,page)
+					.toArray(new ObjectBoundary[0]);
+			}
+		@GetMapping(
+				path = {"/byLocation/{lat}/{lng}/{distance}"},
+				produces = {MediaType.APPLICATION_JSON_VALUE})
+			public ObjectBoundary[] searchBylocation(
+					@PathVariable("lat") double lat,
+					@PathVariable("lng") double lng,
+					@PathVariable("distance") double distance,
+					@RequestParam(name = "superapp") String superapp,
+					@RequestParam(name = "email") String email,
+					@RequestParam(name = "units",required = false, defaultValue = "neutral") String unit,
+					@RequestParam(name = "size", required = false, defaultValue = "10") int size,
+					@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
+				return this.objectService
+					.searchByLocation(lat,lng,distance,unit,superapp,email,size,page)
+					.toArray(new ObjectBoundary[0]);
+			}
 		
 	}
-}
+
