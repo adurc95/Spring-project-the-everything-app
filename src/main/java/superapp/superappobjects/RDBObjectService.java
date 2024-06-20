@@ -21,7 +21,7 @@ import superapp.users.UserRoleEnum;
 import superapp.users.UserService;
 
 @Service
-public class DBObjectService implements ExpandedObjectService {
+public class RDBObjectService implements ExpandedObjectService {
 
 	private ObjectDao superAppDao;
 	private ObjectConverter objectconverter;
@@ -29,7 +29,7 @@ public class DBObjectService implements ExpandedObjectService {
 	private String defaultName;
 	private UserService userService;
 
-	public DBObjectService(ObjectDao superAppDao,
+	public RDBObjectService(ObjectDao superAppDao,
 			ObjectConverter objectconverter, UserConverter userconverter,UserService userService) {
 		this.superAppDao = superAppDao;
 		this.objectconverter = objectconverter;
