@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.persistence.AttributeConverter;
 
-public  class CoverterToCommandMapFromString implements AttributeConverter<Map<String, Map<String,Object>>, String>{
+public  class CoverterToCommandMapFromString implements AttributeConverter<Map<String, Object>, String>{
 
 	private ObjectMapper jackson;
 
@@ -15,7 +15,7 @@ public  class CoverterToCommandMapFromString implements AttributeConverter<Map<S
 		}
 
 	@Override
-	public String convertToDatabaseColumn(Map<String, Map<String,Object>> attribute) {
+	public String convertToDatabaseColumn(Map<String, Object> attribute) {
 		try {
 			return this.jackson.writeValueAsString(attribute);
 		} catch (Exception e) {
@@ -24,7 +24,7 @@ public  class CoverterToCommandMapFromString implements AttributeConverter<Map<S
 	}
 
 	@Override
-	public Map<String, Map<String,Object>> convertToEntityAttribute(String dbData) {
+	public Map<String, Object> convertToEntityAttribute(String dbData) {
 		try {
 			return this.jackson.readValue(dbData, Map.class);
 		} catch (Exception e) {

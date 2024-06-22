@@ -95,8 +95,6 @@ public class RDBCommandService implements EnhancedCommandService {
 	public List<MiniAppCommandBoundary> getAllMiniAppCommandsByMiniAppName(String miniAppName,int size, int page) {
 		List<MiniAppCommandBoundary> boundaries = this.commandDao.findAllByMiniAppName(miniAppName,PageRequest.of(page, size, Direction.ASC,"miniAppName")).stream()
 				.map(entity -> this.commandConverter.toBoundary(entity)).toList();
-		if (boundaries.isEmpty())
-			throw new NotFoundException("Could not find commands coming from miniapp: " + miniAppName);
 		return boundaries;
 	}
 
