@@ -18,21 +18,21 @@ public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 			@Param("aliasPatten") String aliasPatten, Pageable pageable);
 
 
-	@Query("SELECT o FROM ObjectEntity o WHERE " +
-	           "(:radius * acos(cos(radians(:latitude)) * cos(radians(o.latitude))"
+	@Query(value= "SELECT o FROM ObjectEntity o WHERE " +
+	           "(:units * acos(cos(radians(:latitude)) * cos(radians(o.latitude))"
 	           + " * cos(radians(o.longitude) - radians(:longitude)) + sin(radians(:latitude))"
 	           + " * sin(radians(o.latitude)))) <= :distance")
 	public List<ObjectEntity> findAllBylocationBetweenCurve(
 			@Param("latitude") double lat,@Param("longitude")double lng,
-			@Param("distance")double distance,@Param("radius") double radius,Pageable pageable);
+			@Param("distance")double distance,@Param("units") double units,Pageable pageable);
 	 		// finds a distance between a earth curve with kilometer or miles
 	 @Query(value= "SELECT o FROM ObjectEntity o WHERE " +
 	 "POWER(o.latitude - :latitude, 2) + POWER(o.longitude - :longitude, 2)"
        + " <= POWER(:distance, 2)")
 	 public List<ObjectEntity> findAllBylocationBetween(
 				@Param("latitude") double lat,@Param("longitude")double lng,
-				@Param("distance")double distance,Pageable pageable);/*finds between a circle
-				with neutral unit*/
+				@Param("distance")double distance,Pageable pageable);
+				//finds between a circle with neutral unit
 	public Optional<ObjectEntity> findByCreatedBy(
 			@Param("createdBy") String createdBy);
 

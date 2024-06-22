@@ -12,9 +12,9 @@ public class ObjectBoundary {
 	private String type;
 	private Location location;
 	private Boolean active;
-	private Date createdAt;
+	private Date creationTimestamp;
 	private CreatedBy createdBy;
-	private Map<String,Object> details;
+	private Map<String,Object> objectDetails;
 	
 	public ObjectBoundary() {}
 	
@@ -72,27 +72,27 @@ public class ObjectBoundary {
 	}
 
 	public Date getCreatedAt() {
-		return createdAt;
+		return creationTimestamp;
 	}
 
-	public void setCreatedAt(Date createdAt) {
-		this.createdAt = createdAt;
+	public void setCreatedAt(Date creationTimestamp) {
+		this.creationTimestamp = creationTimestamp;
 	}
 
 	public Map<String, Object> getDetails() {
-		return details;
+		return objectDetails;
 	}
 
-	public void setDetails(Map<String, Object> details) {
-		this.details = details;
+	public void setDetails(Map<String, Object> objectDetails) {
+		this.objectDetails = objectDetails;
 	}
 
 
 	@Override
 	public String toString() {
 		return "ObjectBoundary [objectId=" + objectId + ", alias=" + alias + ", type=" + type + ", location=" + location
-				+ ", active=" + active + ", createdAt=" + createdAt + ", createdBy=" + createdBy + ", details="
-				+ details + "]";
+				+ ", active=" + active + ", creationTimestamp=" + creationTimestamp + ", createdBy=" + createdBy + ", objectDetails="
+				+ objectDetails + "]";
 	}
 
 

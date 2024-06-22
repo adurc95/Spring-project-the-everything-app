@@ -58,8 +58,11 @@ public class RDBObjectService implements ExpandedObjectService {
 		String objectID = this.userconverter.convertToEntityId(superApp, id);
 		Optional<ObjectEntity> entityOp = this.superAppDao.findById(objectID);
 		Optional<ObjectBoundary> boundaryOp = entityOp.map(this.objectconverter::toBoundary);
-		if (boundaryOp.isEmpty())
+		if (boundaryOp.isEmpty() ||
+				(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0 &&
+				boundaryOp.get().getActive() != true))
 			new NotFoundException("no superApps found");
+		
 		return boundaryOp;
 	}
 
@@ -131,7 +134,7 @@ public class RDBObjectService implements ExpandedObjectService {
 				.orElseThrow(() -> new NotFoundException(
 				"************Could not find super app object for update by id: " + objectID));
 		/*
-		 * cant chagne createdBy
+		 * Can't Change createdBy
 		 * */
 		if (update.getAlias() != null)
 			entity.setAlias(update.getAlias());
@@ -174,9 +177,19 @@ public class RDBObjectService implements ExpandedObjectService {
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
+		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+			return this.superAppDao.findAll(PageRequest.of(page, size, Direction.DESC,
+					"type", "alias", "id"))
+					.stream()
+					.filter(entity -> entity.getActive() == true)
+					.map(entity -> this.objectconverter.toBoundary(entity))
+					.toList();
 		return this.superAppDao.findAll(PageRequest.of(page, size, Direction.DESC,
-				"type", "alias", "id")).stream()
-				.map(this.objectconverter::toBoundary).peek(System.err::println).toList();
+				"type", "alias", "id"))
+				.stream()
+				.map(this.objectconverter::toBoundary)
+				.peek(System.err::println)
+				.toList();
 	}
 
 	@Override
@@ -190,6 +203,14 @@ public class RDBObjectService implements ExpandedObjectService {
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
+		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+			return this.superAppDao.findAllByType(type,
+					PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
+					.stream()
+					.filter(entity -> entity.getActive() == true)
+					.map(entity -> this.objectconverter.toBoundary(entity))
+					.toList();
+		
 		return this.superAppDao.findAllByType(type,
 				PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
 				.stream()
@@ -208,6 +229,15 @@ public class RDBObjectService implements ExpandedObjectService {
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
+		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+			
+			return this.superAppDao.findAllByAlias(alias,
+					PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
+					.stream()
+					.filter(entity -> entity.getActive() == true)
+					.map(entity -> this.objectconverter.toBoundary(entity))
+					.toList();
+		
 		return this.superAppDao.findAllByAlias(alias,
 				PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
 				.stream()
@@ -226,6 +256,14 @@ public class RDBObjectService implements ExpandedObjectService {
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
+		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+			return this.superAppDao.findAllByAliasLike(Pattern,
+					PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
+					.stream()
+					.filter(entity -> entity.getActive() == true)
+					.map(entity -> this.objectconverter.toBoundary(entity))
+					.toList();
+			
 		return this.superAppDao.findAllByAliasLike(Pattern,
 				PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
 				.stream()
@@ -243,18 +281,18 @@ public class RDBObjectService implements ExpandedObjectService {
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
-		double radius;
+		double units;
 		switch (unit.toLowerCase()) {
 		case "miles":
-			radius = 3959;
+			units = 3959;
 			return this.superAppDao
-					.findAllBylocationBetweenCurve(lat, lng, distance, radius,
+					.findAllBylocationBetweenCurve(lat, lng, distance, units,
 							PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
 					.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 		case "kilometers":
-			radius = 6371;
+			units = 6371;
 			return this.superAppDao
-					.findAllBylocationBetweenCurve(lat, lng, distance, radius,
+					.findAllBylocationBetweenCurve(lat, lng, distance, units,
 							PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
 					.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 		default:
