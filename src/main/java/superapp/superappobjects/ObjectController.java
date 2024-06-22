@@ -49,7 +49,7 @@ public class ObjectController {
 			@PathVariable("superApp") String superApp,
 			@PathVariable("id") String id,
 			@RequestParam(name = "userSuperapp") String userSuperapp,
-			@RequestParam(name = "email") String email) {
+			@RequestParam(name = "userEmail") String email) {
 		Optional<ObjectBoundary> demoOp = this.superAppService
 			.retrieveObject(superApp,id,userSuperapp,email);
 		
@@ -67,7 +67,7 @@ public class ObjectController {
 				@PathVariable("id") String id,
 				@RequestBody ObjectBoundary update,
 				@RequestParam(name = "userSuperapp") String userSuperapp,
-				@RequestParam(name = "email") String email) {
+				@RequestParam(name = "userEmail") String email) {
 			this.superAppService
 				.updateAnObject(superApp, id, userSuperapp, email, update);
 	
@@ -87,7 +87,7 @@ public class ObjectController {
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	public ObjectBoundary[] getAllObjects(
 			@RequestParam(name = "userSuperapp") String userSuperapp,
-			@RequestParam(name = "email") String email,
+			@RequestParam(name = "userEmail") String email,
 			@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 			@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 		return this.superAppService

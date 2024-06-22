@@ -24,8 +24,8 @@ public class ObjectSearchController {
 			produces = {MediaType.APPLICATION_JSON_VALUE})
 		public ObjectBoundary[] searchByType(
 				@PathVariable("type") String type,
-				@RequestParam(name = "superapp") String superapp,
-				@RequestParam(name = "email") String email,
+				@RequestParam(name = "userSuperapp") String superapp,
+				@RequestParam(name = "userEmail") String email,
 				@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 				@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 			return this.objectService
@@ -37,8 +37,8 @@ public class ObjectSearchController {
 				produces = {MediaType.APPLICATION_JSON_VALUE})
 			public ObjectBoundary[] searchByAlias(
 					@PathVariable("alias") String alias,
-					@RequestParam(name = "superapp") String superapp,
-					@RequestParam(name = "email") String email,
+					@RequestParam(name = "userSuperapp") String superapp,
+					@RequestParam(name = "userEmail") String email,
 					@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 					@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 				return this.objectService
@@ -46,12 +46,12 @@ public class ObjectSearchController {
 					.toArray(new ObjectBoundary[0]);
 			}
 		@GetMapping(
-				path = {"/byAliasPattern/{Pattern}"},
+				path = {"/byAliasPattern/{pattern}"},
 				produces = {MediaType.APPLICATION_JSON_VALUE})
 			public ObjectBoundary[] searchByAliaPattern(
-					@PathVariable("Pattern") String Pattern,
-					@RequestParam(name = "superapp") String superapp,
-					@RequestParam(name = "email") String email,
+					@PathVariable("pattern") String Pattern,
+					@RequestParam(name = "userSuperapp") String superapp,
+					@RequestParam(name = "userEmail") String email,
 					@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 					@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 				return this.objectService
@@ -65,8 +65,8 @@ public class ObjectSearchController {
 					@PathVariable("lat") double lat,
 					@PathVariable("lng") double lng,
 					@PathVariable("distance") double distance,
-					@RequestParam(name = "superapp") String superapp,
-					@RequestParam(name = "email") String email,
+					@RequestParam(name = "userSuperapp") String superapp,
+					@RequestParam(name = "userEmail") String email,
 					@RequestParam(name = "units",required = false, defaultValue = "neutral") String unit,
 					@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 					@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
