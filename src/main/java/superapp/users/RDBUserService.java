@@ -74,11 +74,11 @@ public class RDBUserService implements EnhancedUsersService {
 			}
 		}
 
-		if (newUserBoundary.getUserName() == null)
+		if (newUserBoundary.getUserName().isEmpty()||newUserBoundary.getUserName() == null)
 			throw new InputException(" Unable to create new user ,no userName was filled ");
 		if (newUserBoundary.getRole() == null)
 			throw new InputException(" No role was filled ");
-		if (newUserBoundary.getAvatar() == null)
+		if (newUserBoundary.getAvatar().isEmpty()||newUserBoundary.getAvatar() == null)
 			throw new InputException(" No avatar was filled ");
 
 		String id = this.userConverter.convertToEntityId(superApp, newUserBoundary.getUserEmail());
