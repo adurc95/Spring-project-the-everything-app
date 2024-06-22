@@ -28,7 +28,7 @@ public class CommandEntity {
 
 	@Lob
 	@Convert(converter = CoverterToCommandMapFromString.class)
-	private Map<String, Map<String, Object>> commandAttributes;
+	private Map<String, Object> commandAttributes;
 
 	public CommandEntity() {
 		super();
@@ -62,11 +62,11 @@ public class CommandEntity {
 		return invocationTimeStamp;
 	}
 
-	public Map<String, Map<String, Object>> getCommandAttributes() {
+	public Map<String, Object> getCommandAttributes() {
 		return commandAttributes;
 	}
 
-	public void setCommandAttributes(Map<String, Map<String, Object>> map) {
+	public void setCommandAttributes(Map<String,Object> map) {
 		this.commandAttributes = map;
 	}
 
