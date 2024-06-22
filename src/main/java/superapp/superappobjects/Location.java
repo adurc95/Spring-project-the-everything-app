@@ -4,6 +4,10 @@ public class Location {
 	private double Latitude;
 	private double Longitude;
 	
+	public Location()
+	{
+		
+	}
 	public Location(double latitude,double longitude) {
 		Latitude = latitude;
 		Longitude = longitude;

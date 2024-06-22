@@ -20,9 +20,6 @@ public class ObjectEntity {
 	private Map<String, Object> details;
 	private String alias;
 	private Date createdAt;
-	/*@Lob
-	@Convert(converter = ConverterMaplocationAndString.class)
-	private Double[] location;*/
 	private double latitude;
 	private double longitude;
 	private boolean active;

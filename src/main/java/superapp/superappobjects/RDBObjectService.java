@@ -73,13 +73,15 @@ public class RDBObjectService implements ExpandedObjectService {
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary createAnObject(ObjectBoundary demoBoundary) {
+		if(demoBoundary.getObjectId() == null)
+			demoBoundary.setObjectId(new ObjectId());
 		demoBoundary.getObjectId().setId(UUID.randomUUID().toString());
 		demoBoundary.getObjectId().setSuperApp(defaultName);
 		demoBoundary.setCreatedAt(new Date());
 		if (demoBoundary.getAlias() == null || demoBoundary.getAlias().isEmpty())
 			throw new InputException("object must have an alias");
 		if (!LocationIsCorect(demoBoundary.getLocation()))
-			demoBoundary.setLocation(new Location(0.0, 0.0));
+			throw new InputException("object must have an a location");
 		if (demoBoundary.getCreatedBy() == null 
 				|| demoBoundary.getCreatedBy().getUserid().getEmail() == null
 				|| demoBoundary.getCreatedBy().getUserid().getSuperApp() == null
@@ -128,7 +130,9 @@ public class RDBObjectService implements ExpandedObjectService {
 		ObjectEntity entity = this.superAppDao.findById(objectID)
 				.orElseThrow(() -> new NotFoundException(
 				"************Could not find super app object for update by id: " + objectID));
-
+		/*
+		 * cant chagne createdBy
+		 * */
 		if (update.getAlias() != null)
 			entity.setAlias(update.getAlias());
 		if (update.getDetails() != null)
