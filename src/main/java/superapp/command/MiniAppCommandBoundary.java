@@ -19,6 +19,8 @@ public class MiniAppCommandBoundary {
 		return commandId;
 	}
 
+
+
 	public void setCommandId(CommandIdBoundary commandId) {
 		this.commandId = commandId;
 	}
@@ -30,10 +32,11 @@ public class MiniAppCommandBoundary {
 	public void setCommand(String command) {
 		this.command = command;
 	}
-
+	
 	public TargetObjectBoundary getTargetObject() {
 		return targetObject;
 	}
+
 
 	public void setTargetObject(TargetObjectBoundary targetObject) {
 		this.targetObject = targetObject;
