@@ -60,9 +60,10 @@ public class RDBObjectService implements ExpandedObjectService {
 		Optional<ObjectBoundary> boundaryOp = entityOp.map(this.objectconverter::toBoundary);
 		if (boundaryOp.isEmpty() ||
 				(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0 &&
-				boundaryOp.get().getActive() != true))
-			new NotFoundException("no superApps found");
-		
+				boundaryOp.get().getActive() != true)) {
+			throw new NotFoundException("no superApps found");
+		}
+
 		return boundaryOp;
 	}
 
