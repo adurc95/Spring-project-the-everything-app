@@ -14,7 +14,6 @@ import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.ObjectService;
 import superapp.users.EnhancedUsersService;
 import superapp.users.UserBoundary;
-import superapp.users.UserController;
 import superapp.users.UserRoleEnum;
 
 @RestController
@@ -23,14 +22,12 @@ public class AdminController {
 	private EnhancedUsersService userService;
 	private ObjectService objectService;
 	private EnhancedCommandService commandService;
-	private UserController userController;
 
 	public AdminController(EnhancedUsersService userService, ObjectService objectService,
-			EnhancedCommandService commandService, UserController userController) {
+			EnhancedCommandService commandService) {
 		this.userService = userService;
 		this.objectService = objectService;
 		this.commandService = commandService;
-		this.userController = userController;
 	}
 
 	@DeleteMapping(path = { "/users" })
@@ -97,6 +94,6 @@ public class AdminController {
 	}
 
 	private UserRoleEnum checkPremission(String userSuperApp, String email) {
-		return userController.getSpecificUser(userSuperApp, email).getRole();
+		return userService.getSpecificUser(userSuperApp, email).get().getRole();
 	}
 }
