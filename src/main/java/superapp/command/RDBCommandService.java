@@ -43,8 +43,8 @@ public class RDBCommandService implements EnhancedCommandService {
 		commandBoundary.setInvocationTimeStamp(new Date());
 		commandBoundary.setMiniAppName(miniapp);
 
-		if (commandBoundary.getCommand() == null)
-			throw new InputException("Wrong input in command");
+		if (commandBoundary.getCommand() == null || commandBoundary.getCommand().isEmpty())
+			throw new InputException("command variable not provided");
 
 		if (commandBoundary.getTargetObject() == null || commandBoundary.getTargetObject().getObjectId() == null
 				|| commandBoundary.getTargetObject().getObjectId().getSuperApp() == null
