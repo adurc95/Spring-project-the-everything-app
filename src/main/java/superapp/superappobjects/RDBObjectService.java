@@ -93,6 +93,7 @@ public class RDBObjectService implements ExpandedObjectService {
 			throw new InputException("object must have a user with a superApp name and email");
 
 		ObjectEntity entity = this.objectconverter.toEntity(demoBoundary);
+	
 		entity = this.superAppDao.save(entity);
 		return this.objectconverter.toBoundary(entity);
 	}

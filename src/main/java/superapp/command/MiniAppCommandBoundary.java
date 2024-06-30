@@ -78,7 +78,8 @@ public class MiniAppCommandBoundary {
 	public String toString() {
 		return "MiniAppCommandBoundary [commandId=" + commandId + ", command=" + command + ", targetObject="
 				+ targetObject + ", invocationTimeStamp=" + invocationTimeStamp + ", invokedBy=" + invokedBy
-				+ ", commandAttributes=" + commandAttributes + "]";
+				+ ", commandAttributes=" + commandAttributes + ", miniAppName=" + miniAppName + "]";
 	}
+
 
 }

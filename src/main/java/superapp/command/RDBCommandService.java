@@ -6,24 +6,28 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 import exception.InputException;
-import exception.NotFoundException;
+import superapp.miniapps.MiniAppAbstraction;
+import superapp.superappobjects.ObjectBoundary;
 
 @Service
-public class RDBCommandService implements EnhancedCommandService {
+public class RDBCommandService implements MiniAppCommandsService {
 	private CommandDao commandDao;
 	private CommandConverter commandConverter;
 	private String superAppName;
+	private ApplicationContext applicationContext;
 
-	public RDBCommandService(CommandDao commandDao, CommandConverter commandConverter) {
+	public RDBCommandService(CommandDao commandDao, CommandConverter commandConverter,
+			ApplicationContext applicationContext) {
 		this.commandDao = commandDao;
 		this.commandConverter = commandConverter;
+		this.applicationContext = applicationContext;
 	}
 
 	@Value("${spring.application.name}")
@@ -69,14 +73,17 @@ public class RDBCommandService implements EnhancedCommandService {
 	}
 
 	@Override
-    @Deprecated
+	@Deprecated
 	public List<MiniAppCommandBoundary> getAllMiniAppCommands() {
-		throw new CommandDeprecationException("You should not invoke this method, use the pagaination supporting method instead");
+		throw new CommandDeprecationException(
+				"You should not invoke this method, use the pagaination supporting method instead");
 	}
+
 	@Override
 	@Transactional(readOnly = true)
 	public List<MiniAppCommandBoundary> getAllMiniAppCommands(int size, int page) {
-		List<CommandEntity> entities = this.commandDao.findAll(PageRequest.of(page, size, Direction.DESC, "invocationTimeStamp","commandId")).toList();
+		List<CommandEntity> entities = this.commandDao
+				.findAll(PageRequest.of(page, size, Direction.DESC, "invocationTimeStamp", "commandId")).toList();
 		List<MiniAppCommandBoundary> boundaries = new ArrayList<>();
 		for (CommandEntity entity : entities) {
 			boundaries.add(this.commandConverter.toBoundary(entity));
@@ -88,12 +95,15 @@ public class RDBCommandService implements EnhancedCommandService {
 	@Override
 	@Deprecated
 	public List<MiniAppCommandBoundary> getAllMiniAppCommandsByMiniAppName(String miniAppName) {
-		throw new CommandDeprecationException("You should not invoke this method, use the pagaination supporting method instead");
+		throw new CommandDeprecationException(
+				"You should not invoke this method, use the pagaination supporting method instead");
 	}
+
 	@Override
 	@Transactional(readOnly = true)
-	public List<MiniAppCommandBoundary> getAllMiniAppCommandsByMiniAppName(String miniAppName,int size, int page) {
-		List<MiniAppCommandBoundary> boundaries = this.commandDao.findAllByMiniAppName(miniAppName,PageRequest.of(page, size, Direction.ASC,"miniAppName")).stream()
+	public List<MiniAppCommandBoundary> getAllMiniAppCommandsByMiniAppName(String miniAppName, int size, int page) {
+		List<MiniAppCommandBoundary> boundaries = this.commandDao
+				.findAllByMiniAppName(miniAppName, PageRequest.of(page, size, Direction.ASC, "miniAppName")).stream()
 				.map(entity -> this.commandConverter.toBoundary(entity)).toList();
 		return boundaries;
 	}
@@ -104,6 +114,34 @@ public class RDBCommandService implements EnhancedCommandService {
 		System.err.println("* deleting table for commands");
 		this.commandDao.deleteAll();
 
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
+		MiniAppAbstraction miniapp = null;
+		System.err.print("Miniapp command: "+input+"\n");
+		try {
+			miniapp = this.applicationContext.getBean(input.getMiniAppName(), MiniAppAbstraction.class);
+
+		} catch (Exception e) {
+			throw new InputException("Couldn't find any miniapps with the provided name");
+		}
+		return miniapp.addMiniAppObject(input);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input,int size,int page) {
+		MiniAppAbstraction miniapp = null;
+		System.err.print("Miniapp command: "+input+"\n");
+		try {
+			miniapp = this.applicationContext.getBean(input.getMiniAppName(), MiniAppAbstraction.class);
+
+		} catch (Exception e) {
+			throw new InputException("Couldn't find any miniapps with the provided name");
+		}
+		return miniapp.getAllMiniAppObjects(input,size,page);
 	}
 
 }
