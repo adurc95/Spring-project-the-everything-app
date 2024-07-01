@@ -38,7 +38,7 @@ public class MiniAppController {
 		return this.service.getAllMiniAppObjects(input, size, page);
 	}
 
-	@PutMapping(path = { "/updateminiappobject" }, consumes = { MediaType.APPLICATION_JSON_VALUE }, produces = {
+	@PostMapping(path = { "/updateminiappobject" }, consumes = { MediaType.APPLICATION_JSON_VALUE }, produces = {
 			MediaType.APPLICATION_JSON_VALUE })
 	public ObjectBoundary getAllMiniAppObjects(@RequestBody MiniAppCommandBoundary input) {
 		System.err.print("command: " + input);
