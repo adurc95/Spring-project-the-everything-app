@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import exception.InputException;
 import superapp.miniapps.MiniAppAbstraction;
+import superapp.miniapps.MiniAppAbstractionWithUpdateSupport;
 import superapp.superappobjects.ObjectBoundary;
 
 @Service
@@ -119,6 +120,7 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
+		invokeCommand(input, input.getMiniAppName());
 		MiniAppAbstraction miniapp = null;
 		System.err.print("Miniapp command: "+input+"\n");
 		try {
@@ -133,6 +135,7 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Override
 	@Transactional(readOnly = true)
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input,int size,int page) {
+		invokeCommand(input, input.getMiniAppName());
 		MiniAppAbstraction miniapp = null;
 		System.err.print("Miniapp command: "+input+"\n");
 		try {
@@ -142,6 +145,21 @@ public class RDBCommandService implements MiniAppCommandsService {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
 		return miniapp.getAllMiniAppObjects(input,size,page);
+	}
+	
+	@Override
+	@Transactional(readOnly = false)
+	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
+		invokeCommand(input, input.getMiniAppName());
+		MiniAppAbstractionWithUpdateSupport miniapp = null;
+		System.err.print("Miniapp command: "+input+"\n");
+		try {
+			miniapp = this.applicationContext.getBean(input.getMiniAppName(), MiniAppAbstractionWithUpdateSupport.class);
+
+		} catch (Exception e) {
+			throw new InputException("Couldn't find any miniapps with the provided name");
+		}
+		return miniapp.updateMiniAppObject(input);
 	}
 
 }

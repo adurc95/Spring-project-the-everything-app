@@ -9,4 +9,5 @@ public interface MiniAppCommandsService extends EnhancedCommandService {
 
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input,
 			int size, int page);
+	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input);
 }

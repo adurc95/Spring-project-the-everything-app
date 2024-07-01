@@ -59,6 +59,9 @@ public class ChatApp implements MiniAppAbstraction {
 
 		if (user == null)
 			throw new NotFoundException("didnt find the user: " + input.getInvokedBy().getUserId().getEmail());
+		
+		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER)!=0)
+        	throw new unauthorizedException("Only mini app users can execute mini app commands");
 
 		List<ObjectBoundary> project = managementService.getAllMiniAppObjects(input, 10, 0);
 		if (project.isEmpty())
@@ -67,7 +70,7 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new InputException("User provided isn't a member of the project.\nProject Name: " + projectName
 					+ "\nUser Email: " + user.get().getUserId().getEmail());
 		newOb.setDetails(new HashMap<>());
-		newOb.getDetails().put("id", input.getCommandAttributes().get("project name"));
+		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
 		newOb.getDetails().put("sent by", user.get().getUserName());
 		newOb.getDetails().put("message", input.getCommandAttributes().get("message"));
 		newOb.setAlias("chat");
@@ -92,23 +95,23 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new NotFoundException(
 					"didnt find a  user with following email: " + input.getInvokedBy().getUserId().getEmail());
 
-		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
-		}
+		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER)!=0)
+        	throw new unauthorizedException("Only mini app users can execute mini app commands");
+	
 		List<ObjectBoundary> project = managementService.getAllMiniAppObjects(input, size, page);
 		if (project == null || project.isEmpty())
 			throw new InputException("No project found with the name provided -----> " + projectName);
 
 		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
 			return this.superAppDao
-					.findAllByType("chat message", PageRequest.of(page, size, Direction.DESC, "createdAt")).stream()
+					.findAllByType(type, PageRequest.of(page, size, Direction.DESC, "createdAt")).stream()
 					.filter(entity -> entity.getActive() == true)
 					.filter(entity -> entity.getDetails().get("id") != null)
 					.filter(entity -> entity.getDetails().get("id").toString().compareTo(projectName) == 0)
 					.map(entity -> this.objectconverter.toBoundary(entity)).toList();
 
-		return this.superAppDao.findAllByType("chat message", PageRequest.of(page, size, Direction.DESC, "createdAt"))
-				.stream().filter(entity -> entity.getDetails().get("id").toString().compareTo(projectName) == 0)
+		return this.superAppDao.findAllByType(type, PageRequest.of(page, size, Direction.DESC, "createdAt"))
+				.stream().filter(entity -> entity.getDetails().get("project name").toString().compareTo(projectName) == 0)
 				.map(entity -> this.objectconverter.toBoundary(entity)).toList().reversed();
 	}
 
