@@ -1,4 +1,4 @@
-package superapp.miniapps.chatapp;
+package superapp.miniapps;
 
 import java.util.Date;
 import java.util.HashMap;
@@ -14,8 +14,6 @@ import exception.InputException;
 import exception.NotFoundException;
 import exception.unauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
-import superapp.miniapps.MiniAppAbstraction;
-import superapp.miniapps.administrationapp.ProjectManagementApp;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.Location;
 import superapp.superappobjects.ObjectBoundary;

@@ -16,6 +16,7 @@ import exception.InputException;
 import superapp.miniapps.MiniAppAbstraction;
 import superapp.miniapps.MiniAppAbstractionWithUpdateSupport;
 import superapp.superappobjects.ObjectBoundary;
+import superapp.superappobjects.ObjectId;
 
 @Service
 public class RDBCommandService implements MiniAppCommandsService {
@@ -120,46 +121,75 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-		invokeCommand(input, input.getMiniAppName());
+
 		MiniAppAbstraction miniapp = null;
-		System.err.print("Miniapp command: "+input+"\n");
+		System.err.print("Miniapp command: " + input + "\n");
 		try {
 			miniapp = this.applicationContext.getBean(input.getMiniAppName(), MiniAppAbstraction.class);
 
 		} catch (Exception e) {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
-		return miniapp.addMiniAppObject(input);
+		input.setCommand("add_Mini_App_Object");
+		setGeneralCommandFields(input);
+
+		ObjectBoundary newOb = miniapp.addMiniAppObject(input);
+		input.getTargetObject().getObjectId().setId(newOb.getObjectId().getId());
+		invokeCommand(input, input.getMiniAppName());
+		return newOb;
+
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input,int size,int page) {
-		invokeCommand(input, input.getMiniAppName());
+	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
+
 		MiniAppAbstraction miniapp = null;
-		System.err.print("Miniapp command: "+input+"\n");
+		System.err.print("Miniapp command: " + input + "\n");
 		try {
 			miniapp = this.applicationContext.getBean(input.getMiniAppName(), MiniAppAbstraction.class);
 
 		} catch (Exception e) {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
-		return miniapp.getAllMiniAppObjects(input,size,page);
+		input.setCommand("get_All_Mini_App_Objects");
+		setGeneralCommandFields(input);
+		invokeCommand(input, input.getMiniAppName());
+		return miniapp.getAllMiniAppObjects(input, size, page);
 	}
-	
+
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
-		invokeCommand(input, input.getMiniAppName());
+
 		MiniAppAbstractionWithUpdateSupport miniapp = null;
-		System.err.print("Miniapp command: "+input+"\n");
+		System.err.print("Miniapp command: " + input + "\n");
 		try {
-			miniapp = this.applicationContext.getBean(input.getMiniAppName(), MiniAppAbstractionWithUpdateSupport.class);
+			miniapp = this.applicationContext.getBean(input.getMiniAppName(),
+					MiniAppAbstractionWithUpdateSupport.class);
 
 		} catch (Exception e) {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
+		input.setCommand("update_Mini_App_Object");
+		input.getCommandId().setMiniApp(input.getMiniAppName());
+		invokeCommand(input, input.getMiniAppName());
 		return miniapp.updateMiniAppObject(input);
+	}
+
+	public void setGeneralCommandFields(MiniAppCommandBoundary input) {
+		String superAppName = input.getInvokedBy().getUserId().getSuperApp();
+		String objectId = "All " + input.getMiniAppName() + " objects";
+		input.getCommandId().setMiniApp(input.getMiniAppName());
+		if (input.getTargetObject() == null)
+			input.setTargetObject(new TargetObjectBoundary(superAppName, objectId));
+		else if (input.getTargetObject().getObjectId() == null)
+			input.getTargetObject().setObjectId(new ObjectId(superAppName, objectId));
+		else {
+			input.getTargetObject().getObjectId().setSuperApp(superAppName);
+			input.getTargetObject().getObjectId().setId(objectId);
+		}
+
 	}
 
 }

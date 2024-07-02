@@ -1,4 +1,4 @@
-package superapp.miniapps.administrationapp;
+package superapp.miniapps;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -14,7 +14,6 @@ import exception.InputException;
 import exception.NotFoundException;
 import exception.unauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
-import superapp.miniapps.MiniAppAbstraction;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.Location;
 import superapp.superappobjects.ObjectBoundary;
@@ -27,7 +26,7 @@ import superapp.users.UserRoleEnum;
 import superapp.users.UserService;
 
 @Component("Admin App")
-public class ProjectManagementApp implements MiniAppAbstraction {
+public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport {
 	private UserService userService;
 	private ObjectService objectService;
 	private ObjectDao superAppDao;
@@ -99,12 +98,14 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 			throw new unauthorizedException("Only mini app users can execute mini app commands");
 
 		if (projectName == null) {
-			//remove remarks to support presenting all projects of the mini app with a Admin user
-			/*if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-				ob = superAppDao.findAllByType(type, PageRequest.of(page, size, Direction.DESC, "createdAt")).stream()
-						.map(entity -> this.objectconverter.toBoundary(entity)).toList();
-				return ob;
-			}*/
+			// remove remarks to support presenting all projects of the mini app with a
+			// Admin user
+			/*
+			 * if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) { ob =
+			 * superAppDao.findAllByType(type, PageRequest.of(page, size, Direction.DESC,
+			 * "createdAt")).stream() .map(entity ->
+			 * this.objectconverter.toBoundary(entity)).toList(); return ob; }
+			 */
 			ob = superAppDao.findAllByType(type, PageRequest.of(page, size, Direction.DESC, "createdAt")).stream()
 					.filter(entity -> entity.getDetails().containsValue(user.get().getUserId().getEmail()))
 					.map(entity -> this.objectconverter.toBoundary(entity)).toList();
@@ -138,11 +139,23 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 		return true;
 	}
 
+	public UserBoundary validateMiniAppUser(String email, String superAppName) {
+		Optional<UserBoundary> user = this.userService.getSpecificUser(superAppName, email);
+
+		if (user == null)
+			throw new NotFoundException("didnt find a  user with following email: " + email);
+
+		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
+			throw new unauthorizedException("Only mini app users can execute mini app commands");
+		return user.get();
+	}
+
 	public void addMembersToObject(ObjectBoundary newOb, MiniAppCommandBoundary input, int numOfMembers,
 			String projectName) {
 		while (input.getCommandAttributes().get("member " + (numOfMembers + 1)) != null) {
 			if (newOb.getDetails().containsValue(input.getCommandAttributes().get("member " + (numOfMembers + 1))))
-				throw new InputException("Member "+(numOfMembers + 1)+" already exist, please provide an email of another mini app user");
+				throw new InputException("Member " + (numOfMembers + 1)
+						+ " already exist, please provide an email of another mini app user");
 			else {
 				if (validateUserEmail(projectName,
 						input.getCommandAttributes().get("member " + (numOfMembers + 1)).toString(),
@@ -152,10 +165,16 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 							input.getCommandAttributes().get("member " + numOfMembers));
 				} else
 					throw new NotFoundException(
-							"No mini app user found with the email provided for member "+(numOfMembers + 1));
+							"No mini app user found with the email provided for member " + (numOfMembers + 1));
 			}
 
 		}
+	}
+
+	@Override
+	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }
