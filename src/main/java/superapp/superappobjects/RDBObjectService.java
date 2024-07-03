@@ -61,7 +61,7 @@ public class RDBObjectService implements ExpandedObjectService {
 		if (boundaryOp.isEmpty() ||
 				(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0 &&
 				boundaryOp.get().getActive() != true)) {
-			throw new NotFoundException("no superApps found");
+			throw new NotFoundException("No Super app objects found with the objectID provided");
 		}
 
 		return boundaryOp;

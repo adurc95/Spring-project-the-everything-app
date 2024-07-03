@@ -24,14 +24,14 @@ import superapp.users.UserBoundary;
 import superapp.users.UserRoleEnum;
 import superapp.users.UserService;
 
-@Component("chat")
+@Component("Chat App")
 public class ChatApp implements MiniAppAbstraction {
 	private UserService userService;
 	private ObjectService objectService;
 	private ObjectDao superAppDao;
 	private ObjectConverter objectconverter;
 	private ProjectManagementApp managementService;
-	static String type = "chat message";
+	static String type = "chat";
 
 	public ChatApp(UserService userservice, ObjectService objectservice, ObjectDao superAppDao,
 			ObjectConverter objectconverter, ProjectManagementApp managementService) {
@@ -70,7 +70,10 @@ public class ChatApp implements MiniAppAbstraction {
 		newOb.setDetails(new HashMap<>());
 		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
 		newOb.getDetails().put("sent by", user.get().getUserName());
-		newOb.getDetails().put("message", input.getCommandAttributes().get("message"));
+		if(input.getCommandAttributes().get("message")!= null)
+			newOb.getDetails().put("message", input.getCommandAttributes().get("message"));
+		else
+			newOb.getDetails().put("message","");
 		newOb.setAlias("chat");
 		newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
 		newOb.setLocation(new Location(0, 0));

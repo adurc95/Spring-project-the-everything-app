@@ -116,6 +116,10 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		List<ObjectBoundary> project = managementService.getAllMiniAppObjects(input, size, page);
 		if (project == null || project.isEmpty())
 			throw new InputException("No project found with the name provided -----> " + projectName);
+		
+		if(validateUserEmail(projectName, input.getInvokedBy().getUserId().getEmail()) ==false)
+			throw new unauthorizedException("Cannot Update tasks of a project you're not a part of");
+
 
 		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
 			return this.superAppDao
@@ -135,6 +139,8 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
 		managementService.validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
 				input.getInvokedBy().getUserId().getSuperApp());
+		
+		
 
 		if (input.getCommandAttributes().containsKey("project name"))
 			throw new InputException("project name cannot be changed");
@@ -149,6 +155,9 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		ObjectBoundary targetObject = objectService.retrieveObject(input.getTargetObject().getObjectId().getSuperApp(),
 				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperApp(),
 				input.getInvokedBy().getUserId().getEmail()).get();
+		
+		if(validateUserEmail(targetObject.getDetails().get("project name").toString(), input.getInvokedBy().getUserId().getEmail()) ==false)
+			throw new unauthorizedException("Cannot Update tasks of a project you're not a part of");
 
 		if (targetObject.getType().compareTo(type) != 0)
 			throw new unauthorizedException("Cannot update objects of another mini app ");
@@ -178,7 +187,8 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		return targetObject;
 	}
 
-	public boolean validateUserEmail(String projectName, String email) {
+
+	public boolean validateUserEmail( String projectName,String email) {
 		if (EmailValidation.isValidEmail(email) == false)
 			return false;
 		List<ObjectBoundary> ob = null;
@@ -192,6 +202,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 		return true;
 	}
+
 
 	public void addMembersToObject(ObjectBoundary newOb, MiniAppCommandBoundary input, int numOfCurrentMembers,
 			String projectName) {
