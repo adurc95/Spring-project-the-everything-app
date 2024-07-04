@@ -45,33 +45,25 @@ public class ChatApp implements MiniAppAbstraction {
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-		if(input.getCommandAttributes()==null)
+		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
-
 
 		if (input.getCommandAttributes().get("project name") == null)
 			throw new InputException("No project name provided in the command attributes");
-		
 
 		ObjectBoundary newOb = new ObjectBoundary();
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		UserBoundary user = managementService.validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(), input.getInvokedBy().getUserId().getSuperApp());
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(),
+				projectName, input.getInvokedBy().getUserId().getEmail());
 
-
-		List<ObjectBoundary> project = managementService.getAllMiniAppObjects(input, 10, 0);
-		if (project.isEmpty())
-			throw new InputException("No project found with the name provided -----> " + projectName);
-		if (project.getFirst().getDetails().containsValue(user.getUserId().getEmail()) == false)
-			throw new InputException("User provided isn't a member of the project.\nProject Name: " + projectName
-					+ "\nUser Email: " + user.getUserId().getEmail());
 		newOb.setDetails(new HashMap<>());
 		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
 		newOb.getDetails().put("sent by", user.getUserName());
-		if(input.getCommandAttributes().get("message")!= null)
+		if (input.getCommandAttributes().get("message") != null)
 			newOb.getDetails().put("message", input.getCommandAttributes().get("message"));
 		else
-			newOb.getDetails().put("message","");
+			newOb.getDetails().put("message", "");
 		newOb.setAlias("chat");
 		newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
 		newOb.setLocation(new Location(0, 0));
@@ -84,9 +76,9 @@ public class ChatApp implements MiniAppAbstraction {
 	@Override
 	@Transactional(readOnly = true)
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
-		if(input.getCommandAttributes()==null)
+		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
-		
+
 		if (input.getCommandAttributes().get("project name") == null)
 			throw new InputException("No project name provided");
 		String projectName = input.getCommandAttributes().get("project name").toString();
@@ -97,24 +89,14 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new NotFoundException(
 					"didnt find a  user with following email: " + input.getInvokedBy().getUserId().getEmail());
 
-		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER)!=0)
-        	throw new unauthorizedException("Only mini app users can execute mini app commands");
-	
-		List<ObjectBoundary> project = managementService.getAllMiniAppObjects(input, size, page);
-		if (project == null || project.isEmpty())
-			throw new InputException("No project found with the name provided -----> " + projectName);
+		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
+			throw new unauthorizedException("Only mini app users can execute mini app commands");
 
-		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
-			return this.superAppDao
-					.findAllByType(type, PageRequest.of(page, size, Direction.DESC, "createdAt")).stream()
-					.filter(entity -> entity.getActive() == true)
-					.filter(entity -> entity.getDetails().get("id") != null)
-					.filter(entity -> entity.getDetails().get("id").toString().compareTo(projectName) == 0)
-					.map(entity -> this.objectconverter.toBoundary(entity)).toList();
+		return this.superAppDao
+				.findAllByTypeAndProjectNameAndActive(type, projectName, true,
+						PageRequest.of(page, size, Direction.DESC, "createdAt"))
+				.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList().reversed();
 
-		return this.superAppDao.findAllByType(type, PageRequest.of(page, size, Direction.DESC, "createdAt"))
-				.stream().filter(entity -> entity.getDetails().get("project name").toString().compareTo(projectName) == 0)
-				.map(entity -> this.objectconverter.toBoundary(entity)).toList().reversed();
 	}
 
 }

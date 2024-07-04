@@ -1,8 +1,11 @@
 package superapp.superappobjects;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
+import org.checkerframework.common.aliasing.qual.Unique;
 
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -25,6 +28,12 @@ public class ObjectEntity {
 	private boolean active;
 	private String createdBy;
 	private String type;
+
+	private String projectName;
+	@Lob
+	@Convert(converter = ConverterListToString.class)
+	private List<String> memberList;
+
 	public ObjectEntity() {
 	}
 
@@ -43,6 +52,16 @@ public class ObjectEntity {
 
 	public void setDetails(Map<String, Object> details) {
 		this.details = details;
+	}
+	
+
+	public List<String> getMemberList() {
+		return memberList;
+	}
+
+	public void setMemberList(List<String> memberList) {
+
+		this.memberList =  memberList;
 	}
 
 	public String getAlias() {
@@ -100,6 +119,15 @@ public class ObjectEntity {
 
 	public void setType(String type) {
 		this.type = type;
+	}
+
+
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
 	}
 
 	@Override

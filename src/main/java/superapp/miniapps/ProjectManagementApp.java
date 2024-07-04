@@ -1,11 +1,13 @@
 package superapp.miniapps;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
+import org.h2.util.json.JSONArray;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
@@ -19,6 +21,7 @@ import superapp.superappobjects.Location;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectConverter;
 import superapp.superappobjects.ObjectDao;
+import superapp.superappobjects.ObjectEntity;
 import superapp.superappobjects.ObjectService;
 import superapp.users.EmailValidation;
 import superapp.users.UserBoundary;
@@ -54,14 +57,15 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 		ObjectBoundary newOb = new ObjectBoundary();
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		if (doesProjectExist(projectName))
-			throw new InputException("There's already a project with the name provided -----> " + projectName);
+		 if (doesProjectExist(projectName))
+			 throw new InputException("There's already a project with the name provided -----> " +projectName);
+		 
 		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
 				input.getInvokedBy().getUserId().getSuperApp());
 
 		newOb.setDetails(new HashMap<>());
 		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
-		newOb.getDetails().put("num of members", 1);
+
 		newOb.getDetails().put("team leader", user.getUserId().getEmail());
 		newOb.setAlias("project");
 		newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
@@ -70,9 +74,17 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 		newOb.setCreatedAt(new Date());
 		newOb.setActive(true);
 
-		int numOfMembers = (int) newOb.getDetails().get("num of members");
+		if (input.getCommandAttributes().get("member list") != null) {
+			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
+			addMembersToObject(newOb, memberList, projectName);
+			memberList.add(newOb.getDetails().get("team leader"));
+		}else
+		{
+			List<Object> newMemList = new ArrayList<>();
+			newMemList.add(	newOb.getDetails().get("team leader"));
+			newOb.getDetails().put("member list", newMemList.toArray());
+		}
 
-		addMembersToObject(newOb, input, numOfMembers, projectName);
 		return this.objectService.createAnObject(newOb);
 	}
 
@@ -90,13 +102,12 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 	}
 
 	public boolean doesProjectExist(String projectName) {
-		List<ObjectBoundary> ob = null;
-		ob = superAppDao.findAllByType(type, PageRequest.of(0, 10, Direction.DESC, "createdAt")).stream()
-				.filter(entity -> entity.getDetails().get("project name").toString().compareTo(projectName) == 0)
-				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
-		if (ob.isEmpty())
+		Optional<ObjectEntity> project = superAppDao.findByTypeAndProjectNameAndActive(type, projectName, true);
+
+		if (project.isEmpty())
 			return false;
 		return true;
+
 	}
 
 	public UserBoundary validateMiniAppUser(String email, String superAppName) {
@@ -113,36 +124,31 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 	public UserBoundary getProjectMemberByEmail(String superAppName, String projectName, String email) {
 		UserBoundary user = validateMiniAppUser(email, superAppName);
 
-		List<ObjectBoundary> ob = null;
-		ob = superAppDao.findAllByType(type, PageRequest.of(0, 10, Direction.DESC, "createdAt")).stream()
-				.filter(entity -> entity.getDetails().get("project name").toString().compareTo(projectName) == 0)
-				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
-		List<ObjectBoundary> newOb = ob.stream().filter(entity -> entity.getDetails().containsValue(email)).toList();
-		if (ob.isEmpty())
-			throw new NotFoundException("No project found with the name provided");
+		Optional<ObjectEntity> newOb = superAppDao.findByTypeAndProjectNameAndActive(type, projectName, true);
 		if (newOb.isEmpty())
+			throw new NotFoundException("No project found with the name provided");
+		else if (newOb.get().getMemberList().contains(email) == false)
 			throw new InputException("User provided isn't a member of the project.\nProject Name: " + projectName
 					+ "\nUser Email: " + email);
-
 		return user;
 	}
 
-	public void addMembersToObject(ObjectBoundary newOb, MiniAppCommandBoundary input, int numOfMembers,
-			String projectName) {
-		while (input.getCommandAttributes().get("member " + (numOfMembers + 1)) != null) {
-			if (newOb.getDetails().containsValue(input.getCommandAttributes().get("member " + (numOfMembers + 1))))
-				throw new InputException("Member " + (numOfMembers + 1)
-						+ " already exist, please provide an email of another mini app user");
-			else {
-				if (validateMiniAppUser(input.getCommandAttributes().get("member " + (numOfMembers + 1)).toString(),
-						input.getInvokedBy().getUserId().getSuperApp()) != null) {
-					newOb.getDetails().put("num of members", (++numOfMembers));
-					newOb.getDetails().put("member " + (numOfMembers),
-							input.getCommandAttributes().get("member " + numOfMembers));
-				}
+	public void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName)
+			throws InputException {
+		List<Object> currentMemberList = new ArrayList<>();
 
-			}
+		for (Object member : newMemberList) {
+			if (currentMemberList.contains(member))
+				throw new InputException("Member's email: " + (member.toString())
+						+ " already exist, please provide an email of another mini app user");
+			else if (validateMiniAppUser(member.toString(), newOb.getCreatedBy().getUserid().getSuperApp()) != null)
+				currentMemberList.add(member);
+
 		}
+		if (currentMemberList.contains(newOb.getDetails().get("team leader")) == false)
+			currentMemberList.add(newOb.getDetails().get("team leader"));
+		newOb.getDetails().put("member list", currentMemberList.toArray());
+
 	}
 
 	@Override
