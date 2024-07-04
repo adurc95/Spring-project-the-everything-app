@@ -45,31 +45,29 @@ public class ChatApp implements MiniAppAbstraction {
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
+		if(input.getCommandAttributes()==null)
+			throw new InputException("No Command attributes provided");
+
 
 		if (input.getCommandAttributes().get("project name") == null)
-			throw new InputException("No project name provided");
+			throw new InputException("No project name provided in the command attributes");
+		
 
 		ObjectBoundary newOb = new ObjectBoundary();
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		Optional<UserBoundary> user = this.userService.getSpecificUser(input.getInvokedBy().getUserId().getSuperApp(),
-				input.getInvokedBy().getUserId().getEmail());
+		UserBoundary user = managementService.validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(), input.getInvokedBy().getUserId().getSuperApp());
 
-		if (user == null)
-			throw new NotFoundException("didnt find the user: " + input.getInvokedBy().getUserId().getEmail());
-		
-		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER)!=0)
-        	throw new unauthorizedException("Only mini app users can execute mini app commands");
 
 		List<ObjectBoundary> project = managementService.getAllMiniAppObjects(input, 10, 0);
 		if (project.isEmpty())
 			throw new InputException("No project found with the name provided -----> " + projectName);
-		if (project.getFirst().getDetails().containsValue(user.get().getUserId().getEmail()) == false)
+		if (project.getFirst().getDetails().containsValue(user.getUserId().getEmail()) == false)
 			throw new InputException("User provided isn't a member of the project.\nProject Name: " + projectName
-					+ "\nUser Email: " + user.get().getUserId().getEmail());
+					+ "\nUser Email: " + user.getUserId().getEmail());
 		newOb.setDetails(new HashMap<>());
 		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
-		newOb.getDetails().put("sent by", user.get().getUserName());
+		newOb.getDetails().put("sent by", user.getUserName());
 		if(input.getCommandAttributes().get("message")!= null)
 			newOb.getDetails().put("message", input.getCommandAttributes().get("message"));
 		else
@@ -86,6 +84,9 @@ public class ChatApp implements MiniAppAbstraction {
 	@Override
 	@Transactional(readOnly = true)
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
+		if(input.getCommandAttributes()==null)
+			throw new InputException("No Command attributes provided");
+		
 		if (input.getCommandAttributes().get("project name") == null)
 			throw new InputException("No project name provided");
 		String projectName = input.getCommandAttributes().get("project name").toString();

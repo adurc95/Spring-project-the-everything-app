@@ -1,11 +1,9 @@
 package superapp.miniapps;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
@@ -13,7 +11,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import exception.InputException;
-import exception.NotFoundException;
 import exception.unauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
@@ -22,26 +19,22 @@ import superapp.superappobjects.Location;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectConverter;
 import superapp.superappobjects.ObjectDao;
-import superapp.users.EmailValidation;
 import superapp.users.UserBoundary;
 import superapp.users.UserRoleEnum;
-import superapp.users.UserService;
 
 @Component("Kanban App")
 public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 	private List<String> category = Arrays.asList("backlog", "to do", "in progress", "done", "archive");
 
-	private UserService userService;
 	private ExpandedObjectService objectService;
 	private ObjectDao superAppDao;
 	private ObjectConverter objectconverter;
 	private ProjectManagementApp managementService;
 	static String type = "kanban";
 
-	public KanbanApp(UserService userService, ExpandedObjectService objectService, ObjectDao superAppDao,
-			ObjectConverter objectconverter, ProjectManagementApp managementService) {
-		this.userService = userService;
+	public KanbanApp(ExpandedObjectService objectService, ObjectDao superAppDao, ObjectConverter objectconverter,
+			ProjectManagementApp managementService) {
 		this.objectService = objectService;
 		this.superAppDao = superAppDao;
 		this.objectconverter = objectconverter;
@@ -51,27 +44,21 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-		UserBoundary user = managementService.validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperApp());
-
+		if (input.getCommandAttributes() == null)
+			throw new InputException("No Command attributes provided");
 		if (input.getCommandAttributes().get("project name") == null)
-			throw new InputException("No project name provided");
+			throw new InputException("No project name provided in command attributes");
+		String projectName = input.getCommandAttributes().get("project name").toString();
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(),
+				projectName, input.getInvokedBy().getUserId().getEmail());
 
 		if (input.getCommandAttributes().get("status") == null)
-			throw new InputException("Status not provided");
+			throw new InputException("status not provided in command attributes");
 
 		if (category.contains(input.getCommandAttributes().get("status").toString()) == false)
 			throw new InputException(
 					"status is case sensitive, these are the options: backlog,to do,in progress,done,archive\n");
 		ObjectBoundary newOb = new ObjectBoundary();
-		String projectName = input.getCommandAttributes().get("project name").toString();
-
-		List<ObjectBoundary> project = managementService.getAllMiniAppObjects(input, 10, 0);
-		if (project.isEmpty())
-			throw new InputException("No project found with the name provided -----> " + projectName);
-		if (project.getFirst().getDetails().containsValue(user.getUserId().getEmail()) == false)
-			throw new InputException("User provided isn't a member of the project.\nProject Name: " + projectName
-					+ "\nUser Email: " + user.getUserId().getEmail());
 
 		newOb.setDetails(new HashMap<>());
 		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
@@ -106,41 +93,29 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 	@Override
 	@Transactional(readOnly = true)
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
-		UserBoundary user = managementService.validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperApp());
+		if (input.getCommandAttributes() == null)
+			throw new InputException("No Command attributes provided");
 
 		if (input.getCommandAttributes().get("project name") == null)
-			throw new InputException("No project name provided");
+			throw new InputException("No project name provided in command attributes");
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		List<ObjectBoundary> project = managementService.getAllMiniAppObjects(input, size, page);
-		if (project == null || project.isEmpty())
-			throw new InputException("No project found with the name provided -----> " + projectName);
-		
-		if(validateUserEmail(projectName, input.getInvokedBy().getUserId().getEmail()) ==false)
-			throw new unauthorizedException("Cannot Update tasks of a project you're not a part of");
-
-
-		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
-			return this.superAppDao
-					.findAllByType(type, PageRequest.of(page, Integer.MAX_VALUE, Direction.DESC, "createdAt")).stream()
-					.filter(entity -> entity.getActive() == true)
-					.filter(entity -> entity.getDetails().get("project name") != null)
-					.filter(entity -> entity.getDetails().get("project name").toString().compareTo(projectName) == 0)
-					.map(entity -> this.objectconverter.toBoundary(entity)).toList();
+		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(), projectName,
+				input.getInvokedBy().getUserId().getEmail());
 
 		return this.superAppDao
 				.findAllByType(type, PageRequest.of(page, Integer.MAX_VALUE, Direction.DESC, "createdAt")).stream()
+				.filter(entity -> entity.getActive() == true)
 				.filter(entity -> entity.getDetails().get("project name").toString().compareTo(projectName) == 0)
-				.map(entity -> this.objectconverter.toBoundary(entity)).toList().reversed();
+				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
+
 	}
 
 	@Transactional(readOnly = false)
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
-		managementService.validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperApp());
 		
-		
+		if (input.getCommandAttributes() == null)
+			throw new InputException("No Command attributes provided");
 
 		if (input.getCommandAttributes().containsKey("project name"))
 			throw new InputException("project name cannot be changed");
@@ -155,9 +130,10 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		ObjectBoundary targetObject = objectService.retrieveObject(input.getTargetObject().getObjectId().getSuperApp(),
 				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperApp(),
 				input.getInvokedBy().getUserId().getEmail()).get();
-		
-		if(validateUserEmail(targetObject.getDetails().get("project name").toString(), input.getInvokedBy().getUserId().getEmail()) ==false)
-			throw new unauthorizedException("Cannot Update tasks of a project you're not a part of");
+
+		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(),targetObject.getDetails().get("project name").toString(),
+				input.getInvokedBy().getUserId().getEmail());
+			
 
 		if (targetObject.getType().compareTo(type) != 0)
 			throw new unauthorizedException("Cannot update objects of another mini app ");
@@ -187,23 +163,6 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		return targetObject;
 	}
 
-
-	public boolean validateUserEmail( String projectName,String email) {
-		if (EmailValidation.isValidEmail(email) == false)
-			return false;
-		List<ObjectBoundary> ob = null;
-
-		ob = superAppDao.findAllByType("project", PageRequest.of(0, 1, Direction.DESC, "createdAt")).stream()
-				.filter(entity -> entity.getDetails().get("project name").toString().compareTo(projectName) == 0)
-				.filter(entity -> entity.getDetails().containsValue(email))
-				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
-		if (ob.isEmpty())
-			return false;
-
-		return true;
-	}
-
-
 	public void addMembersToObject(ObjectBoundary newOb, MiniAppCommandBoundary input, int numOfCurrentMembers,
 			String projectName) {
 
@@ -212,8 +171,8 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 					.containsValue(input.getCommandAttributes().get("member " + (numOfCurrentMembers + 1))))
 				throw new InputException("Member already exist, please provide an email of another project member");
 			else {
-				if (validateUserEmail(projectName,
-						input.getCommandAttributes().get("member " + (numOfCurrentMembers + 1)).toString())) {
+				if (managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(), projectName,
+						input.getCommandAttributes().get("member " + (numOfCurrentMembers + 1)).toString())!=null) {
 					newOb.getDetails().put("num of members", (++numOfCurrentMembers));
 					newOb.getDetails().put("member " + (numOfCurrentMembers),
 							input.getCommandAttributes().get("member " + numOfCurrentMembers));

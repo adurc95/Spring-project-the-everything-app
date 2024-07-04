@@ -172,12 +172,20 @@ public class RDBCommandService implements MiniAppCommandsService {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
 		input.setCommand("update_Mini_App_Object");
+		if(input.getCommandId()==null)
+			input.setCommandId(new CommandIdBoundary());
+		if(input.getInvokedBy() == null || input.getInvokedBy().getUserId()==null)
+			throw new InputException("Missing Inoked by field");
 		input.getCommandId().setMiniApp(input.getMiniAppName());
 		invokeCommand(input, input.getMiniAppName());
 		return miniapp.updateMiniAppObject(input);
 	}
 
 	public void setGeneralCommandFields(MiniAppCommandBoundary input) {
+		if(input.getCommandId()==null)
+			input.setCommandId(new CommandIdBoundary());
+		if( input.getInvokedBy() ==null || input.getInvokedBy().getUserId()== null)
+			throw new InputException("All commands must be invoked by a valid mini app user");
 		String superAppName = input.getInvokedBy().getUserId().getSuperApp();
 		String objectId = "All " + input.getMiniAppName() + " objects";
 		input.getCommandId().setMiniApp(input.getMiniAppName());

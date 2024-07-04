@@ -1,12 +1,9 @@
 package superapp.command;
 
-import java.util.List;
+
 
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,16 +28,16 @@ public class MiniAppController {
 
 	@PostMapping(path = { "/getallminiappobjects" }, consumes = { MediaType.APPLICATION_JSON_VALUE }, produces = {
 			MediaType.APPLICATION_JSON_VALUE })
-	public List<ObjectBoundary> getAllMiniAppObjects(@RequestBody MiniAppCommandBoundary input,
+	public ObjectBoundary[] getAllMiniAppObjects(@RequestBody MiniAppCommandBoundary input,
 			@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 			@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
 		System.err.print("command: " + input);
-		return this.service.getAllMiniAppObjects(input, size, page);
+		return this.service.getAllMiniAppObjects(input, size, page).toArray(new ObjectBoundary[0]);
 	}
 
 	@PostMapping(path = { "/updateminiappobject" }, consumes = { MediaType.APPLICATION_JSON_VALUE }, produces = {
 			MediaType.APPLICATION_JSON_VALUE })
-	public ObjectBoundary getAllMiniAppObjects(@RequestBody MiniAppCommandBoundary input) {
+	public ObjectBoundary updateMiniAppObject(@RequestBody MiniAppCommandBoundary input) {
 		System.err.print("command: " + input);
 		return this.service.updateMiniAppObject(input);
 	}
