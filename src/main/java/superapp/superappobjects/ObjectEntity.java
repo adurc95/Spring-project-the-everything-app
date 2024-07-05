@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.checkerframework.common.aliasing.qual.Unique;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -28,11 +29,9 @@ public class ObjectEntity {
 	private boolean active;
 	private String createdBy;
 	private String type;
-
 	private String projectName;
-	@Lob
-	@Convert(converter = ConverterListToString.class)
-	private List<String> memberList;
+	
+	private String memberList;
 
 	public ObjectEntity() {
 	}
@@ -55,11 +54,11 @@ public class ObjectEntity {
 	}
 	
 
-	public List<String> getMemberList() {
+	public String getMemberList() {
 		return memberList;
 	}
 
-	public void setMemberList(List<String> memberList) {
+	public void setMemberList(String memberList) {
 
 		this.memberList =  memberList;
 	}

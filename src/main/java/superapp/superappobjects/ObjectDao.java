@@ -15,11 +15,7 @@ public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 
 	public List<ObjectEntity> findAllByAliasLike(@Param("aliasPatten") String aliasPatten, Pageable pageable);
 
-	public Optional<ObjectEntity>  findByTypeAndProjectNameAndActive(@Param("type") String type,
-			@Param("projectName") String projectName, @Param("active") boolean active);
 
-	public List<ObjectEntity>  findAllByTypeAndProjectNameAndActive(@Param("type") String type,
-			@Param("projectName") String projectName, @Param("active") boolean active, Pageable pageable);
 
 	@Query(value = "SELECT o FROM ObjectEntity o WHERE "
 			+ "(:units * acos(cos(radians(:latitude)) * cos(radians(o.latitude))"
@@ -37,5 +33,16 @@ public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 
 	// finds between a circle with neutral unit
 	public Optional<ObjectEntity> findByCreatedBy(@Param("createdBy") String createdBy);
+	
+	public Optional<ObjectEntity> findByTypeAndProjectNameAndActive(@Param("type") String type,
+			@Param("projectName") String projectName, @Param("active") boolean active);
+
+	public List<ObjectEntity> findAllByTypeAndProjectNameAndActive(@Param("type") String type,
+			@Param("projectName") String projectName, @Param("active") boolean active, Pageable pageable);
+
+	
+	@Query(value = "SELECT * FROM object_table WHERE type = :type AND member_list LIKE :memberList", nativeQuery = true)
+	public List<ObjectEntity> findByTypeAndByMemberListContaining(@Param("type") String type,
+			@Param("memberList") String member);
 
 }

@@ -141,7 +141,7 @@ public class RDBCommandService implements MiniAppCommandsService {
 	}
 
 	@Override
-	@Transactional(readOnly = true)
+	@Transactional(readOnly = false)
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
 
 		MiniAppAbstraction miniapp = null;

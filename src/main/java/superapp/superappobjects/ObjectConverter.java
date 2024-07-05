@@ -32,12 +32,16 @@ public class ObjectConverter {
 
 		if (entity.getProjectName() != null)
 			boundary.getDetails().put("project name", entity.getProjectName());
-		if(entity.getMemberList()!= null)
-			boundary.getDetails().put("member list", entity.getMemberList().toArray());
+		if (entity.getMemberList() != null) {
+			String[] memberList = memberListStringToArray(entity.getMemberList());
+			boundary.getDetails().put("member list", memberList);
+		}
+
 		return boundary;
 	}
 
 	public ObjectEntity toEntity(ObjectBoundary boundary) {
+		
 		ObjectEntity entity = new ObjectEntity();
 		entity.setId(this.userConverter.convertToEntityId(boundary.getObjectId().getSuperApp(),
 				boundary.getObjectId().getId()));
@@ -64,15 +68,31 @@ public class ObjectConverter {
 		entity.setType(boundary.getType());
 		if (boundary.getDetails().get("project name") != null)
 			entity.setProjectName(boundary.getDetails().get("project name").toString());
-		if(boundary.getDetails().get("member list") != null)
-		{
-			Object[] memberList = (Object[])boundary.getDetails().get("member list");
-			List<String> finalList = new ArrayList<>();
-			for(int i=0; i<memberList.length;i++)
-				finalList.add(memberList[i].toString());
-			entity.setMemberList(finalList);
+		if (boundary.getDetails().get("member list") != null) {
+			String memberList = memberListArrayToString((Object[]) boundary.getDetails().get("member list"));
+			entity.setMemberList(memberList);
 		}
-			
+
 		return entity;
+	}
+
+	public String[] memberListStringToArray(String memberList) {
+		String[] arr = memberList.split(",");
+		for(int i = 0; i < arr.length; i++)
+			System.err.println(arr[i]);
+		return arr;
+	}
+
+	public String memberListArrayToString(Object[] memberList) {
+		String memberListString = "";
+		for (int i = 0; i < memberList.length-1; i++) {
+			memberListString +=memberList[i].toString();
+			memberListString +=",";
+			
+		}
+		memberListString +=memberList[memberList.length-1].toString();
+		System.err.println(memberListString);
+		return memberListString;
+
 	}
 }

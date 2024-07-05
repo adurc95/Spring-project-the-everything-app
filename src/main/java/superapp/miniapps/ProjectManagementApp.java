@@ -17,6 +17,7 @@ import exception.NotFoundException;
 import exception.unauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
+import superapp.superappobjects.ExpandedObjectService;
 import superapp.superappobjects.Location;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectConverter;
@@ -31,12 +32,12 @@ import superapp.users.UserService;
 @Component("Admin App")
 public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport {
 	private UserService userService;
-	private ObjectService objectService;
+	private ExpandedObjectService objectService;
 	private ObjectDao superAppDao;
 	private ObjectConverter objectconverter;
 	static String type = "project";
 
-	public ProjectManagementApp(UserService userService, ObjectService objectService, ObjectDao superAppDao,
+	public ProjectManagementApp(UserService userService, ExpandedObjectService objectService, ObjectDao superAppDao,
 			ObjectConverter objectconverter) {
 		super();
 		this.userService = userService;
@@ -57,9 +58,9 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 		ObjectBoundary newOb = new ObjectBoundary();
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		 if (doesProjectExist(projectName))
-			 throw new InputException("There's already a project with the name provided -----> " +projectName);
-		 
+		if (doesProjectExist(projectName))
+			throw new InputException("There's already a project with the name provided -----> " + projectName);
+
 		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
 				input.getInvokedBy().getUserId().getSuperApp());
 
@@ -78,10 +79,9 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
 			addMembersToObject(newOb, memberList, projectName);
 			memberList.add(newOb.getDetails().get("team leader"));
-		}else
-		{
+		} else {
 			List<Object> newMemList = new ArrayList<>();
-			newMemList.add(	newOb.getDetails().get("team leader"));
+			newMemList.add(newOb.getDetails().get("team leader"));
 			newOb.getDetails().put("member list", newMemList.toArray());
 		}
 
@@ -93,10 +93,21 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 		List<ObjectBoundary> ob = null;
 		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
 				input.getInvokedBy().getUserId().getSuperApp());
-
-		ob = superAppDao.findAllByType(type, PageRequest.of(page, size, Direction.DESC, "createdAt")).stream()
-				.filter(entity -> entity.getDetails().containsValue(user.getUserId().getEmail()))
+		
+		
+		/*
+		 * ob = objectService.searchByType(type, size,
+		 * user.getUserId().getSuperApp(),user.getUserId().getEmail(),page);
+		 */
+		String member = "%"+input.getInvokedBy().getUserId().getEmail().trim()+"%";
+		ob = superAppDao.findByTypeAndByMemberListContaining(type,member).stream()
 				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
+		/*
+		 * ob = superAppDao.findAllByType(type, PageRequest.of(page, size,
+		 * Direction.DESC, "createdAt")).stream() .filter(entity ->
+		 * entity.getDetails().containsValue(user.getUserId().getEmail())) .map(entity
+		 * -> this.objectconverter.toBoundary(entity)).toList();
+		 */
 		return ob;
 
 	}
