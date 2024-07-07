@@ -14,7 +14,7 @@ public class CommandConverter {
 		entity.setCommand(boundary.getCommand());
 		entity.setTargetObject(boundary.getTargetObject().getObjectId().getSuperApp()+"@@"+boundary.getTargetObject().getObjectId().getId());
 		entity.setInvocationTimeStamp(boundary.getInvocationTimeStamp());
-		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperApp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());	
+		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperapp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());	
 		entity.setCommandAttributes(boundary.getCommandAttributes());
 		entity.setMiniAppName(boundary.getMiniAppName());
 		return entity;

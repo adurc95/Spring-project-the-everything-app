@@ -57,7 +57,7 @@ public class RDBCommandService implements MiniAppCommandsService {
 				|| commandBoundary.getTargetObject().getObjectId().getId() == null)
 			throw new InputException("Command must contain a TargetObject");
 
-		if (commandBoundary.getInvokedBy() == null || commandBoundary.getInvokedBy().getUserId().getSuperApp() == null
+		if (commandBoundary.getInvokedBy() == null || commandBoundary.getInvokedBy().getUserId().getSuperapp() == null
 				|| commandBoundary.getInvokedBy().getUserId().getEmail() == null)
 			throw new InputException("Command must contain an InvokedBy");
 
@@ -186,7 +186,7 @@ public class RDBCommandService implements MiniAppCommandsService {
 			input.setCommandId(new CommandIdBoundary());
 		if( input.getInvokedBy() ==null || input.getInvokedBy().getUserId()== null)
 			throw new InputException("All commands must be invoked by a valid mini app user");
-		String superAppName = input.getInvokedBy().getUserId().getSuperApp();
+		String superAppName = input.getInvokedBy().getUserId().getSuperapp();
 		String objectId = "All " + input.getMiniAppName() + " objects";
 		input.getCommandId().setMiniApp(input.getMiniAppName());
 		if (input.getTargetObject() == null)

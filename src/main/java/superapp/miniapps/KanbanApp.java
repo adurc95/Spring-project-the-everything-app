@@ -50,7 +50,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		if (input.getCommandAttributes().get("project name") == null)
 			throw new InputException("No project name provided in command attributes");
 		String projectName = input.getCommandAttributes().get("project name").toString();
-		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(), projectName,
+		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(), projectName,
 				input.getInvokedBy().getUserId().getEmail());
 
 		if (input.getCommandAttributes().get("status") == null)
@@ -99,7 +99,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 			throw new InputException("No project name provided in command attributes");
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(), projectName,
+		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(), projectName,
 				input.getInvokedBy().getUserId().getEmail());
 
 		return superAppDao
@@ -126,10 +126,10 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		if (input.getTargetObject() == null || input.getTargetObject().getObjectId() == null)
 			throw new InputException("No object provided in Target Object");
 		ObjectBoundary targetObject = objectService.retrieveObject(input.getTargetObject().getObjectId().getSuperApp(),
-				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperApp(),
+				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail()).get();
 
-		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(),
+		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
 				targetObject.getDetails().get("project name").toString(), input.getInvokedBy().getUserId().getEmail());
 
 		if (targetObject.getType().compareTo(type) != 0)
@@ -150,7 +150,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 			addMembersToObject(targetObject, memberList, targetObject.getDetails().get("project name").toString());
 		}
 		objectService.updateAnObject(input.getTargetObject().getObjectId().getSuperApp(),
-				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperApp(),
+				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), targetObject);
 		return targetObject;
 	}
@@ -163,7 +163,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 			if (currentMemberList.contains(member))
 				throw new InputException("Member's email: " + (member.toString())
 						+ " already exist, please provide an email of another mini app user");
-			else if (managementService.getProjectMemberByEmail(newOb.getCreatedBy().getUserid().getSuperApp(),
+			else if (managementService.getProjectMemberByEmail(newOb.getCreatedBy().getUserid().getSuperapp(),
 					projectName, member.toString()) != null)
 				currentMemberList.add(member);
 			else

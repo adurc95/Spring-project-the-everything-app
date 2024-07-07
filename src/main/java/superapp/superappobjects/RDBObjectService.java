@@ -88,7 +88,7 @@ public class RDBObjectService implements ExpandedObjectService {
 			throw new InputException("object must have an a location");
 		if (demoBoundary.getCreatedBy() == null 
 				|| demoBoundary.getCreatedBy().getUserid().getEmail() == null
-				|| demoBoundary.getCreatedBy().getUserid().getSuperApp() == null
+				|| demoBoundary.getCreatedBy().getUserid().getSuperapp() == null
 				|| demoBoundary.getCreatedBy().getUserid() == null)
 			throw new InputException("object must have a user with a superApp name and email");
 

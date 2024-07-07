@@ -60,7 +60,7 @@ public class ObjectConverter {
 		else
 			entity.setType("dummy");
 		if (boundary.getCreatedBy() != null)
-			entity.setCreatedBy(this.userConverter.convertToEntityId(boundary.getCreatedBy().getUserid().getSuperApp(),
+			entity.setCreatedBy(this.userConverter.convertToEntityId(boundary.getCreatedBy().getUserid().getSuperapp(),
 					boundary.getCreatedBy().getUserid().getEmail()));
 		entity.setLatitude(boundary.getLocation().getLatitude());
 		entity.setLongitude(boundary.getLocation().getLongitude());

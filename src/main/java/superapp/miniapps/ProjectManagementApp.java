@@ -62,7 +62,7 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 			throw new InputException("There's already a project with the name provided -----> " + projectName);
 
 		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperApp());
+				input.getInvokedBy().getUserId().getSuperapp());
 
 		newOb.setDetails(new HashMap<>());
 		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
@@ -92,7 +92,7 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
 		List<ObjectBoundary> ob = null;
 		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperApp());
+				input.getInvokedBy().getUserId().getSuperapp());
 		
 		
 		/*
@@ -152,7 +152,7 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 			if (currentMemberList.contains(member))
 				throw new InputException("Member's email: " + (member.toString())
 						+ " already exist, please provide an email of another mini app user");
-			else if (validateMiniAppUser(member.toString(), newOb.getCreatedBy().getUserid().getSuperApp()) != null)
+			else if (validateMiniAppUser(member.toString(), newOb.getCreatedBy().getUserid().getSuperapp()) != null)
 				currentMemberList.add(member);
 
 		}

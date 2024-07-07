@@ -36,11 +36,11 @@ public class UserEntity {
 		this.role = userRoleEnum;
 	}
 
-	public String getUserName() {
+	public String getUsername() {
 		return username;
 	}
 
-	public void setUserName(String userName) {
+	public void setUsername(String userName) {
 		this.username = userName;
 	}
 
@@ -54,7 +54,8 @@ public class UserEntity {
 
 	@Override
 	public String toString() {
-		return "UserEntity [userId=" + userId + ", role=" + role + ", userName=" + username + ", avatar=" + avatar
+		return "UserEntity [userId=" + userId + ", role=" + role + ", username=" + username + ", avatar=" + avatar
 				+ "]";
 	}
+
 }

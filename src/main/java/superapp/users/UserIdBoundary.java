@@ -12,11 +12,11 @@ public class UserIdBoundary {
 		this.email = email;
 	}
 
-	public String getSuperApp() {
+	public String getSuperapp() {
 		return superapp;
 	}
 	
-	public void setSuperApp(String superApp) {
+	public void setSuperapp(String superApp) {
 		this.superapp = superApp;
 	}
 	

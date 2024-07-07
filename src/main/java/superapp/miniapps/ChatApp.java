@@ -54,12 +54,12 @@ public class ChatApp implements MiniAppAbstraction {
 		ObjectBoundary newOb = new ObjectBoundary();
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(),
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
 				projectName, input.getInvokedBy().getUserId().getEmail());
 
 		newOb.setDetails(new HashMap<>());
 		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
-		newOb.getDetails().put("sent by", user.getUserName());
+		newOb.getDetails().put("sent by", user.getUsername());
 		if (input.getCommandAttributes().get("message") != null)
 			newOb.getDetails().put("message", input.getCommandAttributes().get("message"));
 		else
@@ -83,7 +83,7 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new InputException("No project name provided");
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		Optional<UserBoundary> user = this.userService.getSpecificUser(input.getInvokedBy().getUserId().getSuperApp(),
+		Optional<UserBoundary> user = this.userService.getSpecificUser(input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail());
 		if (user == null)
 			throw new NotFoundException(
