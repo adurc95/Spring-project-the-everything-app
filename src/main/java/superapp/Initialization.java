@@ -49,8 +49,8 @@ public class Initialization implements CommandLineRunner {
 			boundary.setLocation(new Location(i * 2.0, i * 2.5));
 			boundary.setActive(i % 2 == 0);
 			NewUserBoundary newuser = new NewUserBoundary();
-			newuser.setUserEmail(i+"@" +"gmail.ai");
-			newuser.setUserName("tom#"+i);
+			newuser.setEmail(i+"@" +"gmail.ai");
+			newuser.setUsername("tom#"+i);
 			newuser.setRole(UserRoleEnum.SUPERAPP_USER);
 			newuser.setAvatar("t"+i);
 			UserBoundary user = this.userService.createUser(newuser);

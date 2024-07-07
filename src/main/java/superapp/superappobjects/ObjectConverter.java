@@ -26,7 +26,7 @@ public class ObjectConverter {
 		boundary.setObjectDetails(entity.getDetails());
 		boundary.setLocation(new Location(entity.getLatitude(), entity.getLongitude()));
 		boundary.setActive(entity.getActive());
-		boundary.setCreationTimestamp(entity.getCreatedAt());
+		boundary.setCreationTimestamp(entity.getCreationTimestamp());
 		String created[] = entity.getCreatedBy().split("@@");
 		boundary.setCreatedBy(new CreatedBy(new UserIdBoundary(created[0], created[1])));
 
@@ -43,14 +43,14 @@ public class ObjectConverter {
 	public ObjectEntity toEntity(ObjectBoundary boundary) {
 		
 		ObjectEntity entity = new ObjectEntity();
-		entity.setId(this.userConverter.convertToEntityId(boundary.getObjectId().getSuperApp(),
+		entity.setId(this.userConverter.convertToEntityId(boundary.getObjectId().getSuperapp(),
 				boundary.getObjectId().getId()));
 		if (boundary.getAlias() != null) {
 			entity.setAlias(boundary.getAlias());
 		} else {
-			entity.setAlias("defaultAlias:" + boundary.getObjectId().getSuperApp());
+			entity.setAlias("defaultAlias:" + boundary.getObjectId().getSuperapp());
 		}
-		entity.setCreatedAt(boundary.getCreationTimestamp());
+		entity.setCreationTimestamp(boundary.getCreationTimestamp());
 		if (boundary.getActive() != null)
 			entity.setActive(boundary.getActive());
 		else
@@ -60,8 +60,8 @@ public class ObjectConverter {
 		else
 			entity.setType("dummy");
 		if (boundary.getCreatedBy() != null)
-			entity.setCreatedBy(this.userConverter.convertToEntityId(boundary.getCreatedBy().getUserid().getSuperApp(),
-					boundary.getCreatedBy().getUserid().getEmail()));
+			entity.setCreatedBy(this.userConverter.convertToEntityId(boundary.getCreatedBy().getUserId().getSuperapp(),
+					boundary.getCreatedBy().getUserId().getEmail()));
 		entity.setLatitude(boundary.getLocation().getLatitude());
 		entity.setLongitude(boundary.getLocation().getLongitude());
 		entity.setDetails(boundary.getObjectDetails());

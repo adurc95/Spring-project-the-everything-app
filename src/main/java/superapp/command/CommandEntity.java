@@ -21,7 +21,7 @@ public class CommandEntity {
 
 	// String miniAppname
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date invocationTimeStamp;
+	private Date invocationTimestamp;
 
 	private String invokedBy;
 	private String miniAppName;
@@ -58,8 +58,11 @@ public class CommandEntity {
 		this.targetObject = targetObject;
 	}
 
-	public Date getInvocationTimeStamp() {
-		return invocationTimeStamp;
+	public Date getInvocationTimestamp() {
+		return invocationTimestamp;
+	}
+	public void setInvocationTimestamp(Date invocationTimeStamp) {
+		this.invocationTimestamp = invocationTimeStamp;
 	}
 
 	public Map<String, Object> getCommandAttributes() {
@@ -70,9 +73,7 @@ public class CommandEntity {
 		this.commandAttributes = map;
 	}
 
-	public void setInvocationTimeStamp(Date invocationTimeStamp) {
-		this.invocationTimeStamp = invocationTimeStamp;
-	}
+
 
 	public String getInvokedBy() {
 		return invokedBy;
@@ -93,7 +94,7 @@ public class CommandEntity {
 	@Override
 	public String toString() {
 		return "CommandEntity [commandId=" + commandId + ", command=" + command + ", targetObject=" + targetObject
-				+ ", invocationTimeStamp=" + invocationTimeStamp + ", invokedBy=" + invokedBy + ", miniAppName="
+				+ ", invocationTimeStamp=" + invocationTimestamp + ", invokedBy=" + invokedBy + ", miniAppName="
 				+ miniAppName + ", commandAttributes=" + commandAttributes + "]";
 	}
 

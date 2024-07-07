@@ -52,8 +52,8 @@ public class RDBCommandService implements MiniAppCommandsService {
 		if (commandBoundary.getCommandId() == null)
 			commandBoundary.setCommandId(new CommandIdBoundary());
 		commandBoundary.getCommandId().setId(UUID.randomUUID().toString());
-		commandBoundary.getCommandId().setMiniApp(miniapp);
-		commandBoundary.getCommandId().setSuperApp(this.superAppName);
+		commandBoundary.getCommandId().setMiniapp(miniapp);
+		commandBoundary.getCommandId().setSuperapp(this.superAppName);
 		commandBoundary.setInvocationTimestamp(new Date());
 		commandBoundary.setMiniAppName(miniapp);
 
@@ -61,16 +61,16 @@ public class RDBCommandService implements MiniAppCommandsService {
 			throw new InputException("command variable not provided");
 
 		if (commandBoundary.getTargetObject() == null || commandBoundary.getTargetObject().getObjectId() == null
-				|| commandBoundary.getTargetObject().getObjectId().getSuperApp() == null
+				|| commandBoundary.getTargetObject().getObjectId().getSuperapp() == null
 				|| commandBoundary.getTargetObject().getObjectId().getId() == null)
 			throw new InputException("Command must contain a TargetObject");
 
-		if (commandBoundary.getInvokedBy() == null || commandBoundary.getInvokedBy().getUserId().getSuperApp() == null
+		if (commandBoundary.getInvokedBy() == null || commandBoundary.getInvokedBy().getUserId().getSuperapp() == null
 				|| commandBoundary.getInvokedBy().getUserId().getEmail() == null)
 			throw new InputException("Command must contain an InvokedBy");
 
 		Optional<UserBoundary> user = this.userService.getSpecificUser(
-				commandBoundary.getInvokedBy().getUserId().getSuperApp(),
+				commandBoundary.getInvokedBy().getUserId().getSuperapp(),
 				commandBoundary.getInvokedBy().getUserId().getEmail());
 		if (user == null)
 			throw new NotFoundException(
@@ -194,7 +194,7 @@ public class RDBCommandService implements MiniAppCommandsService {
 			input.setCommandId(new CommandIdBoundary());
 		if (input.getInvokedBy() == null || input.getInvokedBy().getUserId() == null)
 			throw new InputException("Missing Inoked by field");
-		input.getCommandId().setMiniApp(input.getMiniAppName());
+		input.getCommandId().setMiniapp(input.getMiniAppName());
 		invokeCommand(input, input.getMiniAppName());
 		return miniapp.updateMiniAppObject(input);
 	}
@@ -204,15 +204,15 @@ public class RDBCommandService implements MiniAppCommandsService {
 			input.setCommandId(new CommandIdBoundary());
 		if (input.getInvokedBy() == null || input.getInvokedBy().getUserId() == null)
 			throw new InputException("All commands must be invoked by a valid mini app user");
-		String superAppName = input.getInvokedBy().getUserId().getSuperApp();
+		String superAppName = input.getInvokedBy().getUserId().getSuperapp();
 		String objectId = "All " + input.getMiniAppName() + " objects";
-		input.getCommandId().setMiniApp(input.getMiniAppName());
+		input.getCommandId().setMiniapp(input.getMiniAppName());
 		if (input.getTargetObject() == null)
 			input.setTargetObject(new TargetObjectBoundary(superAppName, objectId));
 		else if (input.getTargetObject().getObjectId() == null)
 			input.getTargetObject().setObjectId(new ObjectId(superAppName, objectId));
 		else {
-			input.getTargetObject().getObjectId().setSuperApp(superAppName);
+			input.getTargetObject().getObjectId().setSuperapp(superAppName);
 			input.getTargetObject().getObjectId().setId(objectId);
 		}
 

@@ -16,6 +16,7 @@ import exception.unauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.Location;
+import superapp.superappobjects.MiniAppSupportObjectService;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectConverter;
 import superapp.superappobjects.ObjectDao;
@@ -27,18 +28,14 @@ import superapp.users.UserService;
 @Component("Chat App")
 public class ChatApp implements MiniAppAbstraction {
 	private UserService userService;
-	private ObjectService objectService;
-	private ObjectDao superAppDao;
-	private ObjectConverter objectconverter;
+	private MiniAppSupportObjectService objectService;
 	private ProjectManagementApp managementService;
 	static String type = "chat";
 
-	public ChatApp(UserService userservice, ObjectService objectservice, ObjectDao superAppDao,
-			ObjectConverter objectconverter, ProjectManagementApp managementService) {
+	public ChatApp(UserService userservice, MiniAppSupportObjectService objectservice,
+			ProjectManagementApp managementService) {
 		this.userService = userservice;
 		this.objectService = objectservice;
-		this.superAppDao = superAppDao;
-		this.objectconverter = objectconverter;
 		this.managementService = managementService;
 	}
 
@@ -54,12 +51,13 @@ public class ChatApp implements MiniAppAbstraction {
 		ObjectBoundary newOb = new ObjectBoundary();
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(),
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
 				projectName, input.getInvokedBy().getUserId().getEmail());
 
 		newOb.setObjectDetails(new HashMap<>());
 		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
-		newOb.getObjectDetails().put("sent by", user.getUserName());
+		newOb.getObjectDetails().put("sent by", user.getUsername());
+
 		if (input.getCommandAttributes().get("message") != null)
 			newOb.getObjectDetails().put("message", input.getCommandAttributes().get("message"));
 		else
@@ -83,7 +81,7 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new InputException("No project name provided");
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		Optional<UserBoundary> user = this.userService.getSpecificUser(input.getInvokedBy().getUserId().getSuperApp(),
+		Optional<UserBoundary> user = this.userService.getSpecificUser(input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail());
 		if (user == null)
 			throw new NotFoundException(
@@ -92,10 +90,7 @@ public class ChatApp implements MiniAppAbstraction {
 		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
 			throw new unauthorizedException("Only mini app users can execute mini app commands");
 
-		return this.superAppDao
-				.findAllByTypeAndProjectNameAndActive(type, projectName, true,
-						PageRequest.of(page, size, Direction.DESC, "createdAt"))
-				.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList().reversed();
+		return this.objectService.findAllByTypeAndProjectNameAndActive(type, projectName, true, size, page);
 
 	}
 

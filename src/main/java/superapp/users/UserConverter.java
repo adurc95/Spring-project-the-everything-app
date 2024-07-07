@@ -19,15 +19,15 @@ public class UserConverter {
 		String[] id = convertFromEntityId(entity.getUserId());
 		boundary.setUserId(new UserIdBoundary(id[0], id[1]));
 		boundary.setRole(toBoundary(entity.getRole()));
-		boundary.setUserName(entity.getUserName());
+		boundary.setUsername(entity.getUsername());
 		boundary.setAvatar(entity.getAvatar());
 		return boundary;
 	}
 
 	public UserEntity toEntity(UserBoundary boundary) {
 		UserEntity entity = new UserEntity();
-		entity.setUserId(convertToEntityId(boundary.getUserId().getSuperApp(), boundary.getUserId().getEmail()));
-		entity.setUserName(boundary.getUserName());
+		entity.setUserId(convertToEntityId(boundary.getUserId().getSuperapp(), boundary.getUserId().getEmail()));
+		entity.setUsername(boundary.getUsername());
 		entity.setAvatar(boundary.getAvatar());
 		entity.setRole(toEntity(boundary.getRole()));
 		return entity;

@@ -1,8 +1,8 @@
 package superapp.command;
 
 public class CommandIdBoundary {
-	private String superApp;
-	private String miniApp;
+	private String superapp;
+	private String miniapp;
 	private String id;
 
 	public CommandIdBoundary() {
@@ -10,26 +10,26 @@ public class CommandIdBoundary {
 	}
 
 	public CommandIdBoundary(String superApp,String miniApp,String id) {
-		this.setSuperApp(superApp);
-		this.setMiniApp(miniApp);
+		this.setSuperapp(superApp);
+		this.setMiniapp(miniApp);
 		this.setId(id);
 
 	}
 
-	public String getSuperApp() {
-		return superApp;
+	public String getSuperapp() {
+		return superapp;
 	}
 
-	public void setSuperApp(String superApp) {
-		this.superApp = superApp;
+	public void setSuperapp(String superApp) {
+		this.superapp = superApp;
 	}
 
-	public String getMiniApp() {
-		return miniApp;
+	public String getMiniapp() {
+		return miniapp;
 	}
 
-	public void setMiniApp(String miniApp) {
-		this.miniApp = miniApp;
+	public void setMiniapp(String miniApp) {
+		this.miniapp = miniApp;
 	}
 
 	public String getId() {
@@ -42,7 +42,7 @@ public class CommandIdBoundary {
 
 	@Override
 	public String toString() {
-		return "CommandIdBoundary [superApp=" + superApp + ", miniApp=" + miniApp + ", id=" + id + "]";
+		return "CommandIdBoundary [superApp=" + superapp + ", miniApp=" + miniapp + ", id=" + id + "]";
 	}
 
 }

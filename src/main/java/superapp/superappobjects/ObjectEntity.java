@@ -23,7 +23,7 @@ public class ObjectEntity {
 	@Convert(converter = ConverterMapDetailsAndString.class)
 	private Map<String, Object> details;
 	private String alias;
-	private Date createdAt;
+	private Date creationTimestamp;
 	private double latitude;
 	private double longitude;
 	private boolean active;
@@ -96,12 +96,12 @@ public class ObjectEntity {
 		this.createdBy = createdBy;
 	}
 
-	public Date getCreatedAt() {
-		return createdAt;
+	public Date getCreationTimestamp() {
+		return creationTimestamp;
 	}
 
-	public void setCreatedAt(Date createdAt) {
-		this.createdAt = createdAt;
+	public void setCreationTimestamp(Date createdAt) {
+		this.creationTimestamp = createdAt;
 	}
 
 	public boolean getActive() {
@@ -131,7 +131,7 @@ public class ObjectEntity {
 
 	@Override
 	public String toString() {
-		return "ObjectEntity [id=" + id + ", details=" + details + ", alias=" + alias + ", createdAt=" + createdAt
+		return "ObjectEntity [id=" + id + ", details=" + details + ", alias=" + alias + ", createdAt=" + creationTimestamp
 				+ ", latitude=" + latitude + ", longitude=" + longitude + ", active=" + active + ", createdBy="
 				+ createdBy + ", type=" + type + "]";
 	}

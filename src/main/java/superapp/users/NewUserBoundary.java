@@ -10,11 +10,11 @@ public class NewUserBoundary {
 
 	}
 
-	public String getUserEmail() {
+	public String getEmail() {
 		return email;
 	}
 
-	public void setUserEmail(String email) {
+	public void setEmail(String email) {
 		this.email = email;
 	}
 
@@ -26,11 +26,11 @@ public class NewUserBoundary {
 		this.role = role;
 	}
 
-	public String getUserName() {
+	public String getUsername() {
 		return username;
 	}
 
-	public void setUserName(String userName) {
+	public void setUsername(String userName) {
 		this.username = userName;
 	}
 
@@ -44,7 +44,7 @@ public class NewUserBoundary {
 
 	@Override
 	public String toString() {
-		return "UserBoundary [userEmail=" + email + ", role=" + role + ", userName=" + username + ", avatar=" + avatar
+		return "NewUserBoundary [email=" + email + ", role=" + role + ", username=" + username + ", avatar=" + avatar
 				+ "]";
 	}
 }

@@ -19,6 +19,7 @@ import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.ExpandedObjectService;
 import superapp.superappobjects.Location;
+import superapp.superappobjects.MiniAppSupportObjectService;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectConverter;
 import superapp.superappobjects.ObjectDao;
@@ -32,18 +33,13 @@ import superapp.users.UserService;
 @Component("Admin App")
 public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport {
 	private UserService userService;
-	private ExpandedObjectService objectService;
-	private ObjectDao superAppDao;
-	private ObjectConverter objectconverter;
+	private MiniAppSupportObjectService objectService;
 	static String type = "project";
 
-	public ProjectManagementApp(UserService userService, ExpandedObjectService objectService, ObjectDao superAppDao,
-			ObjectConverter objectconverter) {
+	public ProjectManagementApp(UserService userService, MiniAppSupportObjectService objectService) {
 		super();
 		this.userService = userService;
 		this.objectService = objectService;
-		this.superAppDao = superAppDao;
-		this.objectconverter = objectconverter;
 	}
 
 	@Override
@@ -62,7 +58,7 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 			throw new InputException("There's already a project with the name provided -----> " + projectName);
 
 		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperApp());
+				input.getInvokedBy().getUserId().getSuperapp());
 
 		newOb.setObjectDetails(new HashMap<>());
 		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
@@ -92,28 +88,18 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
 		List<ObjectBoundary> ob = null;
 		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperApp());
-		
-		
-		/*
-		 * ob = objectService.searchByType(type, size,
-		 * user.getUserId().getSuperApp(),user.getUserId().getEmail(),page);
-		 */
-		String member = "%"+input.getInvokedBy().getUserId().getEmail().trim()+"%";
-		ob = superAppDao.findByTypeAndByMemberListContaining(type,member).stream()
-				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
-		/*
-		 * ob = superAppDao.findAllByType(type, PageRequest.of(page, size,
-		 * Direction.DESC, "createdAt")).stream() .filter(entity ->
-		 * entity.getDetails().containsValue(user.getUserId().getEmail())) .map(entity
-		 * -> this.objectconverter.toBoundary(entity)).toList();
-		 */
+				input.getInvokedBy().getUserId().getSuperapp());
+
+		// check if trim is needed
+		String member = "%" + input.getInvokedBy().getUserId().getEmail().trim() + "%";
+		ob = objectService.findByTypeAndByMemberListContaining(type, member);
+
 		return ob;
 
 	}
 
 	public boolean doesProjectExist(String projectName) {
-		Optional<ObjectEntity> project = superAppDao.findByTypeAndProjectNameAndActive(type, projectName, true);
+		Optional<ObjectEntity> project = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
 
 		if (project.isEmpty())
 			return false;
@@ -135,7 +121,7 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 	public UserBoundary getProjectMemberByEmail(String superAppName, String projectName, String email) {
 		UserBoundary user = validateMiniAppUser(email, superAppName);
 
-		Optional<ObjectEntity> newOb = superAppDao.findByTypeAndProjectNameAndActive(type, projectName, true);
+		Optional<ObjectEntity> newOb = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
 		if (newOb.isEmpty())
 			throw new NotFoundException("No project found with the name provided");
 		else if (newOb.get().getMemberList().contains(email) == false)
@@ -152,7 +138,7 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 			if (currentMemberList.contains(member))
 				throw new InputException("Member's email: " + (member.toString())
 						+ " already exist, please provide an email of another mini app user");
-			else if (validateMiniAppUser(member.toString(), newOb.getCreatedBy().getUserid().getSuperApp()) != null)
+			else if (validateMiniAppUser(member.toString(), newOb.getCreatedBy().getUserId().getSuperapp()) != null)
 				currentMemberList.add(member);
 
 		}

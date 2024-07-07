@@ -43,15 +43,15 @@ public class ObjectController {
 			return getSpecificObject(superApp, id);
 		}*/
 	@GetMapping(
-		path = { "/{superApp}/{id}"}, 
+		path = { "/{superapp}/{id}"}, 
 		produces = MediaType.APPLICATION_JSON_VALUE)
 	public ObjectBoundary getSpecificObject(
-			@PathVariable("superApp") String superApp,
+			@PathVariable("superapp") String superapp,
 			@PathVariable("id") String id,
 			@RequestParam(name = "userSuperapp") String userSuperapp,
 			@RequestParam(name = "userEmail") String email) {
 		Optional<ObjectBoundary> demoOp = this.superAppService
-			.retrieveObject(superApp,id,userSuperapp,email);
+			.retrieveObject(superapp,id,userSuperapp,email);
 		
 		if (demoOp.isPresent()) {
 			return demoOp.get();

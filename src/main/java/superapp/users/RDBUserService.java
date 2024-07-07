@@ -66,30 +66,30 @@ public class RDBUserService implements EnhancedUsersService {
 	public UserBoundary createUser(NewUserBoundary newUserBoundary) {
 		System.err.println("* client requested to store newUser: " + newUserBoundary);
 
-		if (newUserBoundary.getUserEmail() == null)
+		if (newUserBoundary.getEmail() == null)
 			throw new InputException(" Unable to create new user ,no email was filled ");
-		if (!newUserBoundary.getUserEmail().equals("admin")) {
-			if (EmailValidation.isValidEmail(newUserBoundary.getUserEmail()) == false) {
+		if (!newUserBoundary.getEmail().equals("admin")) {
+			if (EmailValidation.isValidEmail(newUserBoundary.getEmail()) == false) {
 				throw new InputException("Incorrect email syntax");
 			}
 		}
 
-		if (newUserBoundary.getUserName().isEmpty()||newUserBoundary.getUserName() == null)
+		if (newUserBoundary.getUsername().isEmpty()||newUserBoundary.getUsername() == null)
 			throw new InputException(" Unable to create new user ,no userName was filled ");
 		if (newUserBoundary.getRole() == null)
 			throw new InputException(" No role was filled ");
 		if (newUserBoundary.getAvatar().isEmpty()||newUserBoundary.getAvatar() == null)
 			throw new InputException(" No avatar was filled ");
 
-		String id = this.userConverter.convertToEntityId(superApp, newUserBoundary.getUserEmail());
+		String id = this.userConverter.convertToEntityId(superApp, newUserBoundary.getEmail());
 		if (this.userDao.findById(id).isPresent())
 			throw new RuntimeException(" This email is already beeing used ");
 		UserBoundary userBoundary = new UserBoundary();
 
 		userBoundary.setAvatar(newUserBoundary.getAvatar());
 		userBoundary.setRole(newUserBoundary.getRole());
-		userBoundary.setUserName(newUserBoundary.getUserName());
-		userBoundary.setUserId(new UserIdBoundary(superApp, newUserBoundary.getUserEmail()));
+		userBoundary.setUsername(newUserBoundary.getUsername());
+		userBoundary.setUserId(new UserIdBoundary(superApp, newUserBoundary.getEmail()));
 		UserEntity entity = this.userConverter.toEntity(userBoundary);
 		entity = this.userDao.save(entity);
 		return this.userConverter.toBoundary(entity);
@@ -118,8 +118,8 @@ public class RDBUserService implements EnhancedUsersService {
 		if (update.getRole() != null) {
 			entity.setRole(userConverter.toEntity(update.getRole()));
 		}
-		if (update.getUserName() != null) {
-			entity.setUserName(update.getUserName());
+		if (update.getUsername() != null) {
+			entity.setUsername(update.getUsername());
 		}
 		entity = this.userDao.save(entity);
 	}

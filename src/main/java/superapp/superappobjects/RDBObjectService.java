@@ -1,13 +1,15 @@
 package superapp.superappobjects;
 
-
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +31,8 @@ public class RDBObjectService implements ExpandedObjectService {
 	private String defaultName;
 	private UserService userService;
 
-	public RDBObjectService(ObjectDao superAppDao,
-			ObjectConverter objectconverter, UserConverter userconverter,UserService userService) {
+	public RDBObjectService(ObjectDao superAppDao, ObjectConverter objectconverter, UserConverter userconverter,
+			UserService userService) {
 		this.superAppDao = superAppDao;
 		this.objectconverter = objectconverter;
 		this.userconverter = userconverter;
@@ -47,20 +49,18 @@ public class RDBObjectService implements ExpandedObjectService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<ObjectBoundary> retrieveObject(String superApp,
-			String id, String userSuperapp, String email) {
+	public Optional<ObjectBoundary> retrieveObject(String superApp, String id, String userSuperapp, String email) {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(userSuperapp, email);
-		if(user == null)
-			throw new NotFoundException("didnt find the user: "+email);
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + email);
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
 		String objectID = this.userconverter.convertToEntityId(superApp, id);
 		Optional<ObjectEntity> entityOp = this.superAppDao.findById(objectID);
 		Optional<ObjectBoundary> boundaryOp = entityOp.map(this.objectconverter::toBoundary);
-		if (boundaryOp.isEmpty() ||
-				(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0 &&
-				boundaryOp.get().getActive() != true)) {
+		if (boundaryOp.isEmpty() || (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0
+				&& boundaryOp.get().getActive() != true)) {
 			throw new NotFoundException("No Super app objects found with the objectID provided");
 		}
 
@@ -77,28 +77,38 @@ public class RDBObjectService implements ExpandedObjectService {
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary createAnObject(ObjectBoundary demoBoundary) {
-		if(demoBoundary.getObjectId() == null)
+		if (demoBoundary.getObjectId() == null)
 			demoBoundary.setObjectId(new ObjectId());
 		demoBoundary.getObjectId().setId(UUID.randomUUID().toString());
-		demoBoundary.getObjectId().setSuperApp(defaultName);
+		demoBoundary.getObjectId().setSuperapp(defaultName);
 		demoBoundary.setCreationTimestamp(new Date());
 		if (demoBoundary.getAlias() == null || demoBoundary.getAlias().isEmpty())
 			throw new InputException("object must have an alias");
-		if (!LocationIsCorect(demoBoundary.getLocation()))
+		if (!locationIsCorrect(demoBoundary.getLocation()))
 			throw new InputException("object must have an a location");
-		if (demoBoundary.getCreatedBy() == null 
-				|| demoBoundary.getCreatedBy().getUserid().getEmail() == null
-				|| demoBoundary.getCreatedBy().getUserid().getSuperApp() == null
-				|| demoBoundary.getCreatedBy().getUserid() == null)
+
+		if (demoBoundary.getCreatedBy() == null || demoBoundary.getCreatedBy().getUserId() == null
+				|| demoBoundary.getCreatedBy().getUserId().getEmail() == null
+				|| demoBoundary.getCreatedBy().getUserId().getSuperapp() == null)
 			throw new InputException("object must have a user with a superApp name and email");
 
+		Optional<UserBoundary> user = this.userService.getSpecificUser(
+				demoBoundary.getCreatedBy().getUserId().getSuperapp(),
+				demoBoundary.getCreatedBy().getUserId().getEmail());
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + demoBoundary.getCreatedBy().getUserId().getEmail());
+
+		if (user.get().getRole().compareTo(UserRoleEnum.SUPERAPP_USER) != 0) {
+			throw new unauthorizedException("you are unathorized to use this function");
+		}
+
 		ObjectEntity entity = this.objectconverter.toEntity(demoBoundary);
-	
+
 		entity = this.superAppDao.save(entity);
 		return this.objectconverter.toBoundary(entity);
 	}
 
-	private boolean LocationIsCorect(Location location) {
+	private boolean locationIsCorrect(Location location) {
 		if (location == null)
 			return false;
 		if (location.getLatitude() < 0 || location.getLongitude() < 0)
@@ -121,30 +131,28 @@ public class RDBObjectService implements ExpandedObjectService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public void updateAnObject(String superApp, String id, String userSuperapp,
-			String email, ObjectBoundary update) {
+	public void updateAnObject(String superApp, String id, String userSuperapp, String email, ObjectBoundary update) {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(userSuperapp, email);
-		if(user == null)
-			throw new NotFoundException("didnt find the user: "+email);
-		
-		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + email);
+
+		if (user.get().getRole().compareTo(UserRoleEnum.SUPERAPP_USER) != 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
-		
+
 		String objectID = this.userconverter.convertToEntityId(superApp, id);
-		ObjectEntity entity = this.superAppDao.findById(objectID)
-				.orElseThrow(() -> new NotFoundException(
+		ObjectEntity entity = this.superAppDao.findById(objectID).orElseThrow(() -> new NotFoundException(
 				"************Could not find super app object for update by id: " + objectID));
 		/*
 		 * Can't Change createdBy
-		 * */
+		 */
 		if (update.getAlias() != null)
 			entity.setAlias(update.getAlias());
 		if (update.getObjectDetails() != null)
 			entity.setDetails(update.getObjectDetails());
 		if (update.getType() != null)
 			entity.setType(update.getType());
-		if (update.getLocation() != null && LocationIsCorect(update.getLocation())) {
+		if (update.getLocation() != null && locationIsCorrect(update.getLocation())) {
 			entity.setLatitude(update.getLocation().getLatitude());
 			entity.setLongitude(update.getLocation().getLongitude());
 		}
@@ -163,123 +171,102 @@ public class RDBObjectService implements ExpandedObjectService {
 	public void setDefaultSuperAppName(String name) {
 		this.defaultName = name;
 	}
+
 	@Deprecated
 	@Override
 	@Transactional(readOnly = true)
 	public List<ObjectBoundary> getAllObjects() {
 		throw new DeprecationException("You should not invoke this method");
 	}
+
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> getAllObjects(String superApp, String email,int size, int page) {
+	public List<ObjectBoundary> getAllObjects(String superApp, String email, int size, int page) {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(superApp, email);
-		if(user == null)
-			throw new NotFoundException("didnt find the user: "+email);
-		
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + email);
+
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
-		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
-			return this.superAppDao.findAll(PageRequest.of(page, size, Direction.DESC,
-					"type", "alias", "id"))
-					.stream()
-					.filter(entity -> entity.getActive() == true)
-					.map(entity -> this.objectconverter.toBoundary(entity))
-					.toList();
-		return this.superAppDao.findAll(PageRequest.of(page, size, Direction.DESC,
-				"type", "alias", "id"))
-				.stream()
-				.map(this.objectconverter::toBoundary)
-				.peek(System.err::println)
-				.toList();
+		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+			return this.superAppDao
+					.findAllByActive(true, PageRequest.of(page, size, Direction.DESC, "type", "alias", "id")).stream()
+					.map(entity -> this.objectconverter.toBoundary(entity)).toList();
+		return this.superAppDao.findAll(PageRequest.of(page, size, Direction.DESC, "type", "alias", "id")).stream()
+				.map(this.objectconverter::toBoundary).peek(System.err::println).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> searchByType(String type, int size, String superapp,
-			String email, int page) {
+	public List<ObjectBoundary> searchByType(String type, int size, String superapp, String email, int page) {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(superapp, email);
-		if(user == null)
-			throw new NotFoundException("didnt find the user: "+email);
-		
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + email);
+
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
-		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
-			return this.superAppDao.findAllByType(type,
-					PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
-					.stream()
-					.filter(entity -> entity.getActive() == true)
-					.map(entity -> this.objectconverter.toBoundary(entity))
-					.toList();
-		
-		return this.superAppDao.findAllByType(type,
-				PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
-				.stream()
-				.map(entity -> this.objectconverter.toBoundary(entity))
-				.toList();
+		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+			return this.superAppDao
+					.findAllByTypeAndActive(type, true,
+							PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+					.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
+
+		return this.superAppDao.findAllByType(type, PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+				.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> searchByAlias(String alias, String superapp, String email,
-			int size, int page) {
+	public List<ObjectBoundary> searchByAlias(String alias, String superapp, String email, int size, int page) {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(superapp, email);
-		if(user == null)
-			throw new NotFoundException("didnt find the user: "+email);
-		
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + email);
+
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
-		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
-			
-			return this.superAppDao.findAllByAlias(alias,
-					PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
-					.stream()
-					.filter(entity -> entity.getActive() == true)
-					.map(entity -> this.objectconverter.toBoundary(entity))
-					.toList();
-		
-		return this.superAppDao.findAllByAlias(alias,
-				PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
-				.stream()
-				.map(entity -> this.objectconverter.toBoundary(entity))
-				.toList();
+		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+
+			return this.superAppDao
+					.findAllByAliasAndActive(alias, true,
+							PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+					.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
+
+		return this.superAppDao.findAllByAlias(alias, PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+				.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> searchByAliasPattern(String Pattern, String superapp,
-			String email, int size,
+	public List<ObjectBoundary> searchByAliasPattern(String pattern, String superapp, String email, int size,
 			int page) {
+		String finalPattern = "%" + pattern.trim() + "%";
 		Optional<UserBoundary> user = this.userService.getSpecificUser(superapp, email);
-		if(user == null)
-			throw new NotFoundException("didnt find the user: "+email);
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + email);
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
-		if(user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
-			return this.superAppDao.findAllByAliasLike(Pattern,
-					PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
-					.stream()
-					.filter(entity -> entity.getActive() == true)
-					.map(entity -> this.objectconverter.toBoundary(entity))
-					.toList();
-			
-		return this.superAppDao.findAllByAliasLike(Pattern,
-				PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
-				.stream()
-				.map(entity -> this.objectconverter.toBoundary(entity))
-				.toList();
+		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+			return this.superAppDao
+					.findAllByAliasLikeAndActive(finalPattern, true,
+							PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+					.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
+
+		return this.superAppDao
+				.findAllByAliasLike(finalPattern, PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+				.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> searchByLocation(double lat, double lng, double distance, String unit,
-			String superapp,String email, int size, int page) {
+	public List<ObjectBoundary> searchByLocation(double lat, double lng, double distance, String unit, String superapp,
+			String email, int size, int page) {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(superapp, email);
-		if(user == null)
-			throw new NotFoundException("didnt find the user: "+email);
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + email);
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
 			throw new unauthorizedException("you are unathorized to use this function");
 		}
@@ -287,23 +274,55 @@ public class RDBObjectService implements ExpandedObjectService {
 		switch (unit.toLowerCase()) {
 		case "miles":
 			units = 3959;
+			if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+				return this.superAppDao
+						.findAllBylocationBetweenCurveAndActive(lat, lng, distance, units, true,
+								PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+						.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 			return this.superAppDao
 					.findAllBylocationBetweenCurve(lat, lng, distance, units,
-							PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
+							PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
 					.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 		case "kilometers":
 			units = 6371;
+			if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+				return this.superAppDao
+						.findAllBylocationBetweenCurveAndActive(lat, lng, distance, units, true,
+								PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+						.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 			return this.superAppDao
 					.findAllBylocationBetweenCurve(lat, lng, distance, units,
-							PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
+							PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
 					.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 		default:
+			if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
+				return this.superAppDao
+						.findAllBylocationBetweenAndActive(lat, lng, distance, true,
+								PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
+						.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 			return this.superAppDao
 					.findAllBylocationBetween(lat, lng, distance,
-							PageRequest.of(page, size, Direction.ASC, "type", "alias","id"))
+							PageRequest.of(page, size, Direction.ASC, "type", "alias", "id"))
 					.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 		}
-		
+
+	}
+
+	public Optional<ObjectEntity> findByTypeAndProjectNameAndActive(String type, String projectName, boolean active) {
+		return superAppDao.findByTypeAndProjectNameAndActive(type, projectName, true);
+	}
+
+	public List<ObjectBoundary> findAllByTypeAndProjectNameAndActive(String type, String projectName, boolean active,
+			int size, int page) {
+		return superAppDao
+				.findAllByTypeAndProjectNameAndActive(type, projectName, true,
+						PageRequest.of(page, Integer.MAX_VALUE, Direction.DESC, "createdAt"))
+				.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
+	}
+
+	public List<ObjectBoundary> findByTypeAndByMemberListContaining(String type, String member) {
+		return superAppDao.findByTypeAndByMemberListContaining(type, member).stream()
+				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
 	}
 
 }

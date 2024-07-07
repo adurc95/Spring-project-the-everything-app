@@ -10,11 +10,13 @@ public class CommandConverter {
 	public CommandEntity toEntity (MiniAppCommandBoundary boundary) {
 		CommandEntity entity = new CommandEntity();
 		
-		entity.setCommandId(boundary.getCommandId().getSuperApp()+"@@"+boundary.getCommandId().getMiniApp()+"@@"+boundary.getCommandId().getId());
+		entity.setCommandId(boundary.getCommandId().getSuperapp()+"@@"+boundary.getCommandId().getMiniapp()+"@@"+boundary.getCommandId().getId());
 		entity.setCommand(boundary.getCommand());
-		entity.setTargetObject(boundary.getTargetObject().getObjectId().getSuperApp()+"@@"+boundary.getTargetObject().getObjectId().getId());
-		entity.setInvocationTimeStamp(boundary.getInvocationTimestamp());
-		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperApp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());	
+		entity.setTargetObject(boundary.getTargetObject().getObjectId().getSuperapp()+"@@"+boundary.getTargetObject().getObjectId().getId());
+
+		entity.setInvocationTimestamp(boundary.getInvocationTimestamp());
+		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperapp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());	
+
 		entity.setCommandAttributes(boundary.getCommandAttributes());
 		entity.setMiniAppName(boundary.getMiniAppName());
 		return entity;
@@ -28,7 +30,7 @@ public class CommandConverter {
 		boundary.setCommandId(new CommandIdBoundary(commandId[0],commandId[1],commandId[2]));
         boundary.setCommand(entity.getCommand());
         boundary.setTargetObject(new TargetObjectBoundary(targetObject[0],targetObject[1]));
-        boundary.setInvocationTimestamp(entity.getInvocationTimeStamp());
+        boundary.setInvocationTimestamp(entity.getInvocationTimestamp());
         boundary.setInvokedBy(new InvokedByBoundary(invokedBy[0],invokedBy[1]));
         boundary.setCommandAttributes(entity.getCommandAttributes());
         boundary.setMiniAppName(entity.getMiniAppName());

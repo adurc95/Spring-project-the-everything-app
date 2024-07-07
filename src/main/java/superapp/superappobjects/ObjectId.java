@@ -1,7 +1,7 @@
 package superapp.superappobjects;
 
 public class ObjectId {
-	private String superApp;
+	private String superapp;
 	private String id;
 	
 	public ObjectId() {
@@ -10,13 +10,13 @@ public class ObjectId {
 	
 	public ObjectId(String superApp,String id) {
 		this.id = id;
-		this.superApp = superApp;
+		this.superapp = superApp;
 	}
-	public String getSuperApp() {
-		return superApp;
+	public String getSuperapp() {
+		return superapp;
 	}
-	public void setSuperApp(String superApp) {
-		this.superApp = superApp;
+	public void setSuperapp(String superApp) {
+		this.superapp = superApp;
 	}
 	public String getId() {
 		return id;
@@ -26,7 +26,7 @@ public class ObjectId {
 	}
 	@Override
 	public String toString() {
-		return "ObjectID [superApp=" + superApp + ", id=" + id + "]";
+		return "ObjectID [superApp=" + superapp + ", id=" + id + "]";
 	}
 	
 }
