@@ -7,7 +7,7 @@ public class MiniAppCommandBoundary {
 	private CommandIdBoundary commandId;
 	private String command;
 	private TargetObjectBoundary targetObject;
-	private Date invocationTimeStamp;
+	private Date invocationTimestamp;
 	private InvokedByBoundary invokedBy;
 	private Map<String,Object> commandAttributes;
 	private String miniAppName;
@@ -42,12 +42,12 @@ public class MiniAppCommandBoundary {
 		this.targetObject = targetObject;
 	}
 
-	public Date getInvocationTimeStamp() {
-		return invocationTimeStamp;
+	public Date getInvocationTimestamp() {
+		return invocationTimestamp;
 	}
 
-	public void setInvocationTimeStamp(Date invocationTimeStamp) {
-		this.invocationTimeStamp = invocationTimeStamp;
+	public void setInvocationTimestamp(Date invocationTimestamp) {
+		this.invocationTimestamp = invocationTimestamp;
 	}
 
 	public InvokedByBoundary getInvokedBy() {
@@ -77,7 +77,7 @@ public class MiniAppCommandBoundary {
 	@Override
 	public String toString() {
 		return "MiniAppCommandBoundary [commandId=" + commandId + ", command=" + command + ", targetObject="
-				+ targetObject + ", invocationTimeStamp=" + invocationTimeStamp + ", invokedBy=" + invokedBy
+				+ targetObject + ", invocationTimeStamp=" + invocationTimestamp + ", invokedBy=" + invokedBy
 				+ ", commandAttributes=" + commandAttributes + ", miniAppName=" + miniAppName + "]";
 	}
 

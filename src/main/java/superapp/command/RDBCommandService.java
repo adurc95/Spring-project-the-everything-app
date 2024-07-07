@@ -3,6 +3,7 @@ package superapp.command;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -13,10 +14,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import exception.InputException;
+import exception.NotFoundException;
+import exception.unauthorizedException;
 import superapp.miniapps.MiniAppAbstraction;
 import superapp.miniapps.MiniAppAbstractionWithUpdateSupport;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectId;
+import superapp.users.UserBoundary;
+import superapp.users.UserRoleEnum;
+import superapp.users.UserService;
 
 @Service
 public class RDBCommandService implements MiniAppCommandsService {
@@ -24,12 +30,14 @@ public class RDBCommandService implements MiniAppCommandsService {
 	private CommandConverter commandConverter;
 	private String superAppName;
 	private ApplicationContext applicationContext;
+	private UserService userService;
 
-	public RDBCommandService(CommandDao commandDao, CommandConverter commandConverter,
+	public RDBCommandService(CommandDao commandDao, CommandConverter commandConverter, UserService userService,
 			ApplicationContext applicationContext) {
 		this.commandDao = commandDao;
 		this.commandConverter = commandConverter;
 		this.applicationContext = applicationContext;
+		this.userService = userService;
 	}
 
 	@Value("${spring.application.name}")
@@ -40,13 +48,13 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Override
 	@Transactional(readOnly = false)
 	public Object[] invokeCommand(MiniAppCommandBoundary commandBoundary, String miniapp) {
-		Object array[] = null;
+		Object array[] = new Object[5];
 		if (commandBoundary.getCommandId() == null)
 			commandBoundary.setCommandId(new CommandIdBoundary());
 		commandBoundary.getCommandId().setId(UUID.randomUUID().toString());
 		commandBoundary.getCommandId().setMiniApp(miniapp);
 		commandBoundary.getCommandId().setSuperApp(this.superAppName);
-		commandBoundary.setInvocationTimeStamp(new Date());
+		commandBoundary.setInvocationTimestamp(new Date());
 		commandBoundary.setMiniAppName(miniapp);
 
 		if (commandBoundary.getCommand() == null || commandBoundary.getCommand().isEmpty())
@@ -60,6 +68,16 @@ public class RDBCommandService implements MiniAppCommandsService {
 		if (commandBoundary.getInvokedBy() == null || commandBoundary.getInvokedBy().getUserId().getSuperApp() == null
 				|| commandBoundary.getInvokedBy().getUserId().getEmail() == null)
 			throw new InputException("Command must contain an InvokedBy");
+
+		Optional<UserBoundary> user = this.userService.getSpecificUser(
+				commandBoundary.getInvokedBy().getUserId().getSuperApp(),
+				commandBoundary.getInvokedBy().getUserId().getEmail());
+		if (user == null)
+			throw new NotFoundException(
+					"didnt find the user: " + commandBoundary.getInvokedBy().getUserId().getEmail());
+		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0) {
+			throw new unauthorizedException("you are unathorized to use this function");
+		}
 
 		if (commandBoundary.getMiniAppName() == null)
 			throw new InputException("command must contain minAppName");
@@ -172,9 +190,9 @@ public class RDBCommandService implements MiniAppCommandsService {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
 		input.setCommand("update_Mini_App_Object");
-		if(input.getCommandId()==null)
+		if (input.getCommandId() == null)
 			input.setCommandId(new CommandIdBoundary());
-		if(input.getInvokedBy() == null || input.getInvokedBy().getUserId()==null)
+		if (input.getInvokedBy() == null || input.getInvokedBy().getUserId() == null)
 			throw new InputException("Missing Inoked by field");
 		input.getCommandId().setMiniApp(input.getMiniAppName());
 		invokeCommand(input, input.getMiniAppName());
@@ -182,9 +200,9 @@ public class RDBCommandService implements MiniAppCommandsService {
 	}
 
 	public void setGeneralCommandFields(MiniAppCommandBoundary input) {
-		if(input.getCommandId()==null)
+		if (input.getCommandId() == null)
 			input.setCommandId(new CommandIdBoundary());
-		if( input.getInvokedBy() ==null || input.getInvokedBy().getUserId()== null)
+		if (input.getInvokedBy() == null || input.getInvokedBy().getUserId() == null)
 			throw new InputException("All commands must be invoked by a valid mini app user");
 		String superAppName = input.getInvokedBy().getUserId().getSuperApp();
 		String objectId = "All " + input.getMiniAppName() + " objects";

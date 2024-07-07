@@ -81,7 +81,7 @@ public class RDBObjectService implements ExpandedObjectService {
 			demoBoundary.setObjectId(new ObjectId());
 		demoBoundary.getObjectId().setId(UUID.randomUUID().toString());
 		demoBoundary.getObjectId().setSuperApp(defaultName);
-		demoBoundary.setCreatedAt(new Date());
+		demoBoundary.setCreationTimestamp(new Date());
 		if (demoBoundary.getAlias() == null || demoBoundary.getAlias().isEmpty())
 			throw new InputException("object must have an alias");
 		if (!LocationIsCorect(demoBoundary.getLocation()))
@@ -140,8 +140,8 @@ public class RDBObjectService implements ExpandedObjectService {
 		 * */
 		if (update.getAlias() != null)
 			entity.setAlias(update.getAlias());
-		if (update.getDetails() != null)
-			entity.setDetails(update.getDetails());
+		if (update.getObjectDetails() != null)
+			entity.setDetails(update.getObjectDetails());
 		if (update.getType() != null)
 			entity.setType(update.getType());
 		if (update.getLocation() != null && LocationIsCorect(update.getLocation())) {

@@ -57,18 +57,18 @@ public class ChatApp implements MiniAppAbstraction {
 		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(),
 				projectName, input.getInvokedBy().getUserId().getEmail());
 
-		newOb.setDetails(new HashMap<>());
-		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
-		newOb.getDetails().put("sent by", user.getUserName());
+		newOb.setObjectDetails(new HashMap<>());
+		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
+		newOb.getObjectDetails().put("sent by", user.getUserName());
 		if (input.getCommandAttributes().get("message") != null)
-			newOb.getDetails().put("message", input.getCommandAttributes().get("message"));
+			newOb.getObjectDetails().put("message", input.getCommandAttributes().get("message"));
 		else
-			newOb.getDetails().put("message", "");
+			newOb.getObjectDetails().put("message", "");
 		newOb.setAlias("chat");
 		newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
 		newOb.setLocation(new Location(0, 0));
 		newOb.setType(type);
-		newOb.setCreatedAt(new Date());
+		newOb.setCreationTimestamp(new Date());
 		newOb.setActive(true);
 		return this.objectService.createAnObject(newOb);
 	}

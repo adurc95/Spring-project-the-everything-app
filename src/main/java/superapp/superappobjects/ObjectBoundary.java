@@ -8,8 +8,8 @@ import java.util.Map;
 
 public class ObjectBoundary {
 	private ObjectId objectId;
-	private String alias;
 	private String type;
+	private String alias;
 	private Location location;
 	private Boolean active;
 	private Date creationTimestamp;
@@ -70,20 +70,26 @@ public class ObjectBoundary {
 	public void setActive(Boolean active) {
 		this.active = active;
 	}
+	
 
-	public Date getCreatedAt() {
+
+
+	public Date getCreationTimestamp() {
 		return creationTimestamp;
 	}
 
-	public void setCreatedAt(Date creationTimestamp) {
+
+	public void setCreationTimestamp(Date creationTimestamp) {
 		this.creationTimestamp = creationTimestamp;
 	}
 
-	public Map<String, Object> getDetails() {
+
+	public Map<String, Object> getObjectDetails() {
 		return objectDetails;
 	}
 
-	public void setDetails(Map<String, Object> objectDetails) {
+
+	public void setObjectDetails(Map<String, Object> objectDetails) {
 		this.objectDetails = objectDetails;
 	}
 

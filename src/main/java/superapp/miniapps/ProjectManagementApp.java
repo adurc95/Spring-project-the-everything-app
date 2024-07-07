@@ -64,25 +64,25 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
 				input.getInvokedBy().getUserId().getSuperApp());
 
-		newOb.setDetails(new HashMap<>());
-		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
+		newOb.setObjectDetails(new HashMap<>());
+		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
 
-		newOb.getDetails().put("team leader", user.getUserId().getEmail());
+		newOb.getObjectDetails().put("team leader", user.getUserId().getEmail());
 		newOb.setAlias("project");
 		newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
 		newOb.setLocation(new Location(0, 0));
 		newOb.setType(type);
-		newOb.setCreatedAt(new Date());
+		newOb.setCreationTimestamp(new Date());
 		newOb.setActive(true);
 
 		if (input.getCommandAttributes().get("member list") != null) {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
 			addMembersToObject(newOb, memberList, projectName);
-			memberList.add(newOb.getDetails().get("team leader"));
+			memberList.add(newOb.getObjectDetails().get("team leader"));
 		} else {
 			List<Object> newMemList = new ArrayList<>();
-			newMemList.add(newOb.getDetails().get("team leader"));
-			newOb.getDetails().put("member list", newMemList.toArray());
+			newMemList.add(newOb.getObjectDetails().get("team leader"));
+			newOb.getObjectDetails().put("member list", newMemList.toArray());
 		}
 
 		return this.objectService.createAnObject(newOb);
@@ -156,9 +156,9 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 				currentMemberList.add(member);
 
 		}
-		if (currentMemberList.contains(newOb.getDetails().get("team leader")) == false)
-			currentMemberList.add(newOb.getDetails().get("team leader"));
-		newOb.getDetails().put("member list", currentMemberList.toArray());
+		if (currentMemberList.contains(newOb.getObjectDetails().get("team leader")) == false)
+			currentMemberList.add(newOb.getObjectDetails().get("team leader"));
+		newOb.getObjectDetails().put("member list", currentMemberList.toArray());
 
 	}
 

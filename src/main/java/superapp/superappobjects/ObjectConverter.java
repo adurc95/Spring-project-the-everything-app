@@ -23,18 +23,18 @@ public class ObjectConverter {
 		boundary.setObjectId(new ObjectId(objectId[0], objectId[1]));
 		boundary.setAlias(entity.getAlias());
 		boundary.setType(entity.getType());
-		boundary.setDetails(entity.getDetails());
+		boundary.setObjectDetails(entity.getDetails());
 		boundary.setLocation(new Location(entity.getLatitude(), entity.getLongitude()));
 		boundary.setActive(entity.getActive());
-		boundary.setCreatedAt(entity.getCreatedAt());
+		boundary.setCreationTimestamp(entity.getCreatedAt());
 		String created[] = entity.getCreatedBy().split("@@");
 		boundary.setCreatedBy(new CreatedBy(new UserIdBoundary(created[0], created[1])));
 
 		if (entity.getProjectName() != null)
-			boundary.getDetails().put("project name", entity.getProjectName());
+			boundary.getObjectDetails().put("project name", entity.getProjectName());
 		if (entity.getMemberList() != null) {
 			String[] memberList = memberListStringToArray(entity.getMemberList());
-			boundary.getDetails().put("member list", memberList);
+			boundary.getObjectDetails().put("member list", memberList);
 		}
 
 		return boundary;
@@ -50,7 +50,7 @@ public class ObjectConverter {
 		} else {
 			entity.setAlias("defaultAlias:" + boundary.getObjectId().getSuperApp());
 		}
-		entity.setCreatedAt(boundary.getCreatedAt());
+		entity.setCreatedAt(boundary.getCreationTimestamp());
 		if (boundary.getActive() != null)
 			entity.setActive(boundary.getActive());
 		else
@@ -64,12 +64,12 @@ public class ObjectConverter {
 					boundary.getCreatedBy().getUserid().getEmail()));
 		entity.setLatitude(boundary.getLocation().getLatitude());
 		entity.setLongitude(boundary.getLocation().getLongitude());
-		entity.setDetails(boundary.getDetails());
+		entity.setDetails(boundary.getObjectDetails());
 		entity.setType(boundary.getType());
-		if (boundary.getDetails().get("project name") != null)
-			entity.setProjectName(boundary.getDetails().get("project name").toString());
-		if (boundary.getDetails().get("member list") != null) {
-			String memberList = memberListArrayToString((Object[]) boundary.getDetails().get("member list"));
+		if (boundary.getObjectDetails().get("project name") != null)
+			entity.setProjectName(boundary.getObjectDetails().get("project name").toString());
+		if (boundary.getObjectDetails().get("member list") != null) {
+			String memberList = memberListArrayToString((Object[]) boundary.getObjectDetails().get("member list"));
 			entity.setMemberList(memberList);
 		}
 

@@ -61,25 +61,25 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 					"status is case sensitive, these are the options: backlog,to do,in progress,done,archive\n");
 		ObjectBoundary newOb = new ObjectBoundary();
 
-		newOb.setDetails(new HashMap<>());
-		newOb.getDetails().put("project name", input.getCommandAttributes().get("project name"));
-		newOb.getDetails().put("status", input.getCommandAttributes().get("status"));
+		newOb.setObjectDetails(new HashMap<>());
+		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
+		newOb.getObjectDetails().put("status", input.getCommandAttributes().get("status"));
 
 		if (input.getCommandAttributes().get("description") != null)
-			newOb.getDetails().put("description", input.getCommandAttributes().get("description"));
+			newOb.getObjectDetails().put("description", input.getCommandAttributes().get("description"));
 		else
-			newOb.getDetails().put("description", "");
+			newOb.getObjectDetails().put("description", "");
 
 		if (input.getCommandAttributes().get("title") != null)
-			newOb.getDetails().put("description", input.getCommandAttributes().get("title"));
+			newOb.getObjectDetails().put("description", input.getCommandAttributes().get("title"));
 		else
-			newOb.getDetails().put("title", "");
+			newOb.getObjectDetails().put("title", "");
 
 		newOb.setAlias("kanban task");
 		newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
 		newOb.setLocation(new Location(0, 0));
 		newOb.setType(type);
-		newOb.setCreatedAt(new Date());
+		newOb.setCreationTimestamp(new Date());
 		newOb.setActive(true);
 
 		if (input.getCommandAttributes().get("member list") != null) {
@@ -130,7 +130,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 				input.getInvokedBy().getUserId().getEmail()).get();
 
 		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperApp(),
-				targetObject.getDetails().get("project name").toString(), input.getInvokedBy().getUserId().getEmail());
+				targetObject.getObjectDetails().get("project name").toString(), input.getInvokedBy().getUserId().getEmail());
 
 		if (targetObject.getType().compareTo(type) != 0)
 			throw new unauthorizedException("Cannot update objects of another mini app ");
@@ -139,15 +139,15 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 		
 		if (input.getCommandAttributes().get("description") != null)
-			targetObject.getDetails().put("description", input.getCommandAttributes().get("description"));
+			targetObject.getObjectDetails().put("description", input.getCommandAttributes().get("description"));
 		if (input.getCommandAttributes().get("title") != null)
-			targetObject.getDetails().put("title", input.getCommandAttributes().get("title"));
+			targetObject.getObjectDetails().put("title", input.getCommandAttributes().get("title"));
 		if (input.getCommandAttributes().get("status") != null)
-			targetObject.getDetails().put("status", input.getCommandAttributes().get("status"));
+			targetObject.getObjectDetails().put("status", input.getCommandAttributes().get("status"));
 
 		if (input.getCommandAttributes().get("member list") != null) {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
-			addMembersToObject(targetObject, memberList, targetObject.getDetails().get("project name").toString());
+			addMembersToObject(targetObject, memberList, targetObject.getObjectDetails().get("project name").toString());
 		}
 		objectService.updateAnObject(input.getTargetObject().getObjectId().getSuperApp(),
 				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperApp(),
@@ -170,7 +170,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 				throw new InputException("Email provided in one of the members does not belong to any project member");
 
 		}
-		newOb.getDetails().put("member list", currentMemberList.toArray());
+		newOb.getObjectDetails().put("member list", currentMemberList.toArray());
 
 	}
 

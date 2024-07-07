@@ -55,7 +55,7 @@ public class Initialization implements CommandLineRunner {
 			newuser.setAvatar("t"+i);
 			UserBoundary user = this.userService.createUser(newuser);
 			boundary.setCreatedBy(new CreatedBy(user.getUserId()));
-			boundary.setDetails(Collections.singletonMap("app", "#" + i));
+			boundary.setObjectDetails(Collections.singletonMap("app", "#" + i));
 			return this.objectService.createAnObject(boundary);
 		}).forEach(boundary -> System.err.println("* " + boundary));
 
