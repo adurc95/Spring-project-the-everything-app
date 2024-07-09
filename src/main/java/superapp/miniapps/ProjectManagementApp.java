@@ -149,7 +149,12 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 
 	public UserBoundary getProjectMemberByEmail(String superAppName, String projectName, String email)
 			throws RuntimeException {
-		UserBoundary user = validateMiniAppUser(email, superAppName);
+		UserBoundary user = null;
+		try {
+			user = validateMiniAppUser(email, superAppName);
+		} catch (RuntimeException e) {
+			throw e;
+		}
 
 		Optional<ObjectEntity> newOb = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
 		if (newOb.isEmpty())

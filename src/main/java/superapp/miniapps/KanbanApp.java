@@ -42,8 +42,6 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		this.userService = userService;
 	}
 
-	@Override
-	@Transactional(readOnly = false)
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
@@ -104,8 +102,6 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		return newOb;
 	}
 
-	@Override
-	@Transactional(readOnly = true)
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page)
 			throws RuntimeException {
 		if (input.getCommandAttributes() == null)
@@ -122,7 +118,6 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 	}
 
-	@Transactional(readOnly = false)
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
 
 		if (input.getCommandAttributes() == null)

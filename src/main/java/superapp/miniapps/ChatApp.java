@@ -34,9 +34,7 @@ public class ChatApp implements MiniAppAbstraction {
 		this.managementService = managementService;
 	}
 
-	@Override
-	@Transactional(readOnly = false)
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input)  throws RuntimeException {
+	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
@@ -46,8 +44,13 @@ public class ChatApp implements MiniAppAbstraction {
 		ObjectBoundary newOb = new ObjectBoundary();
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
-				projectName, input.getInvokedBy().getUserId().getEmail());
+		UserBoundary user = null;
+		try {
+			user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+					projectName, input.getInvokedBy().getUserId().getEmail());
+		} catch (RuntimeException e) {
+			throw e;
+		}
 
 		newOb.setObjectDetails(new HashMap<>());
 		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
@@ -77,9 +80,8 @@ public class ChatApp implements MiniAppAbstraction {
 		return newOb;
 	}
 
-	@Override
-	@Transactional(readOnly = true)
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page)  throws RuntimeException {
+	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page)
+			throws RuntimeException {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
@@ -87,15 +89,13 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new InputException("No project name provided");
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), projectName);
-
-		if (user == null)
-			throw new NotFoundException(
-					"didnt find a  user with following email: " + input.getInvokedBy().getUserId().getEmail());
-
-		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
-			throw new UnauthorizedException("Only mini app users can execute mini app commands");
+		UserBoundary user = null;
+		try {
+			user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+					projectName, input.getInvokedBy().getUserId().getEmail());
+		} catch (RuntimeException e) {
+			throw e;
+		}
 
 		return this.objectService.findAllByTypeAndProjectNameAndActive(type, projectName, true, size, page);
 

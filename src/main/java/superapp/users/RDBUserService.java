@@ -105,7 +105,6 @@ public class RDBUserService implements MiniAppSupportUserService {
 	@Transactional(readOnly = false)
 	public void updateUser(String superApp, String email, UserBoundary update) {
 		String id = this.userConverter.convertToEntityId(superApp, email);
-		System.out.println(id);
 		UserEntity entity = this.userDao.findById(id)
 				.orElseThrow(() -> new NotFoundException("*Could not find user for update by id: " + id));
 
