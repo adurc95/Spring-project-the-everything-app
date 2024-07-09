@@ -16,7 +16,7 @@ import exception.InputException;
 import exception.NotFoundException;
 
 @Service
-public class RDBUserService implements EnhancedUsersService {
+public class RDBUserService implements MiniAppSupportUserService {
 	private UserDao userDao;
 	private UserConverter userConverter;
 	private String superApp;
@@ -33,7 +33,7 @@ public class RDBUserService implements EnhancedUsersService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<UserBoundary> getSpecificUser(String superApp, String email) {
+	public Optional<UserBoundary> getSpecificUser(String superApp, String email) throws RuntimeException {
 		String id = this.userConverter.convertToEntityId(superApp, email);
 		Optional<UserEntity> entityOp = this.userDao.findById(id);
 		Optional<UserBoundary> boundaryOp = entityOp.map(this.userConverter::toBoundary);
@@ -74,11 +74,11 @@ public class RDBUserService implements EnhancedUsersService {
 			}
 		}
 
-		if (newUserBoundary.getUsername().isEmpty()||newUserBoundary.getUsername() == null)
+		if (newUserBoundary.getUsername().isEmpty() || newUserBoundary.getUsername() == null)
 			throw new InputException(" Unable to create new user ,no userName was filled ");
 		if (newUserBoundary.getRole() == null)
 			throw new InputException(" No role was filled ");
-		if (newUserBoundary.getAvatar().isEmpty()||newUserBoundary.getAvatar() == null)
+		if (newUserBoundary.getAvatar().isEmpty() || newUserBoundary.getAvatar() == null)
 			throw new InputException(" No avatar was filled ");
 
 		String id = this.userConverter.convertToEntityId(superApp, newUserBoundary.getEmail());
@@ -122,6 +122,15 @@ public class RDBUserService implements EnhancedUsersService {
 			entity.setUsername(update.getUsername());
 		}
 		entity = this.userDao.save(entity);
+	}
+
+	public UserBoundary getSpecificUserForTransactions(String superApp, String email) throws RuntimeException {
+		String id = this.userConverter.convertToEntityId(superApp, email);
+		UserEntity entityOp = this.userDao.findById(id)
+				.orElseThrow(() -> new NotFoundException("*Could not find user for update by id: " + id));
+		UserBoundary boundaryOp = userConverter.toBoundary(entityOp);
+
+		return boundaryOp;
 	}
 
 }

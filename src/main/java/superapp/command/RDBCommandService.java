@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import javax.naming.NoPermissionException;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.PageRequest;
@@ -15,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import exception.InputException;
 import exception.NotFoundException;
-import exception.unauthorizedException;
+import exception.UnauthorizedException;
 import superapp.miniapps.MiniAppAbstraction;
 import superapp.miniapps.MiniAppAbstractionWithUpdateSupport;
 import superapp.superappobjects.ObjectBoundary;
@@ -47,7 +49,7 @@ public class RDBCommandService implements MiniAppCommandsService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public Object[] invokeCommand(MiniAppCommandBoundary commandBoundary, String miniapp) {
+	public Object[] invokeCommand(MiniAppCommandBoundary commandBoundary, String miniapp) throws RuntimeException {
 		Object array[] = new Object[5];
 		if (commandBoundary.getCommandId() == null)
 			commandBoundary.setCommandId(new CommandIdBoundary());
@@ -76,7 +78,7 @@ public class RDBCommandService implements MiniAppCommandsService {
 			throw new NotFoundException(
 					"didnt find the user: " + commandBoundary.getInvokedBy().getUserId().getEmail());
 		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 
 		if (commandBoundary.getMiniAppName() == null)
@@ -138,9 +140,11 @@ public class RDBCommandService implements MiniAppCommandsService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-
+	public Object[] addMiniAppObject(MiniAppCommandBoundary input) {
+		Object[] output = new Object[2];
+		boolean thrown = false;
 		MiniAppAbstraction miniapp = null;
+		ObjectBoundary newOb = null;
 		System.err.print("Miniapp command: " + input + "\n");
 		try {
 			miniapp = this.applicationContext.getBean(input.getMiniAppName(), MiniAppAbstraction.class);
@@ -151,18 +155,42 @@ public class RDBCommandService implements MiniAppCommandsService {
 		input.setCommand("add_Mini_App_Object");
 		setGeneralCommandFields(input);
 
-		ObjectBoundary newOb = miniapp.addMiniAppObject(input);
-		input.getTargetObject().getObjectId().setId(newOb.getObjectId().getId());
-		invokeCommand(input, input.getMiniAppName());
-		return newOb;
+		try {
+			newOb = miniapp.addMiniAppObject(input);
+		} catch (InputException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+			thrown = true;
+		} catch (NotFoundException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+			thrown = true;
+		} catch (UnauthorizedException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+			thrown = true;
+		} finally {
+			if (!thrown) {
+				output[0] = "Success";
+				output[1] = newOb;
+				input.getTargetObject().getObjectId().setId(newOb.getObjectId().getId());
+				invokeCommand(input, input.getMiniAppName());
+
+			}
+
+		}
+
+		return output;
 
 	}
 
 	@Override
 	@Transactional(readOnly = false)
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
-
+	public Object[] getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
+		Object[] output = new Object[2];
+		boolean thrown = false;
 		MiniAppAbstraction miniapp = null;
+		List<ObjectBoundary> boundaryList = null;
 		System.err.print("Miniapp command: " + input + "\n");
 		try {
 			miniapp = this.applicationContext.getBean(input.getMiniAppName(), MiniAppAbstraction.class);
@@ -172,15 +200,42 @@ public class RDBCommandService implements MiniAppCommandsService {
 		}
 		input.setCommand("get_All_Mini_App_Objects");
 		setGeneralCommandFields(input);
-		invokeCommand(input, input.getMiniAppName());
-		return miniapp.getAllMiniAppObjects(input, size, page);
+
+		try {
+			boundaryList = miniapp.getAllMiniAppObjects(input, size, page);
+		} catch (InputException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+			thrown = true;
+		} catch (NotFoundException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+
+			thrown = true;
+		} catch (UnauthorizedException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+			thrown = true;
+		} finally {
+			if (!thrown) {
+				output[0] = "Success";
+				output[1] = boundaryList.toArray();
+				invokeCommand(input, input.getMiniAppName());
+
+			}
+
+		}
+
+		return output;
 	}
 
 	@Override
 	@Transactional(readOnly = false)
-	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
-
+	public Object[] updateMiniAppObject(MiniAppCommandBoundary input) {
+		Object[] output = new Object[2];
+		boolean thrown = false;
 		MiniAppAbstractionWithUpdateSupport miniapp = null;
+		ObjectBoundary newOb = null;
 		System.err.print("Miniapp command: " + input + "\n");
 		try {
 			miniapp = this.applicationContext.getBean(input.getMiniAppName(),
@@ -196,7 +251,31 @@ public class RDBCommandService implements MiniAppCommandsService {
 			throw new InputException("Missing Inoked by field");
 		input.getCommandId().setMiniapp(input.getMiniAppName());
 		invokeCommand(input, input.getMiniAppName());
-		return miniapp.updateMiniAppObject(input);
+
+		try {
+			newOb = miniapp.updateMiniAppObject(input);
+		} catch (InputException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+			thrown = true;
+		} catch (NotFoundException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+			thrown = true;
+		} catch (UnauthorizedException e) {
+			output[0] = "Failed";
+			output[1] = e.getMessage();
+			thrown = true;
+		} finally {
+			if (!thrown) {
+				output[0] = "Success";
+				output[1] = newOb;
+				invokeCommand(input, input.getMiniAppName());
+
+			}
+
+		}
+		return output;
 	}
 
 	public void setGeneralCommandFields(MiniAppCommandBoundary input) {

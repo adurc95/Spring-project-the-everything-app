@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import exception.InputException;
 import exception.NotFoundException;
-import exception.unauthorizedException;
+import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.Location;
@@ -36,7 +36,7 @@ public class ChatApp implements MiniAppAbstraction {
 
 	@Override
 	@Transactional(readOnly = false)
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
+	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input)  throws RuntimeException {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
@@ -79,7 +79,7 @@ public class ChatApp implements MiniAppAbstraction {
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
+	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page)  throws RuntimeException {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
@@ -95,7 +95,7 @@ public class ChatApp implements MiniAppAbstraction {
 					"didnt find a  user with following email: " + input.getInvokedBy().getUserId().getEmail());
 
 		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
-			throw new unauthorizedException("Only mini app users can execute mini app commands");
+			throw new UnauthorizedException("Only mini app users can execute mini app commands");
 
 		return this.objectService.findAllByTypeAndProjectNameAndActive(type, projectName, true, size, page);
 

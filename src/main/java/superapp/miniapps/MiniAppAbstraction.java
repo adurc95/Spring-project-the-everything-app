@@ -10,10 +10,10 @@ import superapp.superappobjects.ObjectBoundary;
 public interface MiniAppAbstraction {
 	
 	
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input);
+	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input)  throws RuntimeException ;
 
 	
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input,int size, int page);
+	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input,int size, int page) throws RuntimeException;
 
 	
 

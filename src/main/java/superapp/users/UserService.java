@@ -14,4 +14,6 @@ public interface UserService {
 	public void deleteAllUsers();
 
 	public void updateUser(String supperApp, String email, UserBoundary update);
+	
+	
 }

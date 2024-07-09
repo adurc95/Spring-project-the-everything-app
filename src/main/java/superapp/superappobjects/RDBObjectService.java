@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import exception.DeprecationException;
 import exception.InputException;
 import exception.NotFoundException;
-import exception.unauthorizedException;
+import exception.UnauthorizedException;
 import superapp.users.UserBoundary;
 import superapp.users.UserConverter;
 import superapp.users.UserRoleEnum;
@@ -54,7 +54,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		if (user == null)
 			throw new NotFoundException("didnt find the user: " + email);
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 		String objectID = this.userconverter.convertToEntityId(superApp, id);
 		Optional<ObjectEntity> entityOp = this.superAppDao.findById(objectID);
@@ -84,6 +84,9 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		demoBoundary.setCreationTimestamp(new Date());
 		if (demoBoundary.getAlias() == null || demoBoundary.getAlias().isEmpty())
 			throw new InputException("object must have an alias");
+		if (demoBoundary.getType() == null || demoBoundary.getType().isEmpty())
+			throw new InputException("object must have a type");
+
 		if (!locationIsCorrect(demoBoundary.getLocation()))
 			throw new InputException("object must have an a location");
 
@@ -99,7 +102,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			throw new NotFoundException("didnt find the user: " + demoBoundary.getCreatedBy().getUserId().getEmail());
 
 		if (user.get().getRole().compareTo(UserRoleEnum.SUPERAPP_USER) != 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 
 		ObjectEntity entity = this.objectconverter.toEntity(demoBoundary);
@@ -137,7 +140,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			throw new NotFoundException("didnt find the user: " + email);
 
 		if (user.get().getRole().compareTo(UserRoleEnum.SUPERAPP_USER) != 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 
 		String objectID = this.userconverter.convertToEntityId(superApp, id);
@@ -187,7 +190,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			throw new NotFoundException("didnt find the user: " + email);
 
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
 			return this.superAppDao
@@ -205,7 +208,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			throw new NotFoundException("didnt find the user: " + email);
 
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
 			return this.superAppDao
@@ -225,7 +228,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			throw new NotFoundException("didnt find the user: " + email);
 
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
 
@@ -247,7 +250,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		if (user == null)
 			throw new NotFoundException("didnt find the user: " + email);
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
 			return this.superAppDao
@@ -268,7 +271,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		if (user == null)
 			throw new NotFoundException("didnt find the user: " + email);
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new unauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unathorized to use this function");
 		}
 		double units;
 		switch (unit.toLowerCase()) {
@@ -320,12 +323,11 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 				.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 	}
 
-
 	@Override
 	public List<ObjectBoundary> findByTypeAndActiveAndByMemberListContaining(String type, boolean active,
 			String member) {
-		return superAppDao.findByTypeAndActiveAndByMemberListContaining(type,active, member).stream()
+		return superAppDao.findByTypeAndActiveAndByMemberListContaining(type, active, member).stream()
 				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
 	}
-     
+
 }

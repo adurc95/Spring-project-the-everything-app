@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 import exception.InputException;
 import exception.NotFoundException;
-import exception.unauthorizedException;
+import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.ExpandedObjectService;
@@ -26,25 +26,27 @@ import superapp.superappobjects.ObjectDao;
 import superapp.superappobjects.ObjectEntity;
 import superapp.superappobjects.ObjectService;
 import superapp.users.EmailValidation;
+import superapp.users.MiniAppSupportUserService;
 import superapp.users.UserBoundary;
 import superapp.users.UserRoleEnum;
 import superapp.users.UserService;
 
 @Component("Admin App")
 public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport {
-	private UserService userService;
+	private MiniAppSupportUserService userService;
 	private MiniAppSupportObjectService objectService;
 	static String type = "project";
 
-	public ProjectManagementApp(UserService userService, MiniAppSupportObjectService objectService) {
+	public ProjectManagementApp(MiniAppSupportUserService userService, MiniAppSupportObjectService objectService) {
 		super();
 		this.userService = userService;
 		this.objectService = objectService;
 	}
 
 	@Override
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
+	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
 
+		UserBoundary user;
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
@@ -57,8 +59,12 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 		if (doesProjectExist(projectName))
 			throw new InputException("There's already a project with the name provided -----> " + projectName);
 
-		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperapp());
+		try {
+			user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
+					input.getInvokedBy().getUserId().getSuperapp());
+		} catch (RuntimeException e) {
+			throw e;
+		}
 
 		newOb.setObjectDetails(new HashMap<>());
 		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
@@ -73,20 +79,25 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 
 		if (input.getCommandAttributes().get("member list") != null) {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
-			addMembersToObject(newOb, memberList, projectName);
+			try {
+				addMembersToObject(newOb, memberList, projectName);
+			} catch (RuntimeException e) {
+				throw e;
+			}
+
 			memberList.add(newOb.getObjectDetails().get("team leader"));
 		} else {
 			List<Object> newMemList = new ArrayList<>();
 			newMemList.add(newOb.getObjectDetails().get("team leader"));
 			newOb.getObjectDetails().put("member list", newMemList.toArray());
 		}
-		
+
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
 		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), user);
-		
+
 		newOb = this.objectService.createAnObject(newOb);
-		
+
 		user.setRole(UserRoleEnum.MINIAPP_USER);
 		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), user);
@@ -94,14 +105,15 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 	}
 
 	@Override
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
+	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page)
+			throws RuntimeException {
 		List<ObjectBoundary> ob = null;
-		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
+		validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
 				input.getInvokedBy().getUserId().getSuperapp());
 
 		// check if trim is needed
 		String member = "%" + input.getInvokedBy().getUserId().getEmail().trim() + "%";
-		ob = objectService.findByTypeAndActiveAndByMemberListContaining(type,true, member);
+		ob = objectService.findByTypeAndActiveAndByMemberListContaining(type, true, member);
 
 		return ob;
 
@@ -116,18 +128,27 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 
 	}
 
-	public UserBoundary validateMiniAppUser(String email, String superAppName) {
-		Optional<UserBoundary> user = this.userService.getSpecificUser(superAppName, email);
-		if (user == null)
-			throw new NotFoundException("No user found with the following email: " + email);
+	public UserBoundary validateMiniAppUser(String email, String superAppName) throws RuntimeException {
+		UserBoundary user = null;
+		try {
+			user = this.userService.getSpecificUserForTransactions(superAppName, email);
+		} catch (RuntimeException e) {
+			throw new NotFoundException("No user found with the following email ---> " + email);
+		}
+		/*
+		 * if (user == null || user.isEmpty()) throw new
+		 * NotFoundException("No user found with the following email: " + email);
+		 */
 
-		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
-			throw new unauthorizedException("Only mini app users can execute mini app commands");
+		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
+			throw new UnauthorizedException(
+					"This email doesn't belongs to a Miniapp user ---> " + user.getUserId().getEmail());
 
-		return user.get();
+		return user;
 	}
 
-	public UserBoundary getProjectMemberByEmail(String superAppName, String projectName, String email) {
+	public UserBoundary getProjectMemberByEmail(String superAppName, String projectName, String email)
+			throws RuntimeException {
 		UserBoundary user = validateMiniAppUser(email, superAppName);
 
 		Optional<ObjectEntity> newOb = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
@@ -140,15 +161,20 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 	}
 
 	public void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName)
-			throws InputException {
+			throws RuntimeException {
 		List<Object> currentMemberList = new ArrayList<>();
 
 		for (Object member : newMemberList) {
 			if (currentMemberList.contains(member))
 				throw new InputException("Member's email: " + (member.toString())
 						+ " already exist, please provide an email of another mini app user");
-			else if (validateMiniAppUser(member.toString(), newOb.getCreatedBy().getUserId().getSuperapp()) != null)
-				currentMemberList.add(member);
+			else
+				try {
+					validateMiniAppUser(member.toString(), newOb.getCreatedBy().getUserId().getSuperapp());
+					currentMemberList.add(member);
+				} catch (RuntimeException e) {
+					throw e;
+				}
 
 		}
 		if (currentMemberList.contains(newOb.getObjectDetails().get("team leader")) == false)

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import exception.InputException;
-import exception.unauthorizedException;
+import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.ExpandedObjectService;
@@ -44,7 +44,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 	@Override
 	@Transactional(readOnly = false)
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
+	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 		if (input.getCommandAttributes().get("project name") == null)
@@ -84,7 +84,12 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 		if (input.getCommandAttributes().get("member list") != null) {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
-			addMembersToObject(newOb, memberList, projectName);
+			try {
+				addMembersToObject(newOb, memberList, projectName);
+			} catch (RuntimeException e) {
+				throw e;
+			}
+
 		}
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
@@ -101,7 +106,8 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
+	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page)
+			throws RuntimeException {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
@@ -117,7 +123,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 	}
 
 	@Transactional(readOnly = false)
-	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
+	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
 
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
@@ -144,7 +150,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 				input.getInvokedBy().getUserId().getEmail());
 
 		if (targetObject.getType().compareTo(type) != 0)
-			throw new unauthorizedException("Cannot update objects of another mini app ");
+			throw new UnauthorizedException("Cannot update objects of another mini app ");
 
 		if (input.getCommandAttributes().get("description") != null)
 			targetObject.getObjectDetails().put("description", input.getCommandAttributes().get("description"));
@@ -155,8 +161,13 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 		if (input.getCommandAttributes().get("member list") != null) {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
-			addMembersToObject(targetObject, memberList,
-					targetObject.getObjectDetails().get("project name").toString());
+			try {
+				addMembersToObject(targetObject, memberList,
+						targetObject.getObjectDetails().get("project name").toString());
+			} catch (RuntimeException e) {
+				throw e;
+			}
+
 		}
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
 		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
@@ -173,7 +184,8 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		return targetObject;
 	}
 
-	public void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName) {
+	public void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName)
+			throws RuntimeException {
 
 		List<Object> currentMemberList = new ArrayList<>();
 

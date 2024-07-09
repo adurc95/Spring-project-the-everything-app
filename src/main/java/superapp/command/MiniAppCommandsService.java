@@ -5,9 +5,9 @@ import java.util.List;
 import superapp.superappobjects.ObjectBoundary;
 
 public interface MiniAppCommandsService extends EnhancedCommandService {
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input);
+	public Object[] addMiniAppObject(MiniAppCommandBoundary input);
 
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input,
+	public Object[] getAllMiniAppObjects(MiniAppCommandBoundary input,
 			int size, int page);
-	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input);
+	public Object[] updateMiniAppObject(MiniAppCommandBoundary input);
 }
