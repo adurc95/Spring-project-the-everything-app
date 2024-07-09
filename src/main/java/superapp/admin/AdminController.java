@@ -31,38 +31,38 @@ public class AdminController {
 	}
 
 	@DeleteMapping(path = { "/users" })
-	public void deleteAllUsers(@RequestParam(name = "userSuperApp", required = true) String userSuperApp,
+	public void deleteAllUsers(@RequestParam(name = "userSuperapp", required = true) String userSuperapp,
 			@RequestParam(name = "userEmail", required = true) String email) {
-		if (checkPremission(userSuperApp, email) != UserRoleEnum.ADMIN) {
+		if (checkPremission(userSuperapp, email) != UserRoleEnum.ADMIN) {
 			throw new NoPremissionException("No premissions, only admins have access to this command");
 		}
 		this.userService.deleteAllUsers();
 	}
 
 	@GetMapping(path = { "/users" }, produces = MediaType.APPLICATION_JSON_VALUE)
-	public UserBoundary[] getAllUsers(@RequestParam(name = "userSuperApp", required = true) String userSuperApp,
+	public UserBoundary[] getAllUsers(@RequestParam(name = "userSuperapp", required = true) String userSuperapp,
 			@RequestParam(name = "userEmail", required = true) String email,
 			@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 			@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
-		if (checkPremission(userSuperApp, email) != UserRoleEnum.ADMIN) {
+		if (checkPremission(userSuperapp, email) != UserRoleEnum.ADMIN) {
 			throw new NoPremissionException("No premissions, only admins have access to this command");
 		}
 		return this.userService.getAllUsers(size, page).toArray(new UserBoundary[0]);
 	}
 
 	@DeleteMapping(path = { "/objects" })
-	public void deleteAllObjects(@RequestParam(name = "userSuperApp", required = true) String userSuperApp,
+	public void deleteAllObjects(@RequestParam(name = "userSuperapp", required = true) String userSuperapp,
 			@RequestParam(name = "userEmail", required = true) String email) {
-		if (checkPremission(userSuperApp, email) != UserRoleEnum.ADMIN) {
+		if (checkPremission(userSuperapp, email) != UserRoleEnum.ADMIN) {
 			throw new NoPremissionException("No premissions, only admins have access to this command");
 		}
 		this.objectService.deleteAllObjects();
 	}
 
 	@DeleteMapping(path = { "/miniapp" })
-	public void deleteAllCommands(@RequestParam(name = "userSuperApp", required = true) String userSuperApp,
+	public void deleteAllCommands(@RequestParam(name = "userSuperapp", required = true) String userSuperapp,
 			@RequestParam(name = "userEmail", required = true) String email) {
-		if (checkPremission(userSuperApp, email) != UserRoleEnum.ADMIN) {
+		if (checkPremission(userSuperapp, email) != UserRoleEnum.ADMIN) {
 			throw new NoPremissionException("No premissions, only admins have access to this command");
 		}
 		this.commandService.deleteAllMiniAppCommands();
@@ -70,11 +70,11 @@ public class AdminController {
 
 	@GetMapping(path = { "/miniapp" }, produces = MediaType.APPLICATION_JSON_VALUE)
 	public MiniAppCommandBoundary[] getAllMiniAppCommands(
-			@RequestParam(name = "userSuperApp", required = true) String userSuperApp,
+			@RequestParam(name = "userSuperapp", required = true) String userSuperapp,
 			@RequestParam(name = "userEmail", required = true) String email,
 			@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 			@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
-		if (checkPremission(userSuperApp, email) != UserRoleEnum.ADMIN) {
+		if (checkPremission(userSuperapp, email) != UserRoleEnum.ADMIN) {
 			throw new NoPremissionException("No premissions, only admins have access to this command");
 		}
 		return this.commandService.getAllMiniAppCommands(size, page).toArray(new MiniAppCommandBoundary[0]);
@@ -82,11 +82,11 @@ public class AdminController {
 
 	@GetMapping(path = { "/miniapp/{miniAppName}" }, produces = { MediaType.APPLICATION_JSON_VALUE })
 	public MiniAppCommandBoundary[] searchCommandsByMiniApp(@PathVariable("miniAppName") String miniAppName,
-			@RequestParam(name = "userSuperApp", required = true) String userSuperApp,
+			@RequestParam(name = "userSuperapp", required = true) String userSuperapp,
 			@RequestParam(name = "userEmail", required = true) String email,
 			@RequestParam(name = "size", required = false, defaultValue = "10") int size,
 			@RequestParam(name = "page", required = false, defaultValue = "0") int page) {
-		if (checkPremission(userSuperApp, email) != UserRoleEnum.ADMIN) {
+		if (checkPremission(userSuperapp, email) != UserRoleEnum.ADMIN) {
 			throw new NoPremissionException("No premissions, only admins have access to this command");
 		}
 		return this.commandService.getAllMiniAppCommandsByMiniAppName(miniAppName, size, page)
