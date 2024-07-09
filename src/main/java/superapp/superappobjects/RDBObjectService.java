@@ -23,7 +23,7 @@ import superapp.users.UserRoleEnum;
 import superapp.users.UserService;
 
 @Service
-public class RDBObjectService implements ExpandedObjectService {
+public class RDBObjectService implements MiniAppSupportObjectService {
 
 	private ObjectDao superAppDao;
 	private ObjectConverter objectconverter;
@@ -309,20 +309,23 @@ public class RDBObjectService implements ExpandedObjectService {
 	}
 
 	public Optional<ObjectEntity> findByTypeAndProjectNameAndActive(String type, String projectName, boolean active) {
-		return superAppDao.findByTypeAndProjectNameAndActive(type, projectName, true);
+		return superAppDao.findByTypeAndProjectNameAndActive(type, projectName, active);
 	}
 
 	public List<ObjectBoundary> findAllByTypeAndProjectNameAndActive(String type, String projectName, boolean active,
 			int size, int page) {
 		return superAppDao
-				.findAllByTypeAndProjectNameAndActive(type, projectName, true,
-						PageRequest.of(page, Integer.MAX_VALUE, Direction.DESC, "createdAt"))
+				.findAllByTypeAndProjectNameAndActive(type, projectName, active,
+						PageRequest.of(page, Integer.MAX_VALUE, Direction.DESC, "creationTimestamp"))
 				.stream().map(entity -> this.objectconverter.toBoundary(entity)).toList();
 	}
 
-	public List<ObjectBoundary> findByTypeAndByMemberListContaining(String type, String member) {
-		return superAppDao.findByTypeAndByMemberListContaining(type, member).stream()
+
+	@Override
+	public List<ObjectBoundary> findByTypeAndActiveAndByMemberListContaining(String type, boolean active,
+			String member) {
+		return superAppDao.findByTypeAndActiveAndByMemberListContaining(type,active, member).stream()
 				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
 	}
-
+     
 }

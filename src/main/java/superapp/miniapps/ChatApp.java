@@ -5,8 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,9 +16,6 @@ import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.Location;
 import superapp.superappobjects.MiniAppSupportObjectService;
 import superapp.superappobjects.ObjectBoundary;
-import superapp.superappobjects.ObjectConverter;
-import superapp.superappobjects.ObjectDao;
-import superapp.superappobjects.ObjectService;
 import superapp.users.UserBoundary;
 import superapp.users.UserRoleEnum;
 import superapp.users.UserService;
@@ -68,7 +63,18 @@ public class ChatApp implements MiniAppAbstraction {
 		newOb.setType(type);
 		newOb.setCreationTimestamp(new Date());
 		newOb.setActive(true);
-		return this.objectService.createAnObject(newOb);
+
+		user.setRole(UserRoleEnum.SUPERAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+
+		newOb = this.objectService.createAnObject(newOb);
+
+		user.setRole(UserRoleEnum.MINIAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+
+		return newOb;
 	}
 
 	@Override
@@ -81,13 +87,14 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new InputException("No project name provided");
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		Optional<UserBoundary> user = this.userService.getSpecificUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail());
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), projectName);
+
 		if (user == null)
 			throw new NotFoundException(
 					"didnt find a  user with following email: " + input.getInvokedBy().getUserId().getEmail());
 
-		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
+		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
 			throw new unauthorizedException("Only mini app users can execute mini app commands");
 
 		return this.objectService.findAllByTypeAndProjectNameAndActive(type, projectName, true, size, page);

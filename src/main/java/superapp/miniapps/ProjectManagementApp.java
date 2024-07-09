@@ -80,8 +80,17 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 			newMemList.add(newOb.getObjectDetails().get("team leader"));
 			newOb.getObjectDetails().put("member list", newMemList.toArray());
 		}
-
-		return this.objectService.createAnObject(newOb);
+		
+		user.setRole(UserRoleEnum.SUPERAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+		
+		newOb = this.objectService.createAnObject(newOb);
+		
+		user.setRole(UserRoleEnum.MINIAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+		return newOb;
 	}
 
 	@Override
@@ -92,7 +101,7 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 
 		// check if trim is needed
 		String member = "%" + input.getInvokedBy().getUserId().getEmail().trim() + "%";
-		ob = objectService.findByTypeAndByMemberListContaining(type, member);
+		ob = objectService.findByTypeAndActiveAndByMemberListContaining(type,true, member);
 
 		return ob;
 

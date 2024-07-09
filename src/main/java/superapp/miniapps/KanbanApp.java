@@ -23,6 +23,7 @@ import superapp.superappobjects.ObjectConverter;
 import superapp.superappobjects.ObjectDao;
 import superapp.users.UserBoundary;
 import superapp.users.UserRoleEnum;
+import superapp.users.UserService;
 
 @Component("Kanban App")
 public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
@@ -30,13 +31,15 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 	private List<String> category = Arrays.asList("backlog", "to do", "in progress", "done", "archive");
 
 	private MiniAppSupportObjectService objectService;
-
+	private UserService userService;
 	private ProjectManagementApp managementService;
 	static String type = "kanban";
 
-	public KanbanApp(MiniAppSupportObjectService objectService, ProjectManagementApp managementService) {
+	public KanbanApp(MiniAppSupportObjectService objectService, ProjectManagementApp managementService,
+			UserService userService) {
 		this.objectService = objectService;
 		this.managementService = managementService;
+		this.userService = userService;
 	}
 
 	@Override
@@ -47,8 +50,8 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		if (input.getCommandAttributes().get("project name") == null)
 			throw new InputException("No project name provided in command attributes");
 		String projectName = input.getCommandAttributes().get("project name").toString();
-		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(), projectName,
-				input.getInvokedBy().getUserId().getEmail());
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+				projectName, input.getInvokedBy().getUserId().getEmail());
 
 		if (input.getCommandAttributes().get("status") == null)
 			throw new InputException("status not provided in command attributes");
@@ -83,7 +86,17 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
 			addMembersToObject(newOb, memberList, projectName);
 		}
-		return this.objectService.createAnObject(newOb);
+
+		user.setRole(UserRoleEnum.SUPERAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+
+		newOb = this.objectService.createAnObject(newOb);
+
+		user.setRole(UserRoleEnum.MINIAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+		return newOb;
 	}
 
 	@Override
@@ -126,7 +139,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		if (!targetObject.getActive())
 			throw new InputException("cannot update a inactive object");
 
-		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
 				targetObject.getObjectDetails().get("project name").toString(),
 				input.getInvokedBy().getUserId().getEmail());
 
@@ -145,9 +158,18 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 			addMembersToObject(targetObject, memberList,
 					targetObject.getObjectDetails().get("project name").toString());
 		}
+		user.setRole(UserRoleEnum.SUPERAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+
 		objectService.updateAnObject(input.getTargetObject().getObjectId().getSuperapp(),
 				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), targetObject);
+
+		user.setRole(UserRoleEnum.MINIAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+
 		return targetObject;
 	}
 
