@@ -18,7 +18,7 @@ public class CommandConverter {
 		entity.setInvokedBy(boundary.getInvokedBy().getUserId().getSuperapp()+"@@"+boundary.getInvokedBy().getUserId().getEmail());	
 
 		entity.setCommandAttributes(boundary.getCommandAttributes());
-		entity.setMiniAppName(boundary.getMiniAppName());
+		entity.setMiniAppName(boundary.getCommandId().getMiniapp());
 		return entity;
 	}
 	
@@ -33,7 +33,6 @@ public class CommandConverter {
         boundary.setInvocationTimestamp(entity.getInvocationTimestamp());
         boundary.setInvokedBy(new InvokedByBoundary(invokedBy[0],invokedBy[1]));
         boundary.setCommandAttributes(entity.getCommandAttributes());
-        boundary.setMiniAppName(entity.getMiniAppName());
         return boundary;
 	}
 	
