@@ -14,5 +14,7 @@ public interface MiniAppSupportObjectService extends ExpandedObjectService {
 
 	public List<ObjectBoundary> findByTypeAndActiveAndByMemberListContaining(String type, boolean active,
 			String member);
+	
+	public ObjectBoundary getDefault();
 
 }

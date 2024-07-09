@@ -21,6 +21,7 @@ import exception.UnauthorizedException;
 import superapp.miniapps.MiniAppAbstraction;
 import superapp.miniapps.MiniAppAbstractionWithUpdateSupport;
 import superapp.superappobjects.ExpandedObjectService;
+import superapp.superappobjects.MiniAppSupportObjectService;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectId;
 import superapp.users.UserBoundary;
@@ -34,10 +35,10 @@ public class RDBCommandService implements MiniAppCommandsService {
 	private String superAppName;
 	private ApplicationContext applicationContext;
 	private UserService userService;
-	private ExpandedObjectService objectService;
+	private MiniAppSupportObjectService objectService;
 
 	public RDBCommandService(CommandDao commandDao, CommandConverter commandConverter, UserService userService,
-			ApplicationContext applicationContext, ExpandedObjectService objectService) {
+			ApplicationContext applicationContext, MiniAppSupportObjectService objectService) {
 		this.commandDao = commandDao;
 		this.commandConverter = commandConverter;
 		this.applicationContext = applicationContext;
@@ -228,7 +229,12 @@ public class RDBCommandService implements MiniAppCommandsService {
 			if (!thrown) {
 				output[0] = "Success";
 				output[1] = boundaryList.toArray();
-				input.getTargetObject().setObjectId(boundaryList.getFirst().getObjectId());
+				if (!boundaryList.isEmpty())
+					input.getTargetObject().setObjectId(boundaryList.getFirst().getObjectId());
+				else {
+					input.getTargetObject().setObjectId(objectService.getDefault().getObjectId());
+
+				}
 				invokeCommand(input, input.getCommandId().getMiniapp());
 
 			}

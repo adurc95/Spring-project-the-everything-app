@@ -1,7 +1,9 @@
 package superapp.superappobjects;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
@@ -328,6 +330,31 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			String member) {
 		return superAppDao.findByTypeAndActiveAndByMemberListContaining(type, active, member).stream()
 				.map(entity -> this.objectconverter.toBoundary(entity)).toList();
+	}
+
+	@Override
+	public ObjectBoundary getDefault() {
+		ObjectBoundary defaultTargetOb = null;
+		String objectID = this.userconverter.convertToEntityId("default", "default");
+		Optional<ObjectEntity> entityOp = this.superAppDao.findById(objectID);
+		if (entityOp.isEmpty()) {
+			defaultTargetOb = new ObjectBoundary();
+			defaultTargetOb.setActive(true);
+			defaultTargetOb.setObjectId(new ObjectId("default", "default"));
+			defaultTargetOb.setAlias("default");
+			defaultTargetOb.setType("default");
+			defaultTargetOb.setLocation(new Location());
+			defaultTargetOb.setCreatedBy(new CreatedBy(this.userService
+					.getSpecificUser("2024b.Gal.Israeli", "miniAppUser1@s.afeka.ac.il").get().getUserId()));
+			defaultTargetOb.setObjectDetails(new HashMap<String, Object>());
+			ObjectEntity entity = this.objectconverter.toEntity(defaultTargetOb);
+
+			entity = this.superAppDao.save(entity);
+
+			return objectconverter.toBoundary(entity);
+		} else
+			return objectconverter.toBoundary(entityOp.get());
+
 	}
 
 }

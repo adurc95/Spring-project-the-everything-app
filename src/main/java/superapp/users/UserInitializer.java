@@ -6,6 +6,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import superapp.superappobjects.ExpandedObjectService;
 import superapp.users.EnhancedUsersService;
 import superapp.users.NewUserBoundary;
 import superapp.users.UserBoundary;
@@ -15,9 +16,10 @@ import superapp.users.UserRoleEnum;
 @Profile("manualUsers")
 public class UserInitializer implements CommandLineRunner {
 	private EnhancedUsersService userService;
-
-	public UserInitializer(EnhancedUsersService userService) {
+	private ExpandedObjectService objectService;
+	public UserInitializer(EnhancedUsersService userService,ExpandedObjectService objectService) {
 		this.userService = userService;
+		this.objectService = objectService;
 	}
 
 	@Override
@@ -49,7 +51,10 @@ public class UserInitializer implements CommandLineRunner {
 			UserBoundary superAppUserboundary = this.userService.createUser(newSuperAppUserboundary);
 			System.err.println("** " + superAppUserboundary);
 		}
-
+		
+		
+		
+		
 	}
 
 }
