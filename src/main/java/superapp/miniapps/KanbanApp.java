@@ -42,7 +42,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		this.userService = userService;
 	}
 
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
+	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 		if (input.getCommandAttributes().get("project name") == null)
@@ -69,7 +69,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 			newOb.getObjectDetails().put("description", "");
 
 		if (input.getCommandAttributes().get("title") != null)
-			newOb.getObjectDetails().put("description", input.getCommandAttributes().get("title"));
+			newOb.getObjectDetails().put("title", input.getCommandAttributes().get("title"));
 		else
 			newOb.getObjectDetails().put("title", "");
 
@@ -82,13 +82,10 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 		if (input.getCommandAttributes().get("member list") != null) {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
-			try {
-				addMembersToObject(newOb, memberList, projectName);
-			} catch (RuntimeException e) {
-				throw e;
-			}
+			addMembersToObject(newOb, memberList, projectName);
 
-		}
+		} else
+			newOb.getObjectDetails().put("member list", "");
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
 		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
@@ -102,8 +99,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		return newOb;
 	}
 
-	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page)
-			throws RuntimeException {
+	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
@@ -133,9 +129,11 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 
 		if (input.getTargetObject() == null || input.getTargetObject().getObjectId() == null)
 			throw new InputException("No object provided in Target Object");
-		ObjectBoundary targetObject = objectService.retrieveObject(input.getTargetObject().getObjectId().getSuperapp(),
-				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail()).get();
+
+		ObjectBoundary targetObject = null;
+		targetObject = objectService.retrieveObjectForUpdateForMiniApps(
+				input.getTargetObject().getObjectId().getSuperapp(), input.getTargetObject().getObjectId().getId(),
+				input.getInvokedBy().getUserId().getSuperapp(), input.getInvokedBy().getUserId().getEmail());
 
 		if (!targetObject.getActive())
 			throw new InputException("cannot update a inactive object");
@@ -155,13 +153,11 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 			targetObject.getObjectDetails().put("status", input.getCommandAttributes().get("status"));
 
 		if (input.getCommandAttributes().get("member list") != null) {
+
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
-			try {
-				addMembersToObject(targetObject, memberList,
-						targetObject.getObjectDetails().get("project name").toString());
-			} catch (RuntimeException e) {
-				throw e;
-			}
+
+			addMembersToObject(targetObject, memberList,
+					targetObject.getObjectDetails().get("project name").toString());
 
 		}
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
@@ -179,8 +175,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		return targetObject;
 	}
 
-	public void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName)
-			throws RuntimeException {
+	public void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName) {
 
 		List<Object> currentMemberList = new ArrayList<>();
 
@@ -195,7 +190,12 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 				throw new InputException("Email provided in one of the members does not belong to any project member");
 
 		}
+		for (Object mem : currentMemberList)
+			System.err.println(mem.toString());
 		newOb.getObjectDetails().put("member list", currentMemberList.toArray());
+		List<Object> test = new ArrayList<>(Arrays.asList(newOb.getObjectDetails().get("member list")));
+		for (Object mem : test)
+			System.err.println(mem.toString());
 
 	}
 

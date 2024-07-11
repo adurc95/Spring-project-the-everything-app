@@ -14,7 +14,7 @@ public interface ExpandedObjectService extends ObjectService {
 	
 	@Deprecated
 	public void updateAnObject (String superApp,String id, ObjectBoundary update);
-	public void updateAnObject (String superApp,String id,
+	public ObjectBoundary updateAnObject (String superApp,String id,
 			String userSuperapp,String email, ObjectBoundary update);
 	
 	public List<ObjectBoundary> searchByType(

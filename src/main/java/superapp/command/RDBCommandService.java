@@ -54,44 +54,31 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Override
 	@Transactional(readOnly = false)
 	public Object[] invokeCommand(MiniAppCommandBoundary commandBoundary, String miniapp) throws RuntimeException {
+
 		Object array[] = new Object[5];
-		if (commandBoundary.getCommandId() == null)
-			commandBoundary.setCommandId(new CommandIdBoundary());
+
 		commandBoundary.getCommandId().setId(UUID.randomUUID().toString());
 		commandBoundary.getCommandId().setMiniapp(miniapp);
 		commandBoundary.getCommandId().setSuperapp(this.superAppName);
 		commandBoundary.setInvocationTimestamp(new Date());
-
-		if (commandBoundary.getCommand() == null || commandBoundary.getCommand().isEmpty())
-			throw new InputException("command variable not provided");
-
-		if (commandBoundary.getTargetObject() == null || commandBoundary.getTargetObject().getObjectId() == null
-				|| commandBoundary.getTargetObject().getObjectId().getSuperapp() == null
-				|| commandBoundary.getTargetObject().getObjectId().getId() == null)
-			throw new InputException("Command must contain a TargetObject");
 
 		Optional<ObjectBoundary> ob = objectService.retrieveObject(
 				commandBoundary.getTargetObject().getObjectId().getSuperapp(),
 				commandBoundary.getTargetObject().getObjectId().getId(),
 				commandBoundary.getInvokedBy().getUserId().getSuperapp(),
 				commandBoundary.getInvokedBy().getUserId().getEmail());
+
 		if (ob.isEmpty())
 			throw new InputException("Command's targetObject was not found in DB");
 		if (!ob.get().getActive())
 			throw new InputException("Command's targetObject is not active");
-		if (commandBoundary.getInvokedBy() == null || commandBoundary.getInvokedBy().getUserId().getSuperapp() == null
-				|| commandBoundary.getInvokedBy().getUserId().getEmail() == null)
-			throw new InputException("Command must contain an InvokedBy");
 
 		Optional<UserBoundary> user = this.userService.getSpecificUser(
 				commandBoundary.getInvokedBy().getUserId().getSuperapp(),
 				commandBoundary.getInvokedBy().getUserId().getEmail());
-		if (user == null)
-			throw new NotFoundException(
-					"didnt find the user: " + commandBoundary.getInvokedBy().getUserId().getEmail());
-		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0) {
+
+		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
 			throw new UnauthorizedException("you are unathorized to use this function");
-		}
 
 		CommandEntity entity = this.commandConverter.toEntity(commandBoundary);
 		entity = this.commandDao.save(entity);
@@ -154,7 +141,9 @@ public class RDBCommandService implements MiniAppCommandsService {
 		boolean thrown = false;
 		MiniAppAbstraction miniapp = null;
 		ObjectBoundary newOb = null;
-		System.err.print("Miniapp command: " + input + "\n");
+
+		setGeneralCommandFields(input);
+
 		try {
 			miniapp = this.applicationContext.getBean(input.getCommandId().getMiniapp(), MiniAppAbstraction.class);
 
@@ -162,32 +151,13 @@ public class RDBCommandService implements MiniAppCommandsService {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
 
-		setGeneralCommandFields(input);
+		newOb = miniapp.addMiniAppObject(input);
 
-		try {
-			newOb = miniapp.addMiniAppObject(input);
-		} catch (InputException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-			thrown = true;
-		} catch (NotFoundException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-			thrown = true;
-		} catch (UnauthorizedException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-			thrown = true;
-		} finally {
-			if (!thrown) {
-				output[0] = "Success";
-				output[1] = newOb;
-				input.getTargetObject().getObjectId().setId(newOb.getObjectId().getId());
-				invokeCommand(input, input.getCommandId().getMiniapp());
-
-			}
-
-		}
+		output[0] = "Success";
+		output[1] = newOb;
+		if (newOb != null)
+			input.getTargetObject().setObjectId(newOb.getObjectId());
+		invokeCommand(input, input.getCommandId().getMiniapp());
 
 		return output;
 
@@ -197,9 +167,10 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Transactional(readOnly = false)
 	public Object[] getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
 		Object[] output = new Object[2];
-		boolean thrown = false;
 		MiniAppAbstraction miniapp = null;
 		List<ObjectBoundary> boundaryList = null;
+
+		setGeneralCommandFields(input);
 
 		try {
 			miniapp = this.applicationContext.getBean(input.getCommandId().getMiniapp(), MiniAppAbstraction.class);
@@ -208,38 +179,17 @@ public class RDBCommandService implements MiniAppCommandsService {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
 
-		setGeneralCommandFields(input);
+		boundaryList = miniapp.getAllMiniAppObjects(input, size, page);
 
-		try {
-			boundaryList = miniapp.getAllMiniAppObjects(input, size, page);
-		} catch (InputException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-			thrown = true;
-		} catch (NotFoundException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-
-			thrown = true;
-		} catch (UnauthorizedException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-			thrown = true;
-		} finally {
-			if (!thrown) {
-				output[0] = "Success";
-				output[1] = boundaryList.toArray();
-				if (!boundaryList.isEmpty())
-					input.getTargetObject().setObjectId(boundaryList.getFirst().getObjectId());
-				else {
-					input.getTargetObject().setObjectId(objectService.getDefault().getObjectId());
-
-				}
-				invokeCommand(input, input.getCommandId().getMiniapp());
-
-			}
+		output[0] = "Success";
+		output[1] = boundaryList.toArray();
+		if (!boundaryList.isEmpty())
+			input.getTargetObject().setObjectId(boundaryList.getFirst().getObjectId());
+		else {
+			input.getTargetObject().setObjectId(objectService.getDefault().getObjectId());
 
 		}
+		invokeCommand(input, input.getCommandId().getMiniapp());
 
 		return output;
 	}
@@ -248,14 +198,14 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Transactional(readOnly = false)
 	public Object[] updateMiniAppObject(MiniAppCommandBoundary input) {
 		Object[] output = new Object[2];
-		boolean thrown = false;
 		MiniAppAbstractionWithUpdateSupport miniapp = null;
 		ObjectBoundary newOb = null;
-		System.err.print("Miniapp command: " + input + "\n");
+
+		setGeneralCommandFields(input);
+
 		try {
 			miniapp = this.applicationContext.getBean(input.getCommandId().getMiniapp(),
 					MiniAppAbstractionWithUpdateSupport.class);
-
 		} catch (Exception e) {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
@@ -263,36 +213,20 @@ public class RDBCommandService implements MiniAppCommandsService {
 		if (input.getInvokedBy() == null || input.getInvokedBy().getUserId() == null)
 			throw new InputException("Missing Invoked by field");
 
-		try {
-			newOb = miniapp.updateMiniAppObject(input);
-		} catch (InputException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-			thrown = true;
-		} catch (NotFoundException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-			thrown = true;
-		} catch (UnauthorizedException e) {
-			output[0] = "Failed";
-			output[1] = e.getMessage();
-			thrown = true;
-		} finally {
-			if (!thrown) {
-				output[0] = "Success";
-				output[1] = newOb;
-				invokeCommand(input, input.getCommandId().getMiniapp());
+		newOb = miniapp.updateMiniAppObject(input);
 
-			}
+		output[0] = "Success";
+		output[1] = newOb;
+		invokeCommand(input, input.getCommandId().getMiniapp());
 
-		}
 		return output;
 	}
 
 	public void setGeneralCommandFields(MiniAppCommandBoundary input) {
 		if (input.getCommandId() == null)
 			input.setCommandId(new CommandIdBoundary());
-		if (input.getInvokedBy() == null || input.getInvokedBy().getUserId() == null)
+		if (input.getInvokedBy() == null || input.getInvokedBy().getUserId() == null
+				|| input.getInvokedBy().getUserId().getEmail() == null)
 			throw new InputException("All commands must be invoked by a valid mini app user");
 		String superAppName = input.getInvokedBy().getUserId().getSuperapp();
 		input.getCommandId().setSuperapp(superAppName);
@@ -300,10 +234,6 @@ public class RDBCommandService implements MiniAppCommandsService {
 			input.setTargetObject(new TargetObjectBoundary(superAppName, ""));
 		else if (input.getTargetObject().getObjectId() == null)
 			input.getTargetObject().setObjectId(new ObjectId(superAppName, ""));
-		else {
-			input.getTargetObject().getObjectId().setSuperapp(superAppName);
-			input.getTargetObject().getObjectId().setId("");
-		}
 
 	}
 

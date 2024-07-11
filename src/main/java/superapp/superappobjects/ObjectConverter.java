@@ -1,7 +1,11 @@
 package superapp.superappobjects;
 
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
@@ -36,12 +40,20 @@ public class ObjectConverter {
 			String[] memberList = memberListStringToArray(entity.getMemberList());
 			boundary.getObjectDetails().put("member list", memberList);
 		}
+		/// testingggggggg
+		if (entity.getEventDate() != null) {
+			DateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+			String formattedDate = dateFormat.format(entity.getEventDate());
+			boundary.getObjectDetails().put("event date", formattedDate);
+			boundary.getObjectDetails().put("start time", entity.getStartTime());
+			boundary.getObjectDetails().put("end time", entity.getEndTime());
+		}
 
 		return boundary;
 	}
 
 	public ObjectEntity toEntity(ObjectBoundary boundary) {
-		
+
 		ObjectEntity entity = new ObjectEntity();
 		entity.setId(this.userConverter.convertToEntityId(boundary.getObjectId().getSuperapp(),
 				boundary.getObjectId().getId()));
@@ -72,25 +84,36 @@ public class ObjectConverter {
 			String memberList = memberListArrayToString((Object[]) boundary.getObjectDetails().get("member list"));
 			entity.setMemberList(memberList);
 		}
+		///// testingggggggggggg
+		if (boundary.getObjectDetails().get("event date") != null) {
+			SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+			try {
+				Date date = sdf.parse(boundary.getObjectDetails().get("event date").toString());
+				entity.setEventDate(date);
+				entity.setStartTime((double) boundary.getObjectDetails().get("start time"));
+				entity.setEndTime((double) boundary.getObjectDetails().get("end time"));
+			} catch (ParseException e) {
+				e.printStackTrace();
+			}
+		}
 
 		return entity;
 	}
 
 	public String[] memberListStringToArray(String memberList) {
-		String[] arr = memberList.split(",");
-		for(int i = 0; i < arr.length; i++)
-			System.err.println(arr[i]);
+		String[] arr = memberList.replaceFirst("^,+", "") // Remove leading commas
+				.split(",+");
 		return arr;
 	}
 
 	public String memberListArrayToString(Object[] memberList) {
 		String memberListString = "";
-		for (int i = 0; i < memberList.length-1; i++) {
-			memberListString +=memberList[i].toString();
-			memberListString +=",";
-			
+		for (int i = 0; i < memberList.length - 1; i++) {
+			memberListString += memberList[i].toString();
+			memberListString += ",";
+
 		}
-		memberListString +=memberList[memberList.length-1].toString();
+		memberListString += memberList[memberList.length - 1].toString();
 		System.err.println(memberListString);
 		return memberListString;
 

@@ -1,5 +1,6 @@
 package superapp.superappobjects;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -51,12 +52,13 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<ObjectBoundary> retrieveObject(String superApp, String id, String userSuperapp, String email) {
+	public Optional<ObjectBoundary> retrieveObject(String superApp, String id, String userSuperapp, String email)
+			throws RuntimeException {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(userSuperapp, email);
 		if (user == null)
 			throw new NotFoundException("didnt find the user: " + email);
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new UnauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("Admin users aren't authorized to retrieve Superapp objects");
 		}
 		String objectID = this.userconverter.convertToEntityId(superApp, id);
 		Optional<ObjectEntity> entityOp = this.superAppDao.findById(objectID);
@@ -136,7 +138,8 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 
 	@Override
 	@Transactional(readOnly = false)
-	public void updateAnObject(String superApp, String id, String userSuperapp, String email, ObjectBoundary update) {
+	public ObjectBoundary updateAnObject(String superApp, String id, String userSuperapp, String email,
+			ObjectBoundary update) {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(userSuperapp, email);
 		if (user == null)
 			throw new NotFoundException("didnt find the user: " + email);
@@ -153,8 +156,17 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		 */
 		if (update.getAlias() != null)
 			entity.setAlias(update.getAlias());
-		if (update.getObjectDetails() != null)
+
+		if (update.getObjectDetails() != null) {
+			if (update.getObjectDetails().get("member list") != null) {
+				String memberList = objectconverter
+						.memberListArrayToString((Object[]) update.getObjectDetails().get("member list"));
+				entity.setMemberList(memberList);
+				update.getObjectDetails().remove("member list");
+			}
 			entity.setDetails(update.getObjectDetails());
+		}
+
 		if (update.getType() != null)
 			entity.setType(update.getType());
 		if (update.getLocation() != null && locationIsCorrect(update.getLocation())) {
@@ -163,7 +175,9 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		}
 		if (update.getActive() != null)
 			entity.setActive(update.getActive());
+
 		entity = this.superAppDao.save(entity);
+		return objectconverter.toBoundary(entity);
 	}
 
 	@Override
@@ -355,6 +369,41 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		} else
 			return objectconverter.toBoundary(entityOp.get());
 
+	}
+
+	public void updateMembers(ArrayList<String> membersToRemove, String projectName) throws RuntimeException {
+		for (String member : membersToRemove)
+			superAppDao.updateMemberList("kanban", true, projectName, member.toString());
+
+	}
+
+	@Override
+	// @Transactional(readOnly = false)
+	public ObjectBoundary retrieveObjectForUpdateForMiniApps(String superApp, String id, String userSuperapp,
+			String email) throws RuntimeException {
+		Optional<UserBoundary> user = this.userService.getSpecificUser(userSuperapp, email);
+
+		if (user == null)
+			throw new NotFoundException("didnt find the user: " + email);
+		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
+			throw new UnauthorizedException("Admin users aren't authorized to retrieve Superapp objects");
+		}
+		String objectID = this.userconverter.convertToEntityId(superApp, id);
+		ObjectEntity entityOp = this.superAppDao.findById(objectID).orElseThrow(
+				() -> new RuntimeException("Could not find super app object for update by id: " + objectID));
+
+		ObjectBoundary boundaryOp = objectconverter.toBoundary(entityOp);
+		if ((user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0 && boundaryOp.getActive() != true))
+			throw new NotFoundException("No Super app objects found with the objectID provided");
+
+		return boundaryOp;
+	}
+
+	@Override
+	public List<ObjectBoundary> checkEventConflics(Date date, double startTime, double endTime) {
+
+		return superAppDao.checkEventConstraints(date, startTime, endTime, true).stream()
+				.map(entity -> objectconverter.toBoundary(entity)).toList();
 	}
 
 }

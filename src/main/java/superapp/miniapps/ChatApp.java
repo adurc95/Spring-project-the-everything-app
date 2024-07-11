@@ -44,13 +44,8 @@ public class ChatApp implements MiniAppAbstraction {
 		ObjectBoundary newOb = new ObjectBoundary();
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		UserBoundary user = null;
-		try {
-			user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
-					projectName, input.getInvokedBy().getUserId().getEmail());
-		} catch (RuntimeException e) {
-			throw e;
-		}
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+				projectName, input.getInvokedBy().getUserId().getEmail());
 
 		newOb.setObjectDetails(new HashMap<>());
 		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
@@ -89,13 +84,8 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new InputException("No project name provided");
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		UserBoundary user = null;
-		try {
-			user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
-					projectName, input.getInvokedBy().getUserId().getEmail());
-		} catch (RuntimeException e) {
-			throw e;
-		}
+		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+				projectName, input.getInvokedBy().getUserId().getEmail());
 
 		return this.objectService.findAllByTypeAndProjectNameAndActive(type, projectName, true, size, page);
 

@@ -14,11 +14,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
-
 @Entity
 @Table(name = "ObjectTable")
 public class ObjectEntity {
-	@Id	private String id;
+	@Id
+	private String id;
 	@Lob
 	@Convert(converter = ConverterMapDetailsAndString.class)
 	private Map<String, Object> details;
@@ -30,8 +30,10 @@ public class ObjectEntity {
 	private String createdBy;
 	private String type;
 	private String projectName;
-	
 	private String memberList;
+	private Date eventDate;
+	private double startTime;
+	private double endTime;
 
 	public ObjectEntity() {
 	}
@@ -44,7 +46,6 @@ public class ObjectEntity {
 		this.id = id;
 	}
 
-
 	public Map<String, Object> getDetails() {
 		return details;
 	}
@@ -52,7 +53,6 @@ public class ObjectEntity {
 	public void setDetails(Map<String, Object> details) {
 		this.details = details;
 	}
-	
 
 	public String getMemberList() {
 		return memberList;
@@ -60,7 +60,7 @@ public class ObjectEntity {
 
 	public void setMemberList(String memberList) {
 
-		this.memberList =  memberList;
+		this.memberList = memberList;
 	}
 
 	public String getAlias() {
@@ -70,7 +70,6 @@ public class ObjectEntity {
 	public void setAlias(String alias) {
 		this.alias = alias;
 	}
-
 
 	public double getLatitude() {
 		return latitude;
@@ -120,7 +119,6 @@ public class ObjectEntity {
 		this.type = type;
 	}
 
-
 	public String getProjectName() {
 		return projectName;
 	}
@@ -129,23 +127,36 @@ public class ObjectEntity {
 		this.projectName = projectName;
 	}
 
-	@Override
-	public String toString() {
-		return "ObjectEntity [id=" + id + ", details=" + details + ", alias=" + alias + ", createdAt=" + creationTimestamp
-				+ ", latitude=" + latitude + ", longitude=" + longitude + ", active=" + active + ", createdBy="
-				+ createdBy + ", type=" + type + "]";
+	public Date getEventDate() {
+		return eventDate;
 	}
 
+	public void setEventDate(Date eventDate) {
+		this.eventDate = eventDate;
+	}
 
+	public double getStartTime() {
+		return startTime;
+	}
 
+	public void setStartTime(double startTime) {
+		this.startTime = startTime;
+	}
 
+	public double getEndTime() {
+		return endTime;
+	}
 
+	public void setEndTime(double endTime) {
+		this.endTime = endTime;
+	}
 
-
-
-	
-	
-	
-	
+	@Override
+	public String toString() {
+		return "ObjectEntity [id=" + id + ", details=" + details + ", alias=" + alias + ", creationTimestamp="
+				+ creationTimestamp + ", latitude=" + latitude + ", longitude=" + longitude + ", active=" + active
+				+ ", createdBy=" + createdBy + ", type=" + type + ", projectName=" + projectName + ", memberList="
+				+ memberList + ", eventDate=" + eventDate + ", startTime=" + startTime + ", endTime=" + endTime + "]";
+	}
 
 }

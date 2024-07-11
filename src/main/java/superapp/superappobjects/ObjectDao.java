@@ -1,12 +1,16 @@
 package superapp.superappobjects;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import jakarta.transaction.Transactional;
 
 public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 	public List<ObjectEntity> findAllByType(@Param("type") String type, Pageable pageable);
@@ -65,8 +69,25 @@ public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 	public List<ObjectEntity> findAllByTypeAndProjectNameAndActive(@Param("type") String type,
 			@Param("projectName") String projectName, @Param("active") boolean active, Pageable pageable);
 
-	@Query(value = "SELECT * FROM object_table WHERE type = :type And active = :active AND member_list LIKE :memberList", nativeQuery = true)
+	@Query(value = "SELECT * FROM object_table  WHERE type = :type And active = :active AND member_list LIKE :memberList", nativeQuery = true)
 	public List<ObjectEntity> findByTypeAndActiveAndByMemberListContaining(@Param("type") String type,
 			@Param("active") boolean active, @Param("memberList") String member);
+
+	@Transactional
+	@Modifying
+	@Query("UPDATE ObjectEntity  SET memberList = REPLACE(memberList, :emailToRemove, '') "
+			+ "WHERE memberList LIKE %:emailToRemove% AND type = :type AND active = :active "
+			+ "AND projectName = :projectName")
+	public void updateMemberList(@Param("type") String type, @Param("active") boolean active,
+			@Param("projectName") String projectName, @Param("emailToRemove") String emailToRemove);
+
+	@Query("SELECT e FROM ObjectEntity e "
+			+ "WHERE EXTRACT(YEAR FROM e.eventDate) = EXTRACT(YEAR FROM CAST(:newDate AS timestamp)) "
+			+ "AND EXTRACT(MONTH FROM e.eventDate) = EXTRACT(MONTH FROM CAST(:newDate AS timestamp)) "
+			+ "AND EXTRACT(DAY FROM e.eventDate) = EXTRACT(DAY FROM CAST(:newDate AS timestamp)) "
+			+ "AND e.active = :active " + "AND ((e.startTime < :endTime AND e.endTime >= :endTime) "
+			+ "     OR (:startTime >= e.startTime AND :startTime < e.endTime) OR (:startTime < e.endTime AND :endTime >= e.endTime) OR (e.startTime >= :startTime AND e.startTime < :endTime))")
+	public List<ObjectEntity> checkEventConstraints(@Param("newDate") Date date, @Param("startTime") double startTime,
+			@Param("endTime") double endTime, @Param("active") boolean active);
 
 }

@@ -27,11 +27,10 @@ public class CommandController {
 			"/{miniAppName}" }, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public Object[] store(@RequestBody MiniAppCommandBoundary command,
 			@PathVariable("miniAppName") String miniAppName) {
-		if (userService.getSpecificUser(command.getInvokedBy().getUserId().getSuperapp(),
-				command.getInvokedBy().getUserId().getEmail()).get().getRole() != UserRoleEnum.MINIAPP_USER) {
-			throw new NoPremissionException("No premissions, only admins have access to this command");
-		}
-		System.err.println("**** Reached command controller, mini app name:" + miniAppName);
+
+		if (command.getCommand() == null)
+			new InputException("No command provided");
+
 		String action = command.getCommand();
 		if (command.getCommandId() == null)
 			command.setCommandId(new CommandIdBoundary());

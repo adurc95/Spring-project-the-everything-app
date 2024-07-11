@@ -12,7 +12,7 @@ public interface ObjectService {
 	public void deleteAllObjects ();
 	@Deprecated
 	public void updateAnObject (String superApp,String id, ObjectBoundary update);
-	public void updateAnObject (String superApp,String id,String userSuperApp,String email,
+	public ObjectBoundary updateAnObject (String superApp,String id,String userSuperApp,String email,
 			ObjectBoundary update);
 	@Deprecated
 	public List<ObjectBoundary> searchByType(String message);

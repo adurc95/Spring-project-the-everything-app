@@ -123,7 +123,7 @@ public class RDBUserService implements MiniAppSupportUserService {
 		entity = this.userDao.save(entity);
 	}
 
-	public UserBoundary getSpecificUserForTransactions(String superApp, String email) throws RuntimeException {
+	public UserBoundary getSpecificUserForTransactions(String superApp, String email) {
 		String id = this.userConverter.convertToEntityId(superApp, email);
 		UserEntity entityOp = this.userDao.findById(id)
 				.orElseThrow(() -> new NotFoundException("*Could not find user for update by id: " + id));
