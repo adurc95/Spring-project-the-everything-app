@@ -1,13 +1,7 @@
 package superapp.superappobjects;
 
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
-
-import org.checkerframework.common.aliasing.qual.Unique;
-
-import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

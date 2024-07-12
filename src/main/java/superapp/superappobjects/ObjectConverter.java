@@ -3,13 +3,9 @@ package superapp.superappobjects;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
-import java.util.List;
-
 import org.springframework.stereotype.Component;
-
+import exception.InputException;
 import superapp.users.UserConverter;
 import superapp.users.UserIdBoundary;
 
@@ -40,11 +36,9 @@ public class ObjectConverter {
 			String[] memberList = memberListStringToArray(entity.getMemberList());
 			boundary.getObjectDetails().put("member list", memberList);
 		}
-		/// testingggggggg
+	
 		if (entity.getEventDate() != null) {
-			DateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-			String formattedDate = dateFormat.format(entity.getEventDate());
-			boundary.getObjectDetails().put("event date", formattedDate);
+			boundary.getObjectDetails().put("event date", convertDateToString(entity.getEventDate()));
 			boundary.getObjectDetails().put("start time", entity.getStartTime());
 			boundary.getObjectDetails().put("end time", entity.getEndTime());
 		}
@@ -86,15 +80,9 @@ public class ObjectConverter {
 		}
 		///// testingggggggggggg
 		if (boundary.getObjectDetails().get("event date") != null) {
-			SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-			try {
-				Date date = sdf.parse(boundary.getObjectDetails().get("event date").toString());
-				entity.setEventDate(date);
-				entity.setStartTime((double) boundary.getObjectDetails().get("start time"));
-				entity.setEndTime((double) boundary.getObjectDetails().get("end time"));
-			} catch (ParseException e) {
-				e.printStackTrace();
-			}
+			entity.setEventDate(convertStringToDate(boundary.getObjectDetails().get("event date").toString()));
+			entity.setStartTime((double) boundary.getObjectDetails().get("start time"));
+			entity.setEndTime((double) boundary.getObjectDetails().get("end time"));
 		}
 
 		return entity;
@@ -116,6 +104,23 @@ public class ObjectConverter {
 		memberListString += memberList[memberList.length - 1].toString();
 		System.err.println(memberListString);
 		return memberListString;
+
+	}
+
+	public Date convertStringToDate(String stringDate) {
+		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+		try {
+			Date date = sdf.parse(stringDate);
+			return date;
+		} catch (ParseException e) {
+			throw new InputException(
+					"Date is not in the correct format of: dd/MM/yyyy, Date provided ---> " + stringDate);
+		}
+	}
+
+	public String convertDateToString(Date date) {
+		DateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+		return dateFormat.format(date);
 
 	}
 }

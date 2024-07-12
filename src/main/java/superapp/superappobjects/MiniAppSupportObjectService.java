@@ -5,11 +5,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.repository.query.Param;
 
-public interface MiniAppSupportObjectService extends ExpandedObjectService {
+public interface MiniAppSupportObjectService extends EnhancedObjectService {
 
-	public Optional<ObjectEntity> findByTypeAndProjectNameAndActive(String type, String projectName, boolean active);
+	public Optional<ObjectBoundary> findByTypeAndProjectNameAndActive(String type, String projectName, boolean active);
 
 	public List<ObjectBoundary> findAllByTypeAndProjectNameAndActive(String type, String projectName, boolean active,
 			int size, int page);
@@ -21,9 +20,12 @@ public interface MiniAppSupportObjectService extends ExpandedObjectService {
 
 	public void updateMembers(ArrayList<String> membersToRemove, String projectName);
 
-	ObjectBoundary retrieveObjectForUpdateForMiniApps(String superApp, String id, String userSuperapp,
-			String email);
-	
-	 public List<ObjectBoundary> checkEventConflics(Date date,double startTime,double endTime);
+	ObjectBoundary retrieveObjectForUpdateForMiniApps(String superApp, String id, String userSuperapp, String email);
+
+	public List<ObjectBoundary> checkEventConflicts(Date date, double startTime, double endTime,String id);
+	public List<ObjectBoundary> checkEventConflicts(Date date, double startTime, double endTime);
+
+	public List<ObjectBoundary> findAllByEventDateBetweenAndActiveAndProjectName(Date startDate, Date endDate,
+			String projectName);
 
 }

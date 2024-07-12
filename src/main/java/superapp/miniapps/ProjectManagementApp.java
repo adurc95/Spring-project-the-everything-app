@@ -8,44 +8,55 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
-import org.h2.util.json.JSONArray;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort.Direction;
-import org.springframework.stereotype.Component;
+import javax.naming.NoPermissionException;
 
+import org.springframework.stereotype.Component;
 import exception.InputException;
+import exception.NoPremissionException;
 import exception.NotFoundException;
 import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
-import superapp.superappobjects.ExpandedObjectService;
 import superapp.superappobjects.Location;
 import superapp.superappobjects.MiniAppSupportObjectService;
 import superapp.superappobjects.ObjectBoundary;
-import superapp.superappobjects.ObjectConverter;
-import superapp.superappobjects.ObjectDao;
 import superapp.superappobjects.ObjectEntity;
-import superapp.superappobjects.ObjectService;
-import superapp.users.EmailValidation;
-import superapp.users.MiniAppSupportUserService;
+import superapp.users.EnhancedUsersService;
 import superapp.users.UserBoundary;
 import superapp.users.UserRoleEnum;
-import superapp.users.UserService;
 
 @Component("Admin App")
-public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport {
-	private MiniAppSupportUserService userService;
+public class ProjectManagementApp implements MiniAppAbstraction {
+	private EnhancedUsersService userService;
 	private MiniAppSupportObjectService objectService;
 	static String type = "project";
 
-	public ProjectManagementApp(MiniAppSupportUserService userService, MiniAppSupportObjectService objectService) {
+	public ProjectManagementApp(EnhancedUsersService userService, MiniAppSupportObjectService objectService) {
 		super();
 		this.userService = userService;
 		this.objectService = objectService;
 	}
 
+	/**
+	 * Adds a new project object based on the provided command attributes. Validates
+	 * and processes attributes such as project name, team leader, and member list
+	 * before creation.
+	 * 
+	 * @param input The MiniAppCommandBoundary containing command and attributes for
+	 *              adding the project object. Must not be null; commandAttributes
+	 *              must include "project name". Optional key includes "member
+	 *              list".
+	 * @return The newly created ObjectBoundary representing the project.
+	 * @throws InputException    If commandAttributes are null, missing required
+	 *                           keys (e.g., "project name"), or if a project with
+	 *                           the same name already exists.
+	 * @throws NotFoundException If the user invoking the command does not exist or
+	 *                           cannot be validated.
+	 * @throws RuntimeException  If there are runtime issues during object creation
+	 *                           or user role updates.
+	 */
 	@Override
-	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
+	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
 
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
@@ -95,6 +106,21 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 		return newOb;
 	}
 
+	/**
+	 * Retrieves a list of active project objects associated with the logged-in
+	 * user.
+	 * 
+	 * @param input The MiniAppCommandBoundary containing the invoking user's
+	 *              information.
+	 * @param size  The number of objects to retrieve per page (not used in the
+	 *              current implementation).
+	 * @param page  The page number of results to retrieve (not used in the current
+	 *              implementation).
+	 * @return A list of ObjectBoundary representing active objects of the specified
+	 *         type that the logged-in user is associated with.
+	 * @throws NotFoundException If the user invoking the command does not exist or
+	 *                           cannot be validated.
+	 */
 	@Override
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
 		List<ObjectBoundary> ob = null;
@@ -109,8 +135,99 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 
 	}
 
+	/**
+	 * Updates attributes of a specific project object based on the provided command
+	 * attributes. Allows changes to "active" status, "team leader", and "member
+	 * list" under specific conditions. Updates related Kanban tasks and Calendar
+	 * events if the "member list" is modified.
+	 * 
+	 * @param input The MiniAppCommandBoundary containing command and attributes for
+	 *              updating the object. Must not be null; commandAttributes must
+	 *              include "active", "team leader", or "member list".
+	 * @return The updated ObjectBoundary representing the modified mini app object.
+	 * @throws InputException        If commandAttributes are null or missing
+	 *                               required keys
+	 * @throws NoPremissionException If anyone but the team leader is trying to
+	 *                               update the "team leader" or "member list".
+	 * @throws NoPremissionException If the user does not have permission to perform
+	 *                               the requested operation (e.g., updating objects
+	 *                               of another mini app or inactive objects ).
+	 * @throws NotFoundException     If the object to update does not exist.
+	 */
+	@Override
+	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
+		if (input.getCommandAttributes() == null)
+			throw new InputException("No Command attributes provided");
+
+		if (input.getCommandAttributes().containsKey("project name"))
+			throw new InputException("project name cannot be changed");
+
+		if (input.getTargetObject() == null || input.getTargetObject().getObjectId() == null)
+			throw new InputException("No object provided in Target Object");
+
+		ObjectBoundary targetObject = objectService.retrieveObjectForUpdateForMiniApps(
+				input.getTargetObject().getObjectId().getSuperapp(), input.getTargetObject().getObjectId().getId(),
+				input.getInvokedBy().getUserId().getSuperapp(), input.getInvokedBy().getUserId().getEmail());
+
+		if (!targetObject.getActive())
+			throw new NoPremissionException("cannot update an inactive object");
+
+		UserBoundary user = getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+				targetObject.getObjectDetails().get("project name").toString(),
+				input.getInvokedBy().getUserId().getEmail());
+
+		if (targetObject.getType().compareTo(type) != 0)
+			throw new NoPremissionException("Cannot update objects of another mini app ");
+
+		if (input.getCommandAttributes().get("active") != null) {
+			input.getTargetObject().setObjectId(targetObject.getObjectId());
+			targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+		} else {
+			if (input.getCommandAttributes().get("team leader") != null) {
+				if (targetObject.getObjectDetails().get("team leader").toString()
+						.compareTo(user.getUserId().getEmail()) != 0)
+					throw new NoPremissionException("Only the team leader can change the team leader of the project");
+				else
+					targetObject.getObjectDetails().put("team leader", input.getCommandAttributes().get("team leader"));
+			}
+
+			if (input.getCommandAttributes().get("member list") != null) {
+				if (targetObject.getObjectDetails().get("team leader").toString()
+						.compareTo(user.getUserId().getEmail()) != 0)
+					throw new NoPremissionException("Only the team leader can change the member list of the project");
+				else {
+					List<Object> memberList = (List) input.getCommandAttributes().get("member list");
+
+					String[] array = (String[]) targetObject.getObjectDetails().get("member list");
+					List<String> oldMemberList = Arrays.asList(array);
+
+					addMembersToObject(targetObject, memberList,
+							targetObject.getObjectDetails().get("project name").toString(), true);
+					updateMembersForRelatedObjects(memberList, oldMemberList,
+							targetObject.getObjectDetails().get("project name").toString());
+
+				}
+
+			}
+		}
+
+		user.setRole(UserRoleEnum.SUPERAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+
+		targetObject = objectService.updateAnObject(targetObject.getObjectId().getSuperapp(),
+				targetObject.getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), targetObject);
+
+		user.setRole(UserRoleEnum.MINIAPP_USER);
+		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
+				input.getInvokedBy().getUserId().getEmail(), user);
+
+		return targetObject;
+	}
+
 	public boolean doesProjectExist(String projectName) {
-		Optional<ObjectEntity> project = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
+		Optional<ObjectBoundary> project = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
 
 		if (project.isEmpty())
 			return false;
@@ -119,29 +236,29 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 	}
 
 	public UserBoundary validateMiniAppUser(String email, String superAppName) {
-		UserBoundary user = this.userService.getSpecificUserForTransactions(superAppName, email);
+		UserBoundary user = this.userService.getSpecificUser(superAppName, email).get();
 
 		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
-			throw new UnauthorizedException(
+			throw new NoPremissionException(
 					"This email doesn't belongs to a Miniapp user ---> " + user.getUserId().getEmail());
 		return user;
 	}
 
-	public UserBoundary getProjectMemberByEmail(String superAppName, String projectName, String email)
-			throws RuntimeException {
+	public UserBoundary getProjectMemberByEmail(String superAppName, String projectName, String email) {
 		UserBoundary user = validateMiniAppUser(email, superAppName);
 
-		Optional<ObjectEntity> newOb = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
+		Optional<ObjectBoundary> newOb = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
 		if (newOb.isEmpty())
 			throw new NotFoundException("No project found with the name provided");
-		else if (newOb.get().getMemberList().contains(email) == false)
-			throw new InputException("User provided isn't a member of the project.Project Name: " + projectName
-					+ "User Email: " + email);
+		List<String> memberList = Arrays.asList((String[]) newOb.get().getObjectDetails().get("member list"));
+		if (memberList.contains(email) == false)
+			throw new NoPremissionException("User provided isn't a member of the project.Project Name: " + projectName
+					+ " User Email: " + email);
 		return user;
 	}
 
 	public void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName,
-			boolean forUpdate) throws RuntimeException {
+			boolean forUpdate) {
 		List<Object> currentMemberList = new ArrayList<>();
 
 		for (Object member : newMemberList) {
@@ -160,75 +277,8 @@ public class ProjectManagementApp implements MiniAppAbstractionWithUpdateSupport
 
 	}
 
-	@Override
-	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
-		if (input.getCommandAttributes() == null)
-			throw new InputException("No Command attributes provided");
-
-		if (input.getCommandAttributes().containsKey("project name"))
-			throw new InputException("project name cannot be changed");
-
-		if (input.getTargetObject() == null || input.getTargetObject().getObjectId() == null)
-			throw new InputException("No object provided in Target Object");
-
-		ObjectBoundary targetObject = objectService.retrieveObjectForUpdateForMiniApps(
-				input.getTargetObject().getObjectId().getSuperapp(), input.getTargetObject().getObjectId().getId(),
-				input.getInvokedBy().getUserId().getSuperapp(), input.getInvokedBy().getUserId().getEmail());
-
-		if (!targetObject.getActive())
-			throw new InputException("cannot update an inactive object");
-
-		UserBoundary user = getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
-				targetObject.getObjectDetails().get("project name").toString(),
-				input.getInvokedBy().getUserId().getEmail());
-
-		if (targetObject.getType().compareTo(type) != 0)
-			throw new UnauthorizedException("Cannot update objects of another mini app ");
-
-		if (input.getCommandAttributes().get("team leader") != null) {
-			if (targetObject.getObjectDetails().get("team leader").toString()
-					.compareTo(user.getUserId().getEmail()) != 0)
-				throw new UnauthorizedException("Only the team leader can change the team leader of the project");
-			else
-				targetObject.getObjectDetails().put("team leader", input.getCommandAttributes().get("team leader"));
-		}
-
-		if (input.getCommandAttributes().get("member list") != null) {
-			if (targetObject.getObjectDetails().get("team leader").toString()
-					.compareTo(user.getUserId().getEmail()) != 0)
-				throw new UnauthorizedException("Only the team leader can change the member list of the project");
-			else {
-				List<Object> memberList = (List) input.getCommandAttributes().get("member list");
-
-				String[] array = (String[]) targetObject.getObjectDetails().get("member list");
-				List<String> oldMemberList = Arrays.asList(array);
-
-				addMembersToObject(targetObject, memberList,
-						targetObject.getObjectDetails().get("project name").toString(), true);
-				updateMembersForRelatedObjects(memberList, oldMemberList,
-						targetObject.getObjectDetails().get("project name").toString());
-
-			}
-
-		}
-
-		user.setRole(UserRoleEnum.SUPERAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
-
-		objectService.updateAnObject(input.getTargetObject().getObjectId().getSuperapp(),
-				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), targetObject);
-
-		user.setRole(UserRoleEnum.MINIAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
-
-		return targetObject;
-	}
-
-	public void updateMembersForRelatedObjects(List<Object> memberList, List<String> oldMemberList, String projectName)
-			throws RuntimeException {
+	public void updateMembersForRelatedObjects(List<Object> memberList, List<String> oldMemberList,
+			String projectName) {
 		ArrayList<String> memberArrayList = new ArrayList<>();
 		ArrayList<String> oldMemberArrayList = new ArrayList<>();
 

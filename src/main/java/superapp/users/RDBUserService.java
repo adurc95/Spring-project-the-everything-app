@@ -1,22 +1,19 @@
 package superapp.users;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Pattern;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import exception.DeprecationException;
 import exception.InputException;
 import exception.NotFoundException;
+import exception.UnauthorizedException;
 
 @Service
-public class RDBUserService implements MiniAppSupportUserService {
+public class RDBUserService implements EnhancedUsersService {
 	private UserDao userDao;
 	private UserConverter userConverter;
 	private String superApp;
@@ -33,17 +30,13 @@ public class RDBUserService implements MiniAppSupportUserService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<UserBoundary> getSpecificUser(String superApp, String email) throws RuntimeException {
+	public Optional<UserBoundary> getSpecificUser(String superApp, String email){
 		String id = this.userConverter.convertToEntityId(superApp, email);
 		Optional<UserEntity> entityOp = this.userDao.findById(id);
 		Optional<UserBoundary> boundaryOp = entityOp.map(this.userConverter::toBoundary);
 
-		if (boundaryOp.isEmpty()) {
-			System.err.println("* user not found ");
-			throw new NotFoundException("could not find User by id: " + email);
-		} else {
-			System.err.println("* " + boundaryOp.get());
-		}
+		if (boundaryOp.isEmpty())
+			throw new UnauthorizedException("The request lacks valid authentication credentials No User found with the following  email: " + email);
 
 		return boundaryOp;
 	}
@@ -121,15 +114,6 @@ public class RDBUserService implements MiniAppSupportUserService {
 			entity.setUsername(update.getUsername());
 		}
 		entity = this.userDao.save(entity);
-	}
-
-	public UserBoundary getSpecificUserForTransactions(String superApp, String email) {
-		String id = this.userConverter.convertToEntityId(superApp, email);
-		UserEntity entityOp = this.userDao.findById(id)
-				.orElseThrow(() -> new NotFoundException("*Could not find user for update by id: " + id));
-		UserBoundary boundaryOp = userConverter.toBoundary(entityOp);
-
-		return boundaryOp;
 	}
 
 }

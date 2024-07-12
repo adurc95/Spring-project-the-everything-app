@@ -6,21 +6,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import exception.InputException;
-import exception.NoPremissionException;
-import superapp.users.EnhancedUsersService;
-import superapp.users.UserRoleEnum;
+
 
 @RestController
 @RequestMapping(path = { "superapp/miniapp" })
 public class CommandController {
 	private MiniAppCommandsService commandService;
-	private EnhancedUsersService userService;
+	
 
-	public CommandController(MiniAppCommandsService commandService, EnhancedUsersService userService) {
+	public CommandController(MiniAppCommandsService commandService) {
 		this.commandService = commandService;
-		this.userService = userService;
+		
 	}
 
 	@PostMapping(path = {

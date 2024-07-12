@@ -3,7 +3,7 @@ package superapp.superappobjects;
 import java.util.List;
 import java.util.Optional;
 
-public interface ExpandedObjectService extends ObjectService {
+public interface EnhancedObjectService extends ObjectService {
 	@Deprecated
 	public List<ObjectBoundary> getAllObjects();
 	public List<ObjectBoundary> getAllObjects(String userSuperapp,String email,int size, int page);

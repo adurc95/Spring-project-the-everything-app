@@ -1,13 +1,9 @@
 package superapp.superappobjects;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-
 import jakarta.persistence.AttributeConverter;
-import jakarta.persistence.Converter;
 
 
 public class ConverterListToString implements AttributeConverter<List<String>, String>{

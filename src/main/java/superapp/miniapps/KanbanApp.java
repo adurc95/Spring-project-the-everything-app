@@ -5,28 +5,20 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import exception.InputException;
 import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
-import superapp.superappobjects.ExpandedObjectService;
 import superapp.superappobjects.Location;
 import superapp.superappobjects.MiniAppSupportObjectService;
 import superapp.superappobjects.ObjectBoundary;
-import superapp.superappobjects.ObjectConverter;
-import superapp.superappobjects.ObjectDao;
 import superapp.users.UserBoundary;
 import superapp.users.UserRoleEnum;
 import superapp.users.UserService;
 
 @Component("Kanban App")
-public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
+public class KanbanApp implements MiniAppAbstraction {
 
 	private List<String> category = Arrays.asList("backlog", "to do", "in progress", "done", "archive");
 
@@ -130,8 +122,7 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		if (input.getTargetObject() == null || input.getTargetObject().getObjectId() == null)
 			throw new InputException("No object provided in Target Object");
 
-		ObjectBoundary targetObject = null;
-		targetObject = objectService.retrieveObjectForUpdateForMiniApps(
+		ObjectBoundary targetObject = objectService.retrieveObjectForUpdateForMiniApps(
 				input.getTargetObject().getObjectId().getSuperapp(), input.getTargetObject().getObjectId().getId(),
 				input.getInvokedBy().getUserId().getSuperapp(), input.getInvokedBy().getUserId().getEmail());
 
@@ -145,27 +136,34 @@ public class KanbanApp implements MiniAppAbstractionWithUpdateSupport {
 		if (targetObject.getType().compareTo(type) != 0)
 			throw new UnauthorizedException("Cannot update objects of another mini app ");
 
-		if (input.getCommandAttributes().get("description") != null)
-			targetObject.getObjectDetails().put("description", input.getCommandAttributes().get("description"));
-		if (input.getCommandAttributes().get("title") != null)
-			targetObject.getObjectDetails().put("title", input.getCommandAttributes().get("title"));
-		if (input.getCommandAttributes().get("status") != null)
-			targetObject.getObjectDetails().put("status", input.getCommandAttributes().get("status"));
+		if (input.getCommandAttributes().get("active") != null) {
+			input.getTargetObject().setObjectId(targetObject.getObjectId());
+			targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+		} else {
 
-		if (input.getCommandAttributes().get("member list") != null) {
+			if (input.getCommandAttributes().get("description") != null)
+				targetObject.getObjectDetails().put("description", input.getCommandAttributes().get("description"));
+			if (input.getCommandAttributes().get("title") != null)
+				targetObject.getObjectDetails().put("title", input.getCommandAttributes().get("title"));
+			if (input.getCommandAttributes().get("status") != null)
+				targetObject.getObjectDetails().put("status", input.getCommandAttributes().get("status"));
 
-			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
+			if (input.getCommandAttributes().get("member list") != null) {
 
-			addMembersToObject(targetObject, memberList,
-					targetObject.getObjectDetails().get("project name").toString());
+				List<Object> memberList = (List) input.getCommandAttributes().get("member list");
 
+				addMembersToObject(targetObject, memberList,
+						targetObject.getObjectDetails().get("project name").toString());
+
+			}
 		}
+
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
 		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), user);
 
-		objectService.updateAnObject(input.getTargetObject().getObjectId().getSuperapp(),
-				input.getTargetObject().getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
+		targetObject = objectService.updateAnObject(targetObject.getObjectId().getSuperapp(),
+				targetObject.getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), targetObject);
 
 		user.setRole(UserRoleEnum.MINIAPP_USER);

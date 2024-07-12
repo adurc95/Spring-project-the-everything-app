@@ -5,22 +5,15 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
-import javax.naming.NoPermissionException;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import exception.InputException;
-import exception.NotFoundException;
 import exception.UnauthorizedException;
 import superapp.miniapps.MiniAppAbstraction;
-import superapp.miniapps.MiniAppAbstractionWithUpdateSupport;
-import superapp.superappobjects.ExpandedObjectService;
 import superapp.superappobjects.MiniAppSupportObjectService;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectId;
@@ -57,6 +50,9 @@ public class RDBCommandService implements MiniAppCommandsService {
 
 		Object array[] = new Object[5];
 
+		UserBoundary user = this.userService.getSpecificUser(commandBoundary.getInvokedBy().getUserId().getSuperapp(),
+				commandBoundary.getInvokedBy().getUserId().getEmail()).get();
+
 		commandBoundary.getCommandId().setId(UUID.randomUUID().toString());
 		commandBoundary.getCommandId().setMiniapp(miniapp);
 		commandBoundary.getCommandId().setSuperapp(this.superAppName);
@@ -64,20 +60,15 @@ public class RDBCommandService implements MiniAppCommandsService {
 
 		Optional<ObjectBoundary> ob = objectService.retrieveObject(
 				commandBoundary.getTargetObject().getObjectId().getSuperapp(),
-				commandBoundary.getTargetObject().getObjectId().getId(),
-				commandBoundary.getInvokedBy().getUserId().getSuperapp(),
-				commandBoundary.getInvokedBy().getUserId().getEmail());
+				commandBoundary.getTargetObject().getObjectId().getId(), user.getUserId().getSuperapp(),
+				user.getUserId().getEmail());
 
 		if (ob.isEmpty())
 			throw new InputException("Command's targetObject was not found in DB");
 		if (!ob.get().getActive())
 			throw new InputException("Command's targetObject is not active");
 
-		Optional<UserBoundary> user = this.userService.getSpecificUser(
-				commandBoundary.getInvokedBy().getUserId().getSuperapp(),
-				commandBoundary.getInvokedBy().getUserId().getEmail());
-
-		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
+		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
 			throw new UnauthorizedException("you are unathorized to use this function");
 
 		CommandEntity entity = this.commandConverter.toEntity(commandBoundary);
@@ -138,7 +129,6 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Transactional(readOnly = false)
 	public Object[] addMiniAppObject(MiniAppCommandBoundary input) {
 		Object[] output = new Object[2];
-		boolean thrown = false;
 		MiniAppAbstraction miniapp = null;
 		ObjectBoundary newOb = null;
 
@@ -198,14 +188,14 @@ public class RDBCommandService implements MiniAppCommandsService {
 	@Transactional(readOnly = false)
 	public Object[] updateMiniAppObject(MiniAppCommandBoundary input) {
 		Object[] output = new Object[2];
-		MiniAppAbstractionWithUpdateSupport miniapp = null;
+		MiniAppAbstraction miniapp = null;
 		ObjectBoundary newOb = null;
 
 		setGeneralCommandFields(input);
 
 		try {
 			miniapp = this.applicationContext.getBean(input.getCommandId().getMiniapp(),
-					MiniAppAbstractionWithUpdateSupport.class);
+					MiniAppAbstraction.class);
 		} catch (Exception e) {
 			throw new InputException("Couldn't find any miniapps with the provided name");
 		}
@@ -216,8 +206,11 @@ public class RDBCommandService implements MiniAppCommandsService {
 		newOb = miniapp.updateMiniAppObject(input);
 
 		output[0] = "Success";
-		output[1] = newOb;
-		invokeCommand(input, input.getCommandId().getMiniapp());
+		if (newOb.getActive()) {
+			output[1] = newOb;
+			invokeCommand(input, input.getCommandId().getMiniapp());
+		} else
+			output[1] = "Mini App object deactivated successfully";
 
 		return output;
 	}

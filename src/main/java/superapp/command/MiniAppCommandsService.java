@@ -1,8 +1,5 @@
 package superapp.command;
 
-import java.util.List;
-
-import superapp.superappobjects.ObjectBoundary;
 
 public interface MiniAppCommandsService extends EnhancedCommandService {
 	public Object[] addMiniAppObject(MiniAppCommandBoundary input);

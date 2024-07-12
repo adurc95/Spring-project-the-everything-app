@@ -68,6 +68,10 @@ public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 
 	public List<ObjectEntity> findAllByTypeAndProjectNameAndActive(@Param("type") String type,
 			@Param("projectName") String projectName, @Param("active") boolean active, Pageable pageable);
+	
+	public List<ObjectEntity> findAllByEventDateBetweenAndActiveAndProjectName(
+			@Param("minEventDate") Date startDate, @Param("maxEventDate") Date endDate, @Param("active") boolean active,
+			@Param("projectName") String projectName);
 
 	@Query(value = "SELECT * FROM object_table  WHERE type = :type And active = :active AND member_list LIKE :memberList", nativeQuery = true)
 	public List<ObjectEntity> findByTypeAndActiveAndByMemberListContaining(@Param("type") String type,
@@ -86,8 +90,19 @@ public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 			+ "AND EXTRACT(MONTH FROM e.eventDate) = EXTRACT(MONTH FROM CAST(:newDate AS timestamp)) "
 			+ "AND EXTRACT(DAY FROM e.eventDate) = EXTRACT(DAY FROM CAST(:newDate AS timestamp)) "
 			+ "AND e.active = :active " + "AND ((e.startTime < :endTime AND e.endTime >= :endTime) "
-			+ "     OR (:startTime >= e.startTime AND :startTime < e.endTime) OR (:startTime < e.endTime AND :endTime >= e.endTime) OR (e.startTime >= :startTime AND e.startTime < :endTime))")
+			+ "     OR (:startTime >= e.startTime AND :startTime < e.endTime) 	OR (:startTime < e.endTime AND :endTime >= e.endTime) OR (e.startTime >= :startTime AND e.startTime < :endTime) )")
 	public List<ObjectEntity> checkEventConstraints(@Param("newDate") Date date, @Param("startTime") double startTime,
 			@Param("endTime") double endTime, @Param("active") boolean active);
+	
+	@Query("SELECT e FROM ObjectEntity e "
+			+ "WHERE EXTRACT(YEAR FROM e.eventDate) = EXTRACT(YEAR FROM CAST(:newDate AS timestamp)) "
+			+ "AND EXTRACT(MONTH FROM e.eventDate) = EXTRACT(MONTH FROM CAST(:newDate AS timestamp)) "
+			+ "AND EXTRACT(DAY FROM e.eventDate) = EXTRACT(DAY FROM CAST(:newDate AS timestamp)) "
+			+ "AND e.active = :active " +"And e.id != :id "+ "AND ((e.startTime < :endTime AND e.endTime >= :endTime) "
+			+ "     OR (:startTime >= e.startTime AND :startTime < e.endTime) 	OR (:startTime < e.endTime AND :endTime >= e.endTime) OR (e.startTime >= :startTime AND e.startTime < :endTime) )")
+	public List<ObjectEntity> checkEventConstraints(@Param("newDate") Date date, @Param("startTime") double startTime,
+			@Param("endTime") double endTime, @Param("active") boolean active, @Param("id") String id);
+
+	
 
 }

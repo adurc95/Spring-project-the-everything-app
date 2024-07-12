@@ -1,32 +1,27 @@
 package superapp;
 
 import java.util.Collections;
-import java.util.Map;
 import java.util.stream.IntStream;
-
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-
 import superapp.superappobjects.CreatedBy;
-import superapp.superappobjects.ExpandedObjectService;
+import superapp.superappobjects.EnhancedObjectService;
 import superapp.superappobjects.Location;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.superappobjects.ObjectId;
 import superapp.users.NewUserBoundary;
 import superapp.users.UserBoundary;
-import superapp.users.UserIdBoundary;
 import superapp.users.UserRoleEnum;
 import superapp.users.UserService;
 
 @Component
 @Profile("test")
 public class Initialization implements CommandLineRunner {
-	private ExpandedObjectService objectService;
+	private EnhancedObjectService objectService;
 	private UserService userService;
 
-	public Initialization(ExpandedObjectService objectService, UserService userService) {
+	public Initialization(EnhancedObjectService objectService, UserService userService) {
 		this.objectService = objectService;
 		this.userService = userService;
 	}

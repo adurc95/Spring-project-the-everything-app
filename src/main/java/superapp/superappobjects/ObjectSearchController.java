@@ -7,14 +7,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.databind.ser.std.StdKeySerializers.Default;
+
 
 @RestController
 @RequestMapping(path = { "/superapp/objects/search" })
 public class ObjectSearchController {
-	private ExpandedObjectService objectService;
+	private EnhancedObjectService objectService;
 
-	public ObjectSearchController(ExpandedObjectService objectService) {
+	public ObjectSearchController(EnhancedObjectService objectService) {
 		this.objectService = objectService;
 
 	}

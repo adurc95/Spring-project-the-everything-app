@@ -21,9 +21,9 @@ import exception.NotFoundException;
 @RestController
 @RequestMapping(path = { "/superapp/objects" })
 public class ObjectController {
-	private ExpandedObjectService superAppService;
+	private EnhancedObjectService superAppService;
 	
-	public ObjectController(ExpandedObjectService superAppService) {
+	public ObjectController(EnhancedObjectService superAppService) {
 		this.superAppService = superAppService;
 	}
 	@PostMapping(
