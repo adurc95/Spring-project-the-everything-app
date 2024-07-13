@@ -62,14 +62,13 @@ public class KanbanApp implements MiniAppAbstraction {
 			newOb.getObjectDetails().put("description", "");
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		newOb = this.objectService.createAnObject(newOb);
 
 		user.setRole(UserRoleEnum.MINIAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
+
 		return newOb;
 	}
 
@@ -87,8 +86,11 @@ public class KanbanApp implements MiniAppAbstraction {
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetObject[1];
 
 		if (input.getCommandAttributes().get("active") != null) {
-			input.getTargetObject().setObjectId(targetObject.getObjectId());
-			targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+			if ((boolean) input.getCommandAttributes().get("active"))
+				throw new InputException(
+						"The target object is already active: " + targetObject.getObjectId().toString());
+			else
+				targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
 		} else {
 			if (input.getCommandAttributes().get("status") != null
 					&& category.contains(input.getCommandAttributes().get("status").toString()) == false)
@@ -113,16 +115,14 @@ public class KanbanApp implements MiniAppAbstraction {
 		}
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		targetObject = objectService.updateAnObject(targetObject.getObjectId().getSuperapp(),
 				targetObject.getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), targetObject);
 
 		user.setRole(UserRoleEnum.MINIAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		return targetObject;
 	}

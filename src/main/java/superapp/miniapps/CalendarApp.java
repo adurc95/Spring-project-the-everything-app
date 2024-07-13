@@ -93,14 +93,13 @@ public class CalendarApp implements MiniAppAbstraction {
 			newOb.getObjectDetails().put("title", "");
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		newOb = this.objectService.createAnObject(newOb);
 
 		user.setRole(UserRoleEnum.MINIAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
+
 		return newOb;
 	}
 
@@ -174,9 +173,12 @@ public class CalendarApp implements MiniAppAbstraction {
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetEvent[1];
 		boolean dateOrTimeChanged = false;
 
-		if (input.getCommandAttributes().get("active")!=null) {
-			input.getTargetObject().setObjectId(targetObject.getObjectId());
-			targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+		if (input.getCommandAttributes().get("active") != null) {
+			if ((boolean) input.getCommandAttributes().get("active"))
+				throw new InputException(
+						"The target object is already active: " + targetObject.getObjectId().toString());
+			else
+				targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
 		} else {
 			if (input.getCommandAttributes().get("event date") != null) {
 				targetObject.getObjectDetails().put("event date", input.getCommandAttributes().get("event date"));
@@ -223,16 +225,14 @@ public class CalendarApp implements MiniAppAbstraction {
 		}
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		targetObject = objectService.updateAnObject(targetObject.getObjectId().getSuperapp(),
 				targetObject.getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), targetObject);
 
 		user.setRole(UserRoleEnum.MINIAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		return targetObject;
 	}

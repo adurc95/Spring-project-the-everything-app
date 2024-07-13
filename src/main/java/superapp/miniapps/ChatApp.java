@@ -1,8 +1,12 @@
 package superapp.miniapps;
 
 import java.util.List;
+
+import javax.naming.NoPermissionException;
+
 import org.springframework.stereotype.Component;
 import exception.InputException;
+import exception.NoPremissionException;
 import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.miniapps.ProjectManagementApp.eAction;
@@ -57,14 +61,12 @@ public class ChatApp implements MiniAppAbstraction {
 			newOb.getObjectDetails().put("message", "");
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		newOb = this.objectService.createAnObject(newOb);
 
 		user.setRole(UserRoleEnum.MINIAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		return newOb;
 	}
@@ -110,8 +112,18 @@ public class ChatApp implements MiniAppAbstraction {
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetMessage[1];
 
 		if (input.getCommandAttributes().get("active") != null) {
-			input.getTargetObject().setObjectId(targetObject.getObjectId());
-			targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+
+			if ((boolean) input.getCommandAttributes().get("active"))
+				throw new InputException(
+						"The target object is already active: " + targetObject.getObjectId().toString());
+			else {
+				if (user.getUsername().compareTo(targetObject.getObjectDetails().get("sent by").toString()) == 0)
+					targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+				else
+					throw new NoPremissionException("Only the user that sent the message can delete it");
+
+			}
+
 		} else {
 			if (input.getCommandAttributes().get("message") != null) {
 				targetObject.getObjectDetails().put("message", input.getCommandAttributes().get("message"));
@@ -119,16 +131,14 @@ public class ChatApp implements MiniAppAbstraction {
 
 		}
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		targetObject = objectService.updateAnObject(targetObject.getObjectId().getSuperapp(),
 				targetObject.getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), targetObject);
 
 		user.setRole(UserRoleEnum.MINIAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		return targetObject;
 	}

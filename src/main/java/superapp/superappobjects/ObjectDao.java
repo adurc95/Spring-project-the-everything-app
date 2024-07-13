@@ -102,6 +102,10 @@ public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 			+ "     OR (:startTime >= e.startTime AND :startTime < e.endTime) 	OR (:startTime < e.endTime AND :endTime >= e.endTime) OR (e.startTime >= :startTime AND e.startTime < :endTime) )")
 	public List<ObjectEntity> checkEventConstraints(@Param("newDate") Date date, @Param("startTime") double startTime,
 			@Param("endTime") double endTime, @Param("active") boolean active, @Param("id") String id);
+	
+	@Modifying
+	@Query("UPDATE ObjectEntity SET active = false WHERE projectName = :projectName")
+	public void deactivateAllObjectRelatedToProjectName(@Param("projectName") String projectName);
 
 	
 

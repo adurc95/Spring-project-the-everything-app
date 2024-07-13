@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import exception.DeprecationException;
@@ -63,7 +64,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		}
 
 		return boundaryOp;
-		
+
 	}
 
 	@Override
@@ -422,6 +423,12 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			String projectName) {
 		return superAppDao.findAllByEventDateBetweenAndActiveAndProjectName(startDate, endDate, true, projectName)
 				.stream().map(entity -> objectConverter.toBoundary(entity)).toList();
+	}
+
+	@Override
+	public void deactivateAllObjectRelatedToProjectName(String projectName) {
+		superAppDao.deactivateAllObjectRelatedToProjectName(projectName);
+
 	}
 
 }

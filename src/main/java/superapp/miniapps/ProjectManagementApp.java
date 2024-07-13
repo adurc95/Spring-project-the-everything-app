@@ -143,8 +143,15 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetProject[1];
 
 		if (input.getCommandAttributes().get("active") != null) {
-			input.getTargetObject().setObjectId(targetObject.getObjectId());
-			targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+			if ((boolean) input.getCommandAttributes().get("active"))
+				throw new InputException(
+						"The target object is already active: " + targetObject.getObjectId().toString());
+			else {
+				targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+				deactivateAllRelatedObject(targetObject.getObjectDetails().get("project name").toString());
+
+			}
+			//checking if it was needed ---> input.getTargetObject().setObjectId(targetObject.getObjectId());
 
 		} else {
 			boolean teamLeaderAuthentication = false;
@@ -186,16 +193,14 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 		}
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		targetObject = objectService.updateAnObject(targetObject.getObjectId().getSuperapp(),
 				targetObject.getObjectId().getId(), input.getInvokedBy().getUserId().getSuperapp(),
 				input.getInvokedBy().getUserId().getEmail(), targetObject);
 
 		user.setRole(UserRoleEnum.MINIAPP_USER);
-		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
-				input.getInvokedBy().getUserId().getEmail(), user);
+		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
 		return targetObject;
 	}
@@ -292,7 +297,6 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 		return userAndObjectBoundary;
 	}
 
-	
 	private void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName,
 			boolean forUpdate) {
 		List<Object> currentMemberList = new ArrayList<>();
@@ -307,7 +311,8 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 			}
 
 		}
-		if (forUpdate == false && newOb.getObjectDetails().get("team leader") != null &&currentMemberList.contains(newOb.getObjectDetails().get("team leader")) == false)
+		if (forUpdate == false && newOb.getObjectDetails().get("team leader") != null
+				&& currentMemberList.contains(newOb.getObjectDetails().get("team leader")) == false)
 			currentMemberList.add(newOb.getObjectDetails().get("team leader"));
 		newOb.getObjectDetails().put("member list", currentMemberList.toArray());
 
@@ -337,8 +342,7 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 
 	}
 
-	
-	private void deactivateAllRelatedObject() {
-	
+	private void deactivateAllRelatedObject(String projectName) {
+		objectService.deactivateAllObjectRelatedToProjectName(projectName);
 	}
 }

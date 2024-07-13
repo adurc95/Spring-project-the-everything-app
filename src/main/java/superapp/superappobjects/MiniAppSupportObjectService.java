@@ -5,6 +5,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.repository.query.Param;
+
 
 public interface MiniAppSupportObjectService extends EnhancedObjectService {
 
@@ -27,5 +29,7 @@ public interface MiniAppSupportObjectService extends EnhancedObjectService {
 
 	public List<ObjectBoundary> findAllByEventDateBetweenAndActiveAndProjectName(Date startDate, Date endDate,
 			String projectName);
+	
+	public void deactivateAllObjectRelatedToProjectName(@Param("projectName") String projectName);
 
 }
