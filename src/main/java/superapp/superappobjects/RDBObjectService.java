@@ -46,7 +46,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 	}
 
 	@Override
-	// @Transactional(readOnly = true)
+	@Transactional(readOnly = true)
 	public Optional<ObjectBoundary> retrieveObject(String superApp, String id, String userSuperapp, String email) {
 		Optional<UserBoundary> user = this.userService.getSpecificUser(userSuperapp, email);
 		if (user == null)
@@ -63,6 +63,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 		}
 
 		return boundaryOp;
+		
 	}
 
 	@Override

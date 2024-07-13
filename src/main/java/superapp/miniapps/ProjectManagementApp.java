@@ -7,11 +7,11 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.stereotype.Component;
 import exception.InputException;
 import exception.NoPremissionException;
 import exception.NotFoundException;
+import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.Location;
@@ -26,6 +26,10 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	private EnhancedUsersService userService;
 	private MiniAppSupportObjectService objectService;
 	static String type = "project";
+
+	public enum eAction {
+		ADD, ADD_PROJECT, GET_ALL, GET_ALL_PROJECT, UPDATE;
+	}
 
 	public ProjectManagementApp(EnhancedUsersService userService, MiniAppSupportObjectService objectService) {
 		super();
@@ -53,32 +57,15 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	 */
 	@Override
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-
-		if (input.getCommandAttributes() == null)
-			throw new InputException("No Command attributes provided");
-
-		if (input.getCommandAttributes().get("project name") == null)
-			throw new InputException("No project name provided");
-
-		ObjectBoundary newOb = new ObjectBoundary();
+		Object[] userAndNewProject = initialValidation(input, eAction.ADD_PROJECT, type, type);
+		UserBoundary user = (UserBoundary) userAndNewProject[0];
+		ObjectBoundary newOb = (ObjectBoundary) userAndNewProject[1];
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
 		if (doesProjectExist(projectName))
 			throw new InputException("There's already a project with the name provided -----> " + projectName);
 
-		UserBoundary user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
-				input.getInvokedBy().getUserId().getSuperapp());
-
-		newOb.setObjectDetails(new HashMap<>());
-		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
-
 		newOb.getObjectDetails().put("team leader", user.getUserId().getEmail());
-		newOb.setAlias("project");
-		newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
-		newOb.setLocation(new Location(0, 0));
-		newOb.setType(type);
-		newOb.setCreationTimestamp(new Date());
-		newOb.setActive(true);
 
 		if (input.getCommandAttributes().get("member list") != null) {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
@@ -119,11 +106,10 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	 */
 	@Override
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
-		List<ObjectBoundary> ob = null;
-
 		validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
 				input.getInvokedBy().getUserId().getSuperapp());
 
+		List<ObjectBoundary> ob = null;
 		String member = "%" + input.getInvokedBy().getUserId().getEmail().trim() + "%";
 		ob = objectService.findByTypeAndActiveAndByMemberListContaining(type, true, member);
 
@@ -152,28 +138,9 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	 */
 	@Override
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
-		if (input.getCommandAttributes() == null)
-			throw new InputException("No Command attributes provided");
-
-		if (input.getCommandAttributes().containsKey("project name"))
-			throw new InputException("project name cannot be changed");
-
-		if (input.getTargetObject() == null || input.getTargetObject().getObjectId() == null)
-			throw new InputException("No object provided in Target Object");
-
-		ObjectBoundary targetObject = objectService.retrieveObjectForUpdateForMiniApps(
-				input.getTargetObject().getObjectId().getSuperapp(), input.getTargetObject().getObjectId().getId(),
-				input.getInvokedBy().getUserId().getSuperapp(), input.getInvokedBy().getUserId().getEmail());
-
-		if (!targetObject.getActive())
-			throw new NoPremissionException("cannot update an inactive object");
-
-		UserBoundary user = getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
-				targetObject.getObjectDetails().get("project name").toString(),
-				input.getInvokedBy().getUserId().getEmail());
-
-		if (targetObject.getType().compareTo(type) != 0)
-			throw new NoPremissionException("Cannot update objects of another mini app ");
+		Object[] userAndTargetProject = initialValidation(input, eAction.UPDATE, type, type);
+		UserBoundary user = (UserBoundary) userAndTargetProject[0];
+		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetProject[1];
 
 		if (input.getCommandAttributes().get("active") != null) {
 			input.getTargetObject().setObjectId(targetObject.getObjectId());
@@ -191,9 +158,7 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 					targetObject.getObjectDetails().put("team leader", input.getCommandAttributes().get("team leader"));
 					teamLeaderAuthentication = true;
 				}
-
 			}
-
 			if (input.getCommandAttributes().get("member list") != null) {
 
 				if (teamLeaderAuthentication == false && targetObject.getObjectDetails().get("team leader").toString()
@@ -201,16 +166,17 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 					throw new NoPremissionException("Only the team leader can change the member list of the project");
 				else {
 					List<Object> newMemberList = (List) input.getCommandAttributes().get("member list");
-					
-                    if(teamLeaderAuthentication && newMemberList.contains(targetObject.getObjectDetails().get("team leader"))==false)
-                         newMemberList.add(targetObject.getObjectDetails().get("team leader"));
-                    
+
+					if (teamLeaderAuthentication
+							&& newMemberList.contains(targetObject.getObjectDetails().get("team leader")) == false)
+						newMemberList.add(targetObject.getObjectDetails().get("team leader"));
+
 					String[] array = (String[]) targetObject.getObjectDetails().get("member list");
 					List<String> oldMemberList = Arrays.asList(array);
 
 					addMembersToObject(targetObject, newMemberList,
 							targetObject.getObjectDetails().get("project name").toString(), true);
-					
+
 					updateMembersForRelatedObjects(newMemberList, oldMemberList,
 							targetObject.getObjectDetails().get("project name").toString());
 
@@ -265,7 +231,69 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 		return user;
 	}
 
-	public void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName,
+	public Object[] initialValidation(MiniAppCommandBoundary input, eAction action, String alias, String type) {
+		if (input.getCommandAttributes() == null)
+			throw new InputException("No Command attributes provided");
+
+		Object[] userAndObjectBoundary = new Object[2];
+		UserBoundary user;
+
+		if (action != eAction.UPDATE) {
+			if (action != eAction.GET_ALL_PROJECT)
+				if (input.getCommandAttributes().get("project name") == null)
+					throw new InputException("No project name provided in command attributes");
+
+			if (action != eAction.ADD_PROJECT && action != eAction.GET_ALL_PROJECT)
+				user = getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+						input.getCommandAttributes().get("project name").toString(),
+						input.getInvokedBy().getUserId().getEmail());
+			else
+				user = validateMiniAppUser(input.getInvokedBy().getUserId().getEmail(),
+						input.getInvokedBy().getUserId().getSuperapp());
+
+			userAndObjectBoundary[0] = user;
+		}
+
+		if (eAction.GET_ALL == action || eAction.GET_ALL_PROJECT == action)
+			return userAndObjectBoundary;
+
+		if (action == eAction.ADD || action == eAction.ADD_PROJECT) {
+			ObjectBoundary newOb = new ObjectBoundary();
+			newOb.setObjectDetails(new HashMap<>());
+			newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
+			newOb.setAlias(alias);
+			newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
+			newOb.setLocation(new Location(0, 0));
+			newOb.setType(type);
+			newOb.setCreationTimestamp(new Date());
+			newOb.setActive(true);
+			userAndObjectBoundary[1] = newOb;
+			return userAndObjectBoundary;
+		}
+		if (action == eAction.UPDATE) {
+			if (input.getTargetObject() == null || input.getTargetObject().getObjectId() == null)
+				throw new InputException("No object provided in Target Object");
+
+			ObjectBoundary targetObject = objectService.retrieveObjectForUpdateForMiniApps(
+					input.getTargetObject().getObjectId().getSuperapp(), input.getTargetObject().getObjectId().getId(),
+					input.getInvokedBy().getUserId().getSuperapp(), input.getInvokedBy().getUserId().getEmail());
+			if (!targetObject.getActive())
+				throw new InputException("cannot update a inactive object");
+			if (targetObject.getType().compareTo(type) != 0)
+				throw new UnauthorizedException("Cannot update objects of another mini app ");
+
+			userAndObjectBoundary[0] = getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+					targetObject.getObjectDetails().get("project name").toString(),
+					input.getInvokedBy().getUserId().getEmail());
+			userAndObjectBoundary[1] = targetObject;
+
+			return userAndObjectBoundary;
+		}
+		return userAndObjectBoundary;
+	}
+
+	
+	private void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName,
 			boolean forUpdate) {
 		List<Object> currentMemberList = new ArrayList<>();
 
@@ -279,13 +307,14 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 			}
 
 		}
-		if (forUpdate == false && currentMemberList.contains(newOb.getObjectDetails().get("team leader")) == false)
+		if (forUpdate == false && newOb.getObjectDetails().get("team leader") != null &&currentMemberList.contains(newOb.getObjectDetails().get("team leader")) == false)
 			currentMemberList.add(newOb.getObjectDetails().get("team leader"));
 		newOb.getObjectDetails().put("member list", currentMemberList.toArray());
 
 	}
 
-	public void updateMembersForRelatedObjects(List<Object> memberList, List<String> oldMemberList,
+	private void updateMembersForRelatedObjects(List<Object> memberList, List<String> oldMemberList,
+
 			String projectName) {
 		ArrayList<String> memberArrayList = new ArrayList<>();
 		ArrayList<String> oldMemberArrayList = new ArrayList<>();
@@ -308,4 +337,8 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 
 	}
 
+	
+	private void deactivateAllRelatedObject() {
+	
+	}
 }

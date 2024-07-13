@@ -2,15 +2,11 @@ package superapp.miniapps;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import exception.InputException;
-import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
-import superapp.superappobjects.CreatedBy;
-import superapp.superappobjects.Location;
+import superapp.miniapps.ProjectManagementApp.eAction;
 import superapp.superappobjects.MiniAppSupportObjectService;
 import superapp.superappobjects.ObjectBoundary;
 import superapp.users.UserBoundary;
@@ -26,6 +22,7 @@ public class KanbanApp implements MiniAppAbstraction {
 	private UserService userService;
 	private ProjectManagementApp managementService;
 	static String type = "kanban";
+	static String alias = "kanban task";
 
 	public KanbanApp(MiniAppSupportObjectService objectService, ProjectManagementApp managementService,
 			UserService userService) {
@@ -35,42 +32,17 @@ public class KanbanApp implements MiniAppAbstraction {
 	}
 
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-		if (input.getCommandAttributes() == null)
-			throw new InputException("No Command attributes provided");
-		if (input.getCommandAttributes().get("project name") == null)
-			throw new InputException("No project name provided in command attributes");
+		Object[] userAndNewOb = managementService.initialValidation(input, eAction.ADD, alias, type);
+		UserBoundary user = (UserBoundary) userAndNewOb[0];
+		ObjectBoundary newOb = (ObjectBoundary) userAndNewOb[1];
 		String projectName = input.getCommandAttributes().get("project name").toString();
-		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
-				projectName, input.getInvokedBy().getUserId().getEmail());
 
 		if (input.getCommandAttributes().get("status") == null)
 			throw new InputException("status not provided in command attributes");
-
 		if (category.contains(input.getCommandAttributes().get("status").toString()) == false)
 			throw new InputException(
 					"status is case sensitive, these are the options: backlog,to do,in progress,done,archive\n");
-		ObjectBoundary newOb = new ObjectBoundary();
-
-		newOb.setObjectDetails(new HashMap<>());
-		newOb.getObjectDetails().put("project name", input.getCommandAttributes().get("project name"));
 		newOb.getObjectDetails().put("status", input.getCommandAttributes().get("status"));
-
-		if (input.getCommandAttributes().get("description") != null)
-			newOb.getObjectDetails().put("description", input.getCommandAttributes().get("description"));
-		else
-			newOb.getObjectDetails().put("description", "");
-
-		if (input.getCommandAttributes().get("title") != null)
-			newOb.getObjectDetails().put("title", input.getCommandAttributes().get("title"));
-		else
-			newOb.getObjectDetails().put("title", "");
-
-		newOb.setAlias("kanban task");
-		newOb.setCreatedBy(new CreatedBy(input.getInvokedBy().getUserId()));
-		newOb.setLocation(new Location(0, 0));
-		newOb.setType(type);
-		newOb.setCreationTimestamp(new Date());
-		newOb.setActive(true);
 
 		if (input.getCommandAttributes().get("member list") != null) {
 			List<Object> memberList = (List) input.getCommandAttributes().get("member list");
@@ -78,6 +50,16 @@ public class KanbanApp implements MiniAppAbstraction {
 
 		} else
 			newOb.getObjectDetails().put("member list", "");
+
+		if (input.getCommandAttributes().get("title") != null)
+			newOb.getObjectDetails().put("title", input.getCommandAttributes().get("title"));
+		else
+			newOb.getObjectDetails().put("title", "");
+
+		if (input.getCommandAttributes().get("description") != null)
+			newOb.getObjectDetails().put("description", input.getCommandAttributes().get("description"));
+		else
+			newOb.getObjectDetails().put("description", "");
 
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
 		userService.updateUser(input.getInvokedBy().getUserId().getSuperapp(),
@@ -92,54 +74,26 @@ public class KanbanApp implements MiniAppAbstraction {
 	}
 
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
-		if (input.getCommandAttributes() == null)
-			throw new InputException("No Command attributes provided");
-
-		if (input.getCommandAttributes().get("project name") == null)
-			throw new InputException("No project name provided in command attributes");
-		String projectName = input.getCommandAttributes().get("project name").toString();
-
-		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(), projectName,
-				input.getInvokedBy().getUserId().getEmail());
-
-		return objectService.findAllByTypeAndProjectNameAndActive(type, projectName, true, size, page);
+		managementService.initialValidation(input, eAction.ADD, alias, type);
+		return objectService.findAllByTypeAndProjectNameAndActive(type,
+				input.getCommandAttributes().get("project name").toString(), true, size, page);
 
 	}
 
-	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
+	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
 
-		if (input.getCommandAttributes() == null)
-			throw new InputException("No Command attributes provided");
-
-		if (input.getCommandAttributes().containsKey("project name"))
-			throw new InputException("project name cannot be changed");
-
-		if (input.getCommandAttributes().get("status") != null
-				&& category.contains(input.getCommandAttributes().get("status").toString()) == false)
-			throw new InputException(
-					"status is case sensitive, these are the options: backlog,to do,in progress,done,archive\n");
-
-		if (input.getTargetObject() == null || input.getTargetObject().getObjectId() == null)
-			throw new InputException("No object provided in Target Object");
-
-		ObjectBoundary targetObject = objectService.retrieveObjectForUpdateForMiniApps(
-				input.getTargetObject().getObjectId().getSuperapp(), input.getTargetObject().getObjectId().getId(),
-				input.getInvokedBy().getUserId().getSuperapp(), input.getInvokedBy().getUserId().getEmail());
-
-		if (!targetObject.getActive())
-			throw new InputException("cannot update a inactive object");
-
-		UserBoundary user = managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
-				targetObject.getObjectDetails().get("project name").toString(),
-				input.getInvokedBy().getUserId().getEmail());
-
-		if (targetObject.getType().compareTo(type) != 0)
-			throw new UnauthorizedException("Cannot update objects of another mini app ");
+		Object[] userAndTargetObject = managementService.initialValidation(input, eAction.UPDATE, alias, type);
+		UserBoundary user = (UserBoundary) userAndTargetObject[0];
+		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetObject[1];
 
 		if (input.getCommandAttributes().get("active") != null) {
 			input.getTargetObject().setObjectId(targetObject.getObjectId());
 			targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
 		} else {
+			if (input.getCommandAttributes().get("status") != null
+					&& category.contains(input.getCommandAttributes().get("status").toString()) == false)
+				throw new InputException(
+						"status is case sensitive, these are the options: backlog,to do,in progress,done,archive\n");
 
 			if (input.getCommandAttributes().get("description") != null)
 				targetObject.getObjectDetails().put("description", input.getCommandAttributes().get("description"));
