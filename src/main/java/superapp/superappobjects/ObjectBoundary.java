@@ -17,7 +17,17 @@ public class ObjectBoundary {
 	private Map<String,Object> objectDetails;
 	
 	public ObjectBoundary() {}
-	
+	/*public ObjectBoundary(ObjectBoundary ob)
+	{
+		this.objectId = ob.getObjectId();
+		this.type = ob.getType();
+		this.alias = ob.getAlias();
+		this.location = ob.getLocation();
+		this.active = ob.getActive();
+		this.creationTimestamp = ob.getCreationTimestamp();
+		this.createdBy = ob.getCreatedBy();
+		this.objectDetails = ob.getObjectDetails();
+	}*/
 
 	public ObjectId getObjectId() {
 		return objectId;
