@@ -111,25 +111,18 @@ public class ChatApp implements MiniAppAbstraction {
 		UserBoundary user = (UserBoundary) userAndTargetMessage[0];
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetMessage[1];
 
-		if (input.getCommandAttributes().get("active") != null) {
-
-			if ((boolean) input.getCommandAttributes().get("active"))
-				throw new InputException(
-						"The target object is already active: " + targetObject.getObjectId().toString());
-			else {
-				if (user.getUsername().compareTo(targetObject.getObjectDetails().get("sent by").toString()) == 0)
-					targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
-				else
-					throw new NoPremissionException("Only the user that sent the message can delete it");
-
-			}
-
-		} else {
-			if (input.getCommandAttributes().get("message") != null) {
+		if (user.getUsername().compareTo(targetObject.getObjectDetails().get("sent by").toString()) == 0) {
+			if (input.getCommandAttributes().get("active") != null) {
+				if ((boolean) input.getCommandAttributes().get("active"))
+					throw new InputException(
+							"The target object is already active: " + targetObject.getObjectId().toString());
+				targetObject.setActive((boolean) input.getCommandAttributes().get("active"));
+			} else if (input.getCommandAttributes().get("message") != null) {
 				targetObject.getObjectDetails().put("message", input.getCommandAttributes().get("message"));
 			}
+		} else
+			throw new NoPremissionException("Only the user that sent the message can update it");
 
-		}
 		user.setRole(UserRoleEnum.SUPERAPP_USER);
 		userService.updateUser(user.getUserId().getSuperapp(), user.getUserId().getEmail(), user);
 
