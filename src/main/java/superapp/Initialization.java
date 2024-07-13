@@ -38,13 +38,13 @@ public class Initialization implements CommandLineRunner {
 	private void AddObjects() {
 		IntStream.range(0, 10).mapToObj(i -> {
 			ObjectBoundary boundary = new ObjectBoundary();
-			boundary.setObjectId(new ObjectId("SuperApp #" + i++, "1"));
+			boundary.setObjectId(new ObjectId("SuperApp #" + i, "1"));
 			boundary.setAlias("object #" + i);
 			boundary.setType("app");
 			boundary.setLocation(new Location(i * 2.0, i * 2.5));
 			boundary.setActive(i % 2 == 0);
 			NewUserBoundary newuser = new NewUserBoundary();
-			newuser.setEmail(i + "@" + "gmail.ai");
+			newuser.setEmail(i + "@" + "gmail.com");
 			newuser.setUsername("tom#" + i);
 			newuser.setRole(UserRoleEnum.SUPERAPP_USER);
 			newuser.setAvatar("t" + i);
