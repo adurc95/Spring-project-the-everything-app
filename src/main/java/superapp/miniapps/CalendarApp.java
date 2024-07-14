@@ -258,6 +258,7 @@ public class CalendarApp implements MiniAppAbstraction {
 
 	public Date parseDateFromString(String dateString) throws RuntimeException {
 		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+		 sdf.setLenient(false);
 		try {
 			Date date = sdf.parse(dateString);
 			return date;

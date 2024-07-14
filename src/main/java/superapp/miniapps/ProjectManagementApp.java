@@ -155,8 +155,6 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 				deactivateAllRelatedObject(targetObject.getObjectDetails().get("project name").toString());
 
 			}
-			// checking if it was needed --->
-			// input.getTargetObject().setObjectId(targetObject.getObjectId());
 
 		} else {
 			boolean teamLeaderAuthentication = false;
@@ -297,7 +295,8 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 					input.getInvokedBy().getUserId().getEmail());
 			userAndObjectBoundary[1] = targetObject;
 
-			if (input.getCommandAttributes().get("active") != null)
+			if (input.getCommandAttributes().get("active") != null
+					&& (boolean) input.getCommandAttributes().get("active") == false)
 				commandService.invokeCommand(input, input.getCommandId().getMiniapp());
 
 			return userAndObjectBoundary;
