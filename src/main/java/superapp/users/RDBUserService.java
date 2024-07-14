@@ -51,14 +51,13 @@ public class RDBUserService implements EnhancedUsersService {
 	@Transactional(readOnly = true)
 	public List<UserBoundary> getAllUsers(int size, int page) {
 		return this.userDao.findAll(PageRequest.of(page, size, Direction.DESC, "userId")).stream()
-				.map(this.userConverter::toBoundary).peek(System.err::println).toList();
+				.map(this.userConverter::toBoundary).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = false)
 	public UserBoundary createUser(NewUserBoundary newUserBoundary) {
-		System.err.println("* client requested to store newUser: " + newUserBoundary);
-
+	
 		if (newUserBoundary.getEmail() == null)
 			throw new InputException(" Unable to create new user ,no email was filled ");
 		if (!newUserBoundary.getEmail().equals("admin")) {

@@ -74,6 +74,12 @@ public class KanbanApp implements MiniAppAbstraction {
 
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
 		managementService.initialValidation(input, eAction.ADD, alias, type);
+
+		if (input.getCommandAttributes().get("size") != null)
+			size = (int) input.getCommandAttributes().get("size");
+		if (input.getCommandAttributes().get("page") != null)
+			page = (int) input.getCommandAttributes().get("page");
+
 		return objectService.findAllByTypeAndProjectNameAndActive(type,
 				input.getCommandAttributes().get("project name").toString(), true, size, page);
 

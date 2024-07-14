@@ -52,7 +52,7 @@ public class Initialization implements CommandLineRunner {
 			boundary.setCreatedBy(new CreatedBy(user.getUserId()));
 			boundary.setObjectDetails(Collections.singletonMap("app", "#" + i));
 			return this.objectService.createAnObject(boundary);
-		}).forEach(boundary -> System.err.println("* " + boundary));
+		});
 
 	}
 

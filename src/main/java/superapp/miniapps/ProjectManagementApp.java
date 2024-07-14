@@ -12,6 +12,7 @@ import exception.InputException;
 import exception.NoPremissionException;
 import exception.NotFoundException;
 import exception.UnauthorizedException;
+import superapp.command.CommandService;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.superappobjects.CreatedBy;
 import superapp.superappobjects.Location;
@@ -25,16 +26,19 @@ import superapp.users.UserRoleEnum;
 public class ProjectManagementApp implements MiniAppAbstraction {
 	private EnhancedUsersService userService;
 	private MiniAppSupportObjectService objectService;
+	private CommandService commandService;
 	static String type = "project";
 
 	public enum eAction {
 		ADD, ADD_PROJECT, GET_ALL, GET_ALL_PROJECT, UPDATE;
 	}
 
-	public ProjectManagementApp(EnhancedUsersService userService, MiniAppSupportObjectService objectService) {
+	public ProjectManagementApp(EnhancedUsersService userService, MiniAppSupportObjectService objectService,
+			CommandService commandService) {
 		super();
 		this.userService = userService;
 		this.objectService = objectService;
+		this.commandService = commandService;
 	}
 
 	/**
@@ -111,7 +115,7 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 
 		List<ObjectBoundary> ob = null;
 		String member = "%" + input.getInvokedBy().getUserId().getEmail().trim() + "%";
-		ob = objectService.findByTypeAndActiveAndByMemberListContaining(type, true, member);
+		ob = objectService.findAllByTypeAndActiveAndByMemberListContaining(type, true, member);
 
 		return ob;
 
@@ -151,7 +155,8 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 				deactivateAllRelatedObject(targetObject.getObjectDetails().get("project name").toString());
 
 			}
-			//checking if it was needed ---> input.getTargetObject().setObjectId(targetObject.getObjectId());
+			// checking if it was needed --->
+			// input.getTargetObject().setObjectId(targetObject.getObjectId());
 
 		} else {
 			boolean teamLeaderAuthentication = false;
@@ -291,6 +296,9 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 					targetObject.getObjectDetails().get("project name").toString(),
 					input.getInvokedBy().getUserId().getEmail());
 			userAndObjectBoundary[1] = targetObject;
+
+			if (input.getCommandAttributes().get("active") != null)
+				commandService.invokeCommand(input, input.getCommandId().getMiniapp());
 
 			return userAndObjectBoundary;
 		}

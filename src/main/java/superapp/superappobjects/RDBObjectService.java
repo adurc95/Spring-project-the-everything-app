@@ -9,7 +9,6 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import exception.DeprecationException;
@@ -247,7 +246,7 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			throw new NotFoundException("didnt find the user: " + email);
 
 		if (user.get().getRole().compareTo(UserRoleEnum.ADMIN) == 0) {
-			throw new UnauthorizedException("you are unathorized to use this function");
+			throw new UnauthorizedException("you are unauthorized to use this function");
 		}
 		if (user.get().getRole().compareTo(UserRoleEnum.MINIAPP_USER) == 0)
 
@@ -339,14 +338,14 @@ public class RDBObjectService implements MiniAppSupportObjectService {
 			int size, int page) {
 		return superAppDao
 				.findAllByTypeAndProjectNameAndActive(type, projectName, active,
-						PageRequest.of(page, Integer.MAX_VALUE, Direction.DESC, "creationTimestamp"))
+						PageRequest.of(page, size, Direction.DESC, "creationTimestamp"))
 				.stream().map(entity -> this.objectConverter.toBoundary(entity)).toList();
 	}
 
 	@Override
-	public List<ObjectBoundary> findByTypeAndActiveAndByMemberListContaining(String type, boolean active,
+	public List<ObjectBoundary> findAllByTypeAndActiveAndByMemberListContaining(String type, boolean active,
 			String member) {
-		return superAppDao.findByTypeAndActiveAndByMemberListContaining(type, active, member).stream()
+		return superAppDao.findAllByTypeAndActiveAndByMemberListContaining(type, active, member).stream()
 				.map(entity -> this.objectConverter.toBoundary(entity)).toList();
 	}
 

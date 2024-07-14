@@ -101,6 +101,11 @@ public class ChatApp implements MiniAppAbstraction {
 		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(), projectName,
 				input.getInvokedBy().getUserId().getEmail());
 
+		if (input.getCommandAttributes().get("size") != null)
+			size = (int) input.getCommandAttributes().get("size");
+		if (input.getCommandAttributes().get("page") != null)
+			page = (int) input.getCommandAttributes().get("page");
+
 		return this.objectService.findAllByTypeAndProjectNameAndActive(type, projectName, true, size, page);
 
 	}

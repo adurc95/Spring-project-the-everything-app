@@ -74,7 +74,7 @@ public interface ObjectDao extends JpaRepository<ObjectEntity, String> {
 			@Param("projectName") String projectName);
 
 	@Query(value = "SELECT * FROM object_table  WHERE type = :type And active = :active AND member_list LIKE :memberList", nativeQuery = true)
-	public List<ObjectEntity> findByTypeAndActiveAndByMemberListContaining(@Param("type") String type,
+	public List<ObjectEntity> findAllByTypeAndActiveAndByMemberListContaining(@Param("type") String type,
 			@Param("active") boolean active, @Param("memberList") String member);
 
 	@Transactional
