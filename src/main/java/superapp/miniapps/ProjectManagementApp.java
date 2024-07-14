@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import exception.InputException;
@@ -146,6 +147,9 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 		UserBoundary user = (UserBoundary) userAndTargetProject[0];
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetProject[1];
 
+		if (targetObject.getObjectDetails().get("team leader").toString().compareTo(user.getUserId().getEmail()) != 0)
+			throw new NoPremissionException("Only the team leader can update the project");
+
 		if (input.getCommandAttributes().get("active") != null) {
 			if ((boolean) input.getCommandAttributes().get("active"))
 				throw new InputException(
@@ -157,41 +161,24 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 			}
 
 		} else {
-			boolean teamLeaderAuthentication = false;
 
-			if (input.getCommandAttributes().get("team leader") != null) {
+			if (input.getCommandAttributes().get("team leader") != null)
+				targetObject.getObjectDetails().put("team leader", input.getCommandAttributes().get("team leader"));
 
-				if (targetObject.getObjectDetails().get("team leader").toString()
-						.compareTo(user.getUserId().getEmail()) != 0)
-					throw new NoPremissionException("Only the team leader can change the team leader of the project");
-				else {
-					targetObject.getObjectDetails().put("team leader", input.getCommandAttributes().get("team leader"));
-					teamLeaderAuthentication = true;
-				}
-			}
 			if (input.getCommandAttributes().get("member list") != null) {
 
-				if (teamLeaderAuthentication == false && targetObject.getObjectDetails().get("team leader").toString()
-						.compareTo(user.getUserId().getEmail()) != 0)
-					throw new NoPremissionException("Only the team leader can change the member list of the project");
-				else {
-					List<Object> newMemberList = (List) input.getCommandAttributes().get("member list");
+				List<Object> newMemberList = (List) input.getCommandAttributes().get("member list");
+				if (newMemberList.contains(targetObject.getObjectDetails().get("team leader")) == false)
+					newMemberList.add(targetObject.getObjectDetails().get("team leader"));
 
-					if (teamLeaderAuthentication
-							&& newMemberList.contains(targetObject.getObjectDetails().get("team leader")) == false)
-						newMemberList.add(targetObject.getObjectDetails().get("team leader"));
+				String[] array = (String[]) targetObject.getObjectDetails().get("member list");
+				List<String> oldMemberList = Arrays.asList(array);
 
-					String[] array = (String[]) targetObject.getObjectDetails().get("member list");
-					List<String> oldMemberList = Arrays.asList(array);
+				addMembersToObject(targetObject, newMemberList,
+						targetObject.getObjectDetails().get("project name").toString(), true);
 
-					addMembersToObject(targetObject, newMemberList,
-							targetObject.getObjectDetails().get("project name").toString(), true);
-
-					updateMembersForRelatedObjects(newMemberList, oldMemberList,
-							targetObject.getObjectDetails().get("project name").toString());
-
-				}
-
+				updateMembersForRelatedObjects(newMemberList, oldMemberList,
+						targetObject.getObjectDetails().get("project name").toString());
 			}
 		}
 
@@ -352,4 +339,5 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	private void deactivateAllRelatedObject(String projectName) {
 		objectService.deactivateAllObjectRelatedToProjectName(projectName);
 	}
+
 }

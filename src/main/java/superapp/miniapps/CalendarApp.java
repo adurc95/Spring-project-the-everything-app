@@ -139,7 +139,8 @@ public class CalendarApp implements MiniAppAbstraction {
 		String projectName = input.getCommandAttributes().get("project name").toString();
 		Date startDate = parseDateFromString(input.getCommandAttributes().get("start date").toString());
 		Date endDate = parseDateFromString(input.getCommandAttributes().get("end date").toString());
-
+		if (endDate.before(startDate))
+			throw new InputException("end date must come after start date or be identical");
 		return objectService.findAllByEventDateBetweenAndActiveAndProjectName(startDate, endDate, projectName);
 
 	}
@@ -258,7 +259,7 @@ public class CalendarApp implements MiniAppAbstraction {
 
 	public Date parseDateFromString(String dateString) throws RuntimeException {
 		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-		 sdf.setLenient(false);
+		sdf.setLenient(false);
 		try {
 			Date date = sdf.parse(dateString);
 			return date;

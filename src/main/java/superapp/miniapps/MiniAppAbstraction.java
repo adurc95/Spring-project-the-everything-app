@@ -15,4 +15,6 @@ public interface MiniAppAbstraction {
 
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input);
 	
+	
+	
 }

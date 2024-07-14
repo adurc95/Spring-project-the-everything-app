@@ -74,6 +74,7 @@ public class MiniAppsInitializer implements CommandLineRunner {
 			this.objectService.createAnObject(newProject);
 
 			for (int j = 100; j < 106; j++) {
+				String day = "1"+j%100;
 				String tId = "task" + j, eId = "event" + j, mId = "message" + j;
 				ObjectBoundary newTask = setGeneralField(superUser, "kanban", tId),
 						newEvent = setGeneralField(superUser, "calendar", eId),
@@ -92,7 +93,7 @@ public class MiniAppsInitializer implements CommandLineRunner {
 					taskDetailes.put("description", "init task of project 1");
 					taskDetailes.put("title", "init task " + j + " for project 1");
 
-					eventDetailes.put("event date", "13/07/2024");
+					eventDetailes.put("event date", day+"/07/2024");
 					eventDetailes.put("start time", 8.0);
 					eventDetailes.put("end time", 10.0);
 					eventDetailes.put("title", "init event " + j + " for project 1");
@@ -109,7 +110,7 @@ public class MiniAppsInitializer implements CommandLineRunner {
 					taskDetailes.put("description", "init task of project 2");
 					taskDetailes.put("title", "init task " + j + " for project 2");
 
-					eventDetailes.put("event date", "14/07/2024");
+					eventDetailes.put("event date", day+"/08/2024");
 					eventDetailes.put("start time", 12.5);
 					eventDetailes.put("end time", 15.0);
 					eventDetailes.put("title", "init event " + j + " for project 2");
