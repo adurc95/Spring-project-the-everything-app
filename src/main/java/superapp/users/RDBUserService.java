@@ -61,12 +61,8 @@ public class RDBUserService implements EnhancedUsersService {
 
 		if (newUserBoundary.getEmail() == null)
 			throw new InputException(" Unable to create new user ,no email was filled ");
-		if (!newUserBoundary.getEmail().equals("admin")) {
-			if (EmailValidation.isValidEmail(newUserBoundary.getEmail()) == false) {
-				throw new InputException("Incorrect email syntax");
-			}
-		}
-
+		if (EmailValidation.isValidEmail(newUserBoundary.getEmail()) == false) 
+			throw new InputException("Incorrect email syntax");	
 		if (newUserBoundary.getUsername().isEmpty() || newUserBoundary.getUsername() == null)
 			throw new InputException(" Unable to create new user ,no userName was filled ");
 		if (newUserBoundary.getRole() == null)
@@ -104,13 +100,13 @@ public class RDBUserService implements EnhancedUsersService {
 		// ignore id
 		// ignore superApp
 
-		if (update.getAvatar() != null) {
+		if (update.getAvatar() != null && !update.getAvatar().isEmpty()) {
 			entity.setAvatar(update.getAvatar());
 		}
 		if (update.getRole() != null) {
 			entity.setRole(userConverter.toEntity(update.getRole()));
 		}
-		if (update.getUsername() != null) {
+		if (update.getUsername() != null && !update.getUsername().isEmpty()) {
 			entity.setUsername(update.getUsername());
 		}
 		entity = this.userDao.save(entity);
