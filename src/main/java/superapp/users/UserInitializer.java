@@ -21,7 +21,7 @@ public class UserInitializer implements CommandLineRunner {
 		NewUserBoundary newAdminBoundary = new NewUserBoundary();
 		newAdminBoundary.setAvatar("GOD");
 		newAdminBoundary.setRole(UserRoleEnum.ADMIN);
-		newAdminBoundary.setEmail("admin");
+		newAdminBoundary.setEmail("admin@s.afeka.ac.il");
 		newAdminBoundary.setUsername("admin");
 		userService.createUser(newAdminBoundary);
 
