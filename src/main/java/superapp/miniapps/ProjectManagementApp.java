@@ -58,7 +58,7 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	 *                           cannot be validated.
 	 * @throws RuntimeException  If there are runtime issues during object creation
 	 *                           or user role updates.
-	 *                           
+	 * 
 	 */
 	@Override
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
@@ -66,6 +66,9 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 		UserBoundary user = (UserBoundary) userAndNewProject[0];
 		ObjectBoundary newOb = (ObjectBoundary) userAndNewProject[1];
 		String projectName = input.getCommandAttributes().get("project name").toString();
+
+		if (projectName.compareTo("") == 0)
+			throw new InputException("project name cannot be an empty string");
 
 		if (doesProjectExist(projectName))
 			throw new InputException("There's already a project with the name provided -----> " + projectName);
@@ -140,7 +143,7 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	 *                               the requested operation (e.g., updating objects
 	 *                               of another mini app or inactive objects ).
 	 * @throws NotFoundException     If the object to update does not exist.
-
+	 * 
 	 */
 	@Override
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
@@ -219,7 +222,8 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	 * @author Code-Noam Laub
 	 * @author Documentation-Chat GPT
 	 */
-	public Object[] initialValidationAndProcessing(MiniAppCommandBoundary input, eAction action, String alias, String type) {
+	public Object[] initialValidationAndProcessing(MiniAppCommandBoundary input, eAction action, String alias,
+			String type) {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
