@@ -7,7 +7,6 @@ import javax.naming.NoPermissionException;
 import org.springframework.stereotype.Component;
 import exception.InputException;
 import exception.NoPremissionException;
-import exception.UnauthorizedException;
 import superapp.command.MiniAppCommandBoundary;
 import superapp.miniapps.ProjectManagementApp.eAction;
 import superapp.superappobjects.MiniAppSupportObjectService;
@@ -47,10 +46,10 @@ public class ChatApp implements MiniAppAbstraction {
 	 * @throws NotFoundException     If the project specified by "project name" does
 	 *                               not exist.
 	 * @throws NoPermissionException If the user does not have permission to perform
-	 *                               the operation.
+	 *                               the operation.                          
 	 */
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) throws RuntimeException {
-		Object[] userAndNewProject = managementService.initialValidation(input, eAction.ADD, alias, type);
+		Object[] userAndNewProject = managementService.initialValidationAndProcessing(input, eAction.ADD, alias, type);
 		UserBoundary user = (UserBoundary) userAndNewProject[0];
 		ObjectBoundary newOb = (ObjectBoundary) userAndNewProject[1];
 
@@ -72,7 +71,7 @@ public class ChatApp implements MiniAppAbstraction {
 	}
 
 	/**
-	 * Retrieves a paginated list of active chat message objects related to a
+	 * Retrieves a list of active chat message objects related to a
 	 * specific project based on the provided command attributes, size, and page.
 	 * 
 	 * @param input The MiniAppCommandBoundary containing command and attributes for
@@ -86,8 +85,8 @@ public class ChatApp implements MiniAppAbstraction {
 	 *                               "project name".
 	 * @throws NotFoundException     If the project specified by "project name" does
 	 *                               not exist.
-	 * @throws UnauthorizedException If the user does not have permission to access
-	 *                               the project.
+	 * @throws NoPremissionException If the user does not have permission to access
+	 *                               the project.                         
 	 */
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page)
 			throws RuntimeException {
@@ -98,7 +97,7 @@ public class ChatApp implements MiniAppAbstraction {
 			throw new InputException("No project name provided");
 		String projectName = input.getCommandAttributes().get("project name").toString();
 
-		managementService.getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(), projectName,
+		managementService.authenticateProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(), projectName,
 				input.getInvokedBy().getUserId().getEmail());
 
 		if (input.getCommandAttributes().get("size") != null)
@@ -110,9 +109,18 @@ public class ChatApp implements MiniAppAbstraction {
 
 	}
 
+	
+	/**
+	 * Updates a chat message object based on the provided command boundary input.
+	 *
+	 * @param input The MiniAppCommandBoundary containing the details of the update command
+	 * @return the updated ObjectBoundary
+	 * @throws InputException if the target object is already active when trying to set it as active
+	 * @throws NoPremissionException if the user attempting the update is not the original sender of the message
+	 */
 	@Override
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
-		Object[] userAndTargetMessage = managementService.initialValidation(input, eAction.UPDATE, alias, type);
+		Object[] userAndTargetMessage = managementService.initialValidationAndProcessing(input, eAction.UPDATE, alias, type);
 		UserBoundary user = (UserBoundary) userAndTargetMessage[0];
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetMessage[1];
 

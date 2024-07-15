@@ -6,7 +6,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import exception.InputException;
@@ -59,10 +58,11 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	 *                           cannot be validated.
 	 * @throws RuntimeException  If there are runtime issues during object creation
 	 *                           or user role updates.
+	 *                           
 	 */
 	@Override
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-		Object[] userAndNewProject = initialValidation(input, eAction.ADD_PROJECT, type, type);
+		Object[] userAndNewProject = initialValidationAndProcessing(input, eAction.ADD_PROJECT, type, type);
 		UserBoundary user = (UserBoundary) userAndNewProject[0];
 		ObjectBoundary newOb = (ObjectBoundary) userAndNewProject[1];
 		String projectName = input.getCommandAttributes().get("project name").toString();
@@ -140,10 +140,11 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 	 *                               the requested operation (e.g., updating objects
 	 *                               of another mini app or inactive objects ).
 	 * @throws NotFoundException     If the object to update does not exist.
+
 	 */
 	@Override
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
-		Object[] userAndTargetProject = initialValidation(input, eAction.UPDATE, type, type);
+		Object[] userAndTargetProject = initialValidationAndProcessing(input, eAction.UPDATE, type, type);
 		UserBoundary user = (UserBoundary) userAndTargetProject[0];
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetProject[1];
 
@@ -195,38 +196,30 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 		return targetObject;
 	}
 
-	public boolean doesProjectExist(String projectName) {
-		Optional<ObjectBoundary> project = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
-
-		if (project.isEmpty())
-			return false;
-		return true;
-
-	}
-
-	public UserBoundary validateMiniAppUser(String email, String superAppName) {
-		UserBoundary user = this.userService.getSpecificUser(superAppName, email).get();
-
-		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
-			throw new NoPremissionException(
-					"This email doesn't belongs to a Miniapp user ---> " + user.getUserId().getEmail());
-		return user;
-	}
-
-	public UserBoundary getProjectMemberByEmail(String superAppName, String projectName, String email) {
-		UserBoundary user = validateMiniAppUser(email, superAppName);
-
-		Optional<ObjectBoundary> newOb = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
-		if (newOb.isEmpty())
-			throw new NotFoundException("No project found with the name provided");
-		List<String> memberList = Arrays.asList((String[]) newOb.get().getObjectDetails().get("member list"));
-		if (memberList.contains(email) == false)
-			throw new NoPremissionException("User provided isn't a member of the project.Project Name: " + projectName
-					+ " User Email: " + email);
-		return user;
-	}
-
-	public Object[] initialValidation(MiniAppCommandBoundary input, eAction action, String alias, String type) {
+	/**
+	 * Performs initial validation and processing for a given MiniApp command based
+	 * on the specified action. This method validates the input command attributes,
+	 * retrieves or creates user and object boundaries as needed for the action, and
+	 * handles different types of actions such as ADD, UPDATE, and GET_ALL.
+	 *
+	 * @param input  The MiniApp command boundary containing command attributes and
+	 *               invoked by user information.
+	 * @param action The action to be performed, specified by the eAction enum.
+	 * @param alias  The alias for the new object, used when creating a new object.
+	 * @param type   The type of the object, used for validation and creation of new
+	 *               objects.
+	 * @return An array of objects where the first element is a UserBoundary and the
+	 *         second element is an ObjectBoundary.
+	 * @throws InputException        If the command attributes are null, the project
+	 *                               name is not provided for certain actions, or if
+	 *                               the target object is not provided for update
+	 *                               action.
+	 * @throws NoPremissionException If an attempt is made to update an object of
+	 *                               another mini app.
+	 * @author Code-Noam Laub
+	 * @author Documentation-Chat GPT
+	 */
+	public Object[] initialValidationAndProcessing(MiniAppCommandBoundary input, eAction action, String alias, String type) {
 		if (input.getCommandAttributes() == null)
 			throw new InputException("No Command attributes provided");
 
@@ -239,7 +232,7 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 					throw new InputException("No project name provided in command attributes");
 
 			if (action != eAction.ADD_PROJECT && action != eAction.GET_ALL_PROJECT)
-				user = getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+				user = authenticateProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
 						input.getCommandAttributes().get("project name").toString(),
 						input.getInvokedBy().getUserId().getEmail());
 			else
@@ -275,9 +268,9 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 			if (!targetObject.getActive())
 				throw new InputException("cannot update a inactive object");
 			if (targetObject.getType().compareTo(type) != 0)
-				throw new UnauthorizedException("Cannot update objects of another mini app ");
+				throw new NoPremissionException("Cannot update objects of another mini app ");
 
-			userAndObjectBoundary[0] = getProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
+			userAndObjectBoundary[0] = authenticateProjectMemberByEmail(input.getInvokedBy().getUserId().getSuperapp(),
 					targetObject.getObjectDetails().get("project name").toString(),
 					input.getInvokedBy().getUserId().getEmail());
 			userAndObjectBoundary[1] = targetObject;
@@ -289,6 +282,37 @@ public class ProjectManagementApp implements MiniAppAbstraction {
 			return userAndObjectBoundary;
 		}
 		return userAndObjectBoundary;
+	}
+
+	public boolean doesProjectExist(String projectName) {
+		Optional<ObjectBoundary> project = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
+
+		if (project.isEmpty())
+			return false;
+		return true;
+
+	}
+
+	public UserBoundary validateMiniAppUser(String email, String superAppName) {
+		UserBoundary user = this.userService.getSpecificUser(superAppName, email).get();
+
+		if (user.getRole().compareTo(UserRoleEnum.MINIAPP_USER) != 0)
+			throw new NoPremissionException(
+					"This email doesn't belongs to a Miniapp user ---> " + user.getUserId().getEmail());
+		return user;
+	}
+
+	public UserBoundary authenticateProjectMemberByEmail(String superAppName, String projectName, String email) {
+		UserBoundary user = validateMiniAppUser(email, superAppName);
+
+		Optional<ObjectBoundary> newOb = objectService.findByTypeAndProjectNameAndActive(type, projectName, true);
+		if (newOb.isEmpty())
+			throw new NotFoundException("No project found with the name provided");
+		List<String> memberList = Arrays.asList((String[]) newOb.get().getObjectDetails().get("member list"));
+		if (memberList.contains(email) == false)
+			throw new NoPremissionException("User provided isn't a member of the project.Project Name: " + projectName
+					+ " User Email: " + email);
+		return user;
 	}
 
 	private void addMembersToObject(ObjectBoundary newOb, List<Object> newMemberList, String projectName,

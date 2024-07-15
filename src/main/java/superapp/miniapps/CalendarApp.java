@@ -60,7 +60,7 @@ public class CalendarApp implements MiniAppAbstraction {
 	@Override
 	@Transactional(readOnly = false)
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-		Object[] userAndNewOb = managementService.initialValidation(input, eAction.ADD, alias, type);
+		Object[] userAndNewOb = managementService.initialValidationAndProcessing(input, eAction.ADD, alias, type);
 		UserBoundary user = (UserBoundary) userAndNewOb[0];
 		ObjectBoundary newOb = (ObjectBoundary) userAndNewOb[1];
 		String projectName = input.getCommandAttributes().get("project name").toString();
@@ -130,7 +130,7 @@ public class CalendarApp implements MiniAppAbstraction {
 	@Override
 	@Transactional(readOnly = true)
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
-		managementService.initialValidation(input, eAction.GET_ALL, alias, type);
+		managementService.initialValidationAndProcessing(input, eAction.GET_ALL, alias, type);
 		if (input.getCommandAttributes().get("start date") == null)
 			throw new InputException("No start date provided in command attributes");
 		if (input.getCommandAttributes().get("end date") == null)
@@ -169,7 +169,7 @@ public class CalendarApp implements MiniAppAbstraction {
 	 */
 	@Transactional(readOnly = false)
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
-		Object[] userAndTargetEvent = managementService.initialValidation(input, eAction.UPDATE, alias, type);
+		Object[] userAndTargetEvent = managementService.initialValidationAndProcessing(input, eAction.UPDATE, alias, type);
 		UserBoundary user = (UserBoundary) userAndTargetEvent[0];
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetEvent[1];
 		boolean dateOrTimeChanged = false;
@@ -246,7 +246,7 @@ public class CalendarApp implements MiniAppAbstraction {
 			if (currentMemberList.contains(member))
 				throw new InputException("Member's email: " + (member.toString())
 						+ " already exist, please provide an email of another mini app user");
-			else if (managementService.getProjectMemberByEmail(newOb.getCreatedBy().getUserId().getSuperapp(),
+			else if (managementService.authenticateProjectMemberByEmail(newOb.getCreatedBy().getUserId().getSuperapp(),
 					projectName, member.toString()) != null)
 				currentMemberList.add(member);
 			else
@@ -280,7 +280,8 @@ public class CalendarApp implements MiniAppAbstraction {
 				startTime = (double) input.getCommandAttributes().get("start time");
 			if (startTime % 0.5 != 0 || startTime > 23.5 || startTime < 0)
 				throw new InputException(
-						"start time provided needs to be a number that is able to be divided by 0.5 and should be between 0 and 23.5");
+						"start time provided needs to be a number that can be divided by 0.5, and is between 0 and 23.5...Input Received --> "
+								+ startTime);
 			else
 				startAndEnd[0] = startTime;
 
@@ -294,7 +295,8 @@ public class CalendarApp implements MiniAppAbstraction {
 				endTime = (double) input.getCommandAttributes().get("end time");
 			if (endTime % 0.5 != 0 || endTime > 23.5 || endTime < 0 || (startTime != -1.0 && endTime <= startTime))
 				throw new InputException(
-						"end time provided needs to be a number that is able to be divided by 0.5 and should be between 0 and 23.5 and should be larger than start time");
+						"end time provided needs to be a number that can be divided by 0.5, is between 0 and 23.5, and  larger than the start time...Input Received --> "
+								+ endTime);
 			else
 				startAndEnd[1] = endTime;
 

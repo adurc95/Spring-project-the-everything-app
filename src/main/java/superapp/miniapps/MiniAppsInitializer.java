@@ -37,13 +37,7 @@ public class MiniAppsInitializer implements CommandLineRunner {
 		newuser.setAvatar("Init");
 		UserBoundary superUser = this.userService.createUser(newuser);
 
-		for (int i = 1; i < 7; i++) {
-			newuser.setEmail("initminiappuser" + i + "@" + "gmail.ai");
-			newuser.setUsername("Init user " + i);
-			newuser.setRole(UserRoleEnum.MINIAPP_USER);
-			newuser.setAvatar("Init");
-			this.userService.createUser(newuser);
-		}
+	
 
 		for (int i = 1; i < 3; i++) {
 			String id = "project" + i, teamLeader = "miniAppUser1@s.afeka.ac.il",
@@ -52,7 +46,7 @@ public class MiniAppsInitializer implements CommandLineRunner {
 			String[] memberList = { "miniAppUser1@s.afeka.ac.il", "miniAppUser2@s.afeka.ac.il",
 					"miniAppUser3@s.afeka.ac.il", "miniAppUser4@s.afeka.ac.il" };
 			String[] memberList2 = { "miniAppUser6@s.afeka.ac.il", "miniAppUser7@s.afeka.ac.il",
-					"miniAppUser8@s.afeka.ac.il" };
+					"miniAppUser8@s.afeka.ac.il" ,"miniAppUser9@s.afeka.ac.il"};
 			ObjectBoundary newProject = setGeneralField(superUser, "project", id);
 
 			Map<String, Object> objectDetailes = new HashMap<>();
@@ -73,9 +67,9 @@ public class MiniAppsInitializer implements CommandLineRunner {
 			newProject.setObjectDetails(objectDetailes);
 			this.objectService.createAnObject(newProject);
 
-			for (int j = 100; j < 106; j++) {
-				String day = "1"+j%100;
-				String tId = "task" + j, eId = "event" + j, mId = "message" + j;
+			for (int j = 1; j < 6; j++) {
+				String day = "1" + j;
+				String tId = "task" + j + "_" + id, eId = "event" + j + "_" + id, mId = "message" + j + "_" + id;
 				ObjectBoundary newTask = setGeneralField(superUser, "kanban", tId),
 						newEvent = setGeneralField(superUser, "calendar", eId),
 						newMessage = setGeneralField(superUser, "chat", mId);
@@ -93,12 +87,12 @@ public class MiniAppsInitializer implements CommandLineRunner {
 					taskDetailes.put("description", "init task of project 1");
 					taskDetailes.put("title", "init task " + j + " for project 1");
 
-					eventDetailes.put("event date", day+"/07/2024");
+					eventDetailes.put("event date", day + "/07/2024");
 					eventDetailes.put("start time", 8.0);
 					eventDetailes.put("end time", 10.0);
 					eventDetailes.put("title", "init event " + j + " for project 1");
 
-					messageDetailes.put("sent by", superUser.getUsername());
+					messageDetailes.put("sent by", memberList[(j-1)%4].replace("@s.afeka.ac.il", ""));
 					messageDetailes.put("message", "init chat message " + j + " for project 1");
 
 				} else {
@@ -110,12 +104,13 @@ public class MiniAppsInitializer implements CommandLineRunner {
 					taskDetailes.put("description", "init task of project 2");
 					taskDetailes.put("title", "init task " + j + " for project 2");
 
-					eventDetailes.put("event date", day+"/08/2024");
+					eventDetailes.put("event date", day + "/08/2024");
 					eventDetailes.put("start time", 12.5);
 					eventDetailes.put("end time", 15.0);
 					eventDetailes.put("title", "init event " + j + " for project 2");
 
-					messageDetailes.put("sent by", superUser.getUsername());
+				
+					messageDetailes.put("sent by",  memberList2[(j-1)%4].replace("@s.afeka.ac.il", ""));
 					messageDetailes.put("message", "init chat message " + j + " for project 2");
 
 				}
@@ -136,7 +131,6 @@ public class MiniAppsInitializer implements CommandLineRunner {
 
 	private ObjectBoundary setGeneralField(UserBoundary superUser, String type, String objectID) {
 		ObjectBoundary newOb = new ObjectBoundary();
-		newOb.setObjectId(new ObjectId("INIT", objectID));
 		newOb.setAlias(objectID);
 		newOb.setType(type);
 		newOb.setActive(true);

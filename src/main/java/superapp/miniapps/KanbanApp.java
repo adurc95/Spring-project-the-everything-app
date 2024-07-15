@@ -32,7 +32,7 @@ public class KanbanApp implements MiniAppAbstraction {
 	}
 
 	public ObjectBoundary addMiniAppObject(MiniAppCommandBoundary input) {
-		Object[] userAndNewOb = managementService.initialValidation(input, eAction.ADD, alias, type);
+		Object[] userAndNewOb = managementService.initialValidationAndProcessing(input, eAction.ADD, alias, type);
 		UserBoundary user = (UserBoundary) userAndNewOb[0];
 		ObjectBoundary newOb = (ObjectBoundary) userAndNewOb[1];
 		String projectName = input.getCommandAttributes().get("project name").toString();
@@ -73,7 +73,7 @@ public class KanbanApp implements MiniAppAbstraction {
 	}
 
 	public List<ObjectBoundary> getAllMiniAppObjects(MiniAppCommandBoundary input, int size, int page) {
-		managementService.initialValidation(input, eAction.ADD, alias, type);
+		managementService.initialValidationAndProcessing(input, eAction.ADD, alias, type);
 
 		if (input.getCommandAttributes().get("size") != null)
 			size = (int) input.getCommandAttributes().get("size");
@@ -87,7 +87,7 @@ public class KanbanApp implements MiniAppAbstraction {
 
 	public ObjectBoundary updateMiniAppObject(MiniAppCommandBoundary input) {
 
-		Object[] userAndTargetObject = managementService.initialValidation(input, eAction.UPDATE, alias, type);
+		Object[] userAndTargetObject = managementService.initialValidationAndProcessing(input, eAction.UPDATE, alias, type);
 		UserBoundary user = (UserBoundary) userAndTargetObject[0];
 		ObjectBoundary targetObject = (ObjectBoundary) userAndTargetObject[1];
 
@@ -141,7 +141,7 @@ public class KanbanApp implements MiniAppAbstraction {
 			if (currentMemberList.contains(member))
 				throw new InputException("Member's email: " + (member.toString())
 						+ " already exist, please provide an email of another mini app user");
-			else if (managementService.getProjectMemberByEmail(newOb.getCreatedBy().getUserId().getSuperapp(),
+			else if (managementService.authenticateProjectMemberByEmail(newOb.getCreatedBy().getUserId().getSuperapp(),
 					projectName, member.toString()) != null)
 				currentMemberList.add(member);
 			else
